@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprender computación cuántica</title>
+<style>
+:root {
+  --fondo: #f6f7f9; --papel: #ffffff; --texto: #1c2430; --suave: #5b6675;
+  --borde: #dfe3ea; --acento: #2f5fd0; --acento-suave: #e8eefc; --codigo: #f0f2f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12161c; --papel: #1a2029; --texto: #e4e8ee; --suave: #9aa5b4;
+    --borde: #2c3542; --acento: #8fb0ff; --acento-suave: #232f47; --codigo: #232a35;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto);
+  font: 17px/1.65 "Segoe UI", system-ui, sans-serif; }
+.marco { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+nav { background: var(--papel); border-right: 1px solid var(--borde); padding: 28px 16px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+nav .marca { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 8px 20px; }
+nav .marca small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; margin-top: 4px; }
+nav a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
+  color: var(--texto); text-decoration: none; font-size: 15.5px; }
+nav a:hover { background: var(--acento-suave); }
+nav a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
+.barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
+main { padding: 40px 48px 80px; }
+section { max-width: 820px; margin: 0 auto; }
+.js section { display: none; }
+.js section.visible { display: block; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 20px; text-wrap: balance; }
+h2 { font-size: 22px; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--borde); }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+a { color: var(--acento); overflow-wrap: anywhere; }
+code { font: 14.5px/1.5 Consolas, "Cascadia Mono", monospace; background: var(--codigo);
+  padding: 2px 6px; border-radius: 5px; }
+pre { background: var(--codigo); border: 1px solid var(--borde); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.tabla { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
+th { color: var(--suave); font-weight: 600; font-size: 13.5px; text-transform: uppercase; letter-spacing: .04em; }
+blockquote { margin: 16px 0; padding: 4px 18px; border-left: 4px solid var(--acento);
+  background: var(--acento-suave); border-radius: 0 8px 8px 0; }
+img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--borde); margin: 8px 0; }
+hr { border: 0; border-top: 1px solid var(--borde); margin: 32px 0; }
+li { margin: 4px 0; }
+li.tarea { list-style: none; margin-left: -22px; }
+li.tarea label { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: none; translate: 0 2px; }
+li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
+.orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.orden code { padding: 8px 12px; }
+button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
+button:hover { border-color: var(--acento); color: var(--acento); }
+details { margin: 10px 0 8px; }
+summary { cursor: pointer; color: var(--suave); }
+textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
+.nota { color: var(--suave); font-size: 15px; }
+@media (max-width: 800px) {
+  .marco { display: block; }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 16px; }
+  main { padding: 24px 18px 60px; }
+}
+@media print { nav { display: none; } .marco { display: block; } .js section { display: block; } }
+</style>
+</head>
+<body>
+<div class="marco">
+<nav>
+  <div class="marca">Computación cuántica<small>Plan para salir de los capítulos 1 y 2</small></div>
+  <a href="#inicio">Inicio</a>
+  <a href="#diagnostico">Por qué te atascas</a>
+  <a href="#ruta">Ruta de 8 semanas</a>
+  <a href="#recursos">Recursos</a>
+  <a href="#chuleta">Chuleta caps. 1 y 2</a>
+  <a href="#ejercicios">Ejercicios</a>
+  <a href="#progreso">Progreso</a>
+  <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
+</nav>
+<main>
+<section id="inicio">
+<h1>Aprender computación cuántica sin quedarse en los capítulos 1 y 2</h1>
+<p>Una ruta de 8 semanas en español para quien lleva tiempo queriendo aprender computación
+cuántica y siempre se queda en el principio del libro. La idea: <strong>primero programar las
+cuatro ideas básicas, después volver al libro</strong>.</p>
+<p><strong>Versión web, más cómoda de leer:</strong> <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/">https://technovahosting.github.io/2026-claude-computacioncuantica/</a></p>
+<p><img alt="Las ocho semanas de la ruta" src="graficos/05-ruta.svg" /></p>
+<h2>Empieza aquí (20 minutos)</h2>
+<p>Necesitas Python 3.10 o superior y numpy (<code>pip install numpy</code>).</p>
+<pre><code>python ejercicios/01_qubit_y_medicion.py
+</code></pre>
+<p>Lee lo que imprime, abre el archivo, resuelve los retos del final a mano y vuelve a ejecutar:
+el programa te dice si acertaste. ¿Sin Python instalado? Sube <code>qc.py</code> y el ejercicio a
+<a target="_blank" rel="noopener" href="https://colab.research.google.com">Google Colab</a> y ejecuta <code>!python 01_qubit_y_medicion.py</code>.</p>
+<h2>Contenido</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#diagnostico">01-por-que-te-atascas.md</a></td>
+<td>Por qué casi todos se quedan en los capítulos 1 y 2, y qué hacen distinto los que avanzan</td>
+</tr>
+<tr>
+<td><a href="#ruta">02-ruta-8-semanas.md</a></td>
+<td>El plan semana a semana (30 a 45 minutos al día)</td>
+</tr>
+<tr>
+<td><a href="#recursos">03-recursos.md</a></td>
+<td>Videos, cursos y libros, en el orden en que conviene usarlos</td>
+</tr>
+<tr>
+<td><a href="#chuleta">04-chuleta-capitulos-1-y-2.md</a></td>
+<td>Lo que esos dos capítulos intentan enseñar, en cuatro ideas con gráficos</td>
+</tr>
+<tr>
+<td><a href="#progreso">progreso.md</a></td>
+<td>Lista para ir marcando y diario de dudas</td>
+</tr>
+<tr>
+<td><a href="#ejercicios">ejercicios/</a></td>
+<td>Cuatro programas ejecutables con retos que se corrigen solos</td>
+</tr>
+<tr>
+<td><a href="#chuleta">graficos/</a></td>
+<td>Los gráficos de la guía</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Las cuatro ideas, en gráficos</h2>
+<p><strong>1. Un qubit es un vector; medir es tirar un dado cargado.</strong></p>
+<p><img alt="Tres estados de un qubit y sus probabilidades" src="graficos/01-qubit-probabilidades.svg" /></p>
+<p><strong>2. Las amplitudes tienen signo, y por eso interfieren.</strong></p>
+<p><img alt="Los caminos al aplicar H dos veces" src="graficos/02-interferencia.svg" /></p>
+<p><strong>3. Dos qubits pueden quedar entrelazados.</strong></p>
+<p><img alt="Circuito de Bell y su resultado" src="graficos/03-circuito-bell.svg" /></p>
+<p><strong>4. Un algoritmo es superposición, interferencia y medición.</strong></p>
+<p><img alt="Circuito del algoritmo de Deutsch" src="graficos/04-deutsch.svg" /></p>
+<h2>Las tres reglas del plan</h2>
+<ol>
+<li><strong>Primero el código, después el libro.</strong> No se vuelve al libro hasta la semana 5.</li>
+<li><strong>Predecir antes de ejecutar.</strong> Cada reto se calcula a mano y la máquina corrige.</li>
+<li><strong>Poco y diario.</strong> 30 minutos seis días valen más que tres horas el domingo.</li>
+</ol>
+<h2>De dónde sale este plan</h2>
+<p>De una búsqueda web sobre rutas de estudio, cursos y recomendaciones de foros (las fuentes
+están en <a href="#recursos">03-recursos.md</a>) y de lo que se sabe sobre cómo se aprende:
+práctica de recuperación y repetición espaciada. Los enlaces se anotaron en diciembre de 2026.</p>
+<h2>Regenerar la página y los gráficos</h2>
+<pre><code>pip install -r requirements.txt
+python generar_graficos.py
+python generar_html.py
+</code></pre>
+</section>
+<section id="diagnostico">
+<h1>Por qué te atascas en los capítulos 1 y 2</h1>
+<p>Quedarse en los dos primeros capítulos es lo más común que le pasa a quien estudia
+computación cuántica por su cuenta. No es falta de capacidad: es cómo están armados los libros.</p>
+<h2>Las cinco causas</h2>
+<h3>1. El libro pone toda la matemática al principio</h3>
+<p>Casi todos los textos serios (Nielsen y Chuang es el caso típico) dedican el capítulo 2 a
+álgebra lineal y postulados: decenas de páginas densas antes de ver un solo algoritmo.
+Es el orden lógico para quien ya sabe, no el orden en que se aprende.
+Es como estudiar toda la gramática de un idioma antes de decir "hola".</p>
+<p><strong>Qué hacen los que avanzan:</strong> aprenden la matemática <em>cuando la necesitan</em>, pegada a un
+ejemplo. Para llegar al primer algoritmo hacen falta solo cuatro ideas
+(ver <code>04-chuleta-capitulos-1-y-2.md</code>).</p>
+<h3>2. Leer y ver videos se siente como aprender, pero no lo es</h3>
+<p>Ver un video claro da sensación de entender. Al día siguiente no se puede reproducir nada.
+Lo que fija el conocimiento es <strong>recuperarlo</strong>: cerrar el libro y calcular, explicar o programar.</p>
+<p><strong>Qué hacen los que avanzan:</strong> por cada 10 minutos de video, 20 de hacer algo con las manos.</p>
+<h3>3. Querer entender todo antes de pasar la página</h3>
+<p>"No avanzo hasta entender por qué las amplitudes son números complejos." Esa pregunta no
+tiene una respuesta corta, y no hace falta para seguir. La comprensión llega en la segunda
+o tercera vuelta, no en la primera.</p>
+<p><strong>Qué hacen los que avanzan:</strong> anotan la duda en una lista (<code>progreso.md</code>) y siguen.
+La mayoría de las dudas se resuelven solas dos semanas después.</p>
+<h3>4. No hay nada que diga "bien" o "mal"</h3>
+<p>Un libro no corrige. Sin corrección no se sabe si se entendió, y la duda frena.</p>
+<p><strong>Qué hacen los que avanzan:</strong> usan algo que responde: un simulador, ejercicios con
+solución, un circuito que da o no da el resultado esperado. Los retos de <code>ejercicios/</code>
+están hechos para eso.</p>
+<h3>5. Estudiar a ratos largos y separados</h3>
+<p>Tres horas un domingo y nada hasta el domingo siguiente: se olvida casi todo y cada sesión
+empieza otra vez en el capítulo 1. <strong>Este es probablemente el motivo de volver siempre al inicio.</strong></p>
+<p><strong>Qué hacen los que avanzan:</strong> sesiones cortas casi todos los días, y los primeros cinco
+minutos se usan para repasar lo de ayer sin mirar.</p>
+<h2>Lo que recomiendan las rutas de estudio que se revisaron</h2>
+<ul>
+<li>La matemática mínima es siempre la misma lista: vectores, matrices, números complejos,
+  producto tensorial y probabilidad. Autovalores viene después.</li>
+<li>Para la intuición de vectores y matrices, la recomendación más repetida es la serie de
+  3Blue1Brown; para profundidad, las clases de Gilbert Strang (MIT).</li>
+<li>Como curso gratuito, el más recomendado es el de IBM Quantum Learning (John Watrous).</li>
+<li>Como libro suave antes de uno duro: Bernhardt (<em>Quantum Computing for Everyone</em>),
+  y como puente Mermin o Yanofsky. El patrón que se repite en los foros: <strong>libro suave
+  primero, y a Nielsen y Chuang se vuelve después y por partes</strong>.</li>
+<li>Saltarse la matemática del todo tampoco sirve: se puede copiar código, pero no entender
+  por qué sale un resultado. Por eso aquí la matemática se hace, pero en pequeño y con código.</li>
+<li>Ritmo realista según esas guías: con 5 a 10 horas por semana, las bases toman unos meses
+  y la soltura práctica uno o dos años. No es un tema de un fin de semana, y está bien.</li>
+</ul>
+<h2>Qué cambia en este plan</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Antes</th>
+<th>Ahora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leer el capítulo 2 completo</td>
+<td>Cuatro ideas, cada una con un programa</td>
+</tr>
+<tr>
+<td>Entender antes de avanzar</td>
+<td>Avanzar y volver</td>
+</tr>
+<tr>
+<td>Leer</td>
+<td>Predecir a mano, ejecutar, corregir</td>
+</tr>
+<tr>
+<td>Sesiones largas y sueltas</td>
+<td>30 a 45 minutos, seis días</td>
+</tr>
+<tr>
+<td>Meta: "terminar el libro"</td>
+<td>Meta: explicar el algoritmo de Deutsch sin mirar (semana 4)</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Señales de que vas bien</h2>
+<ul>
+<li>Semana 1: puedes decir qué probabilidad tiene cada resultado al ver un vector.</li>
+<li>Semana 2: puedes explicar por qué aplicar H dos veces devuelve el estado original.</li>
+<li>Semana 3: puedes escribir el estado de Bell y decir por qué no es "dos qubits sueltos".</li>
+<li>Semana 4: puedes explicar Deutsch en voz alta.</li>
+<li>Semana 5: abres el capítulo 2 del libro y <strong>lo reconoces</strong> en vez de descifrarlo.</li>
+</ul>
+</section>
+<section id="ruta">
+<h1>Ruta de 8 semanas</h1>
+<p><img alt="Las ocho semanas de la ruta" src="graficos/05-ruta.svg" /></p>
+<p><strong>Tiempo:</strong> 30 a 45 minutos al día, seis días por semana.</p>
+<p><strong>Forma de cada sesión:</strong>
+1. 5 min — sin mirar nada, escribe lo que recuerdas de ayer.
+2. 20 a 30 min — lo del día (hacer, no solo mirar).
+3. 5 min — anota en <code>progreso.md</code> qué hiciste y qué duda quedó.</p>
+<p>Los enlaces de cada recurso están en <code>03-recursos.md</code>.</p>
+<hr />
+<h2>Semana 1 — Un qubit es un vector</h2>
+<ul>
+<li><strong>Hacer:</strong> <code>python ejercicios/01_qubit_y_medicion.py</code> y sus 4 retos.</li>
+<li><strong>Ver:</strong> 3Blue1Brown, <em>Esencia del álgebra lineal</em>, capítulos 1 a 3 (unos 10 minutos cada uno).</li>
+<li><strong>A mano:</strong> inventa tres estados de un qubit y calcula sus probabilidades.</li>
+<li><strong>Listo cuando:</strong> ves <code>[0.6, 0.8]</code> y dices "36 % y 64 %" sin calculadora.</li>
+</ul>
+<h2>Semana 2 — Puertas e interferencia</h2>
+<ul>
+<li><strong>Hacer:</strong> <code>python ejercicios/02_puertas_e_interferencia.py</code> y sus retos.</li>
+<li><strong>Ver:</strong> 3Blue1Brown capítulo 4 (multiplicar matrices) y su video sobre computación cuántica y Grover.</li>
+<li><strong>Jugar:</strong> en Quirk, arrastra H, Z, H sobre un qubit y mira cómo cambia la probabilidad.</li>
+<li><strong>Listo cuando:</strong> explicas por qué H seguido de H devuelve |0&gt;, siguiendo los caminos.</li>
+</ul>
+<h2>Semana 3 — Dos qubits y entrelazamiento</h2>
+<ul>
+<li><strong>Hacer:</strong> <code>python ejercicios/03_dos_qubits_y_entrelazamiento.py</code> y sus retos.</li>
+<li><strong>Jugar:</strong> arma el estado de Bell en Quirk (H y luego CNOT).</li>
+<li><strong>A mano:</strong> calcula <code>kron([a, b], [c, d])</code> con letras, una vez.</li>
+<li><strong>Listo cuando:</strong> escribes el estado de Bell de memoria y dices por qué no se puede separar.</li>
+</ul>
+<h2>Semana 4 — Primer algoritmo</h2>
+<ul>
+<li><strong>Hacer:</strong> <code>python ejercicios/04_primer_algoritmo_deutsch.py</code> y sus retos.</li>
+<li><strong>A mano:</strong> sigue el algoritmo con lápiz para f(x) = 0. Compara con el programa (<code>detalle=True</code>).</li>
+<li><strong>Cierre:</strong> explica Deutsch en voz alta, sin mirar, en menos de 3 minutos.</li>
+<li><strong>Listo cuando:</strong> puedes decir "no prueba todo en paralelo; escribe la respuesta en los signos y los hace interferir".</li>
+</ul>
+<h2>Semana 5 — Volver al libro (ahora sí)</h2>
+<ul>
+<li>Abre los capítulos 1 y 2 de tu libro con <code>04-chuleta-capitulos-1-y-2.md</code> al lado.</li>
+<li>No leas de corrido: busca en el libro cada una de las cuatro ideas que ya programaste.</li>
+<li>Lo que no reconozcas va a la lista de dudas, sin frenarte.</li>
+<li><strong>En paralelo:</strong> empieza el curso de IBM <em>Basics of quantum information</em> (lección 1).</li>
+</ul>
+<h2>Semana 6 — Herramienta real</h2>
+<ul>
+<li>Instala Qiskit en un entorno aparte: <code>python -m venv .venv</code> y luego <code>.venv\Scripts\pip install qiskit</code>.</li>
+<li>Repite Bell y Deutsch en Qiskit siguiendo la guía de inicio rápido de IBM.</li>
+<li>Curso de IBM: lecciones 2 y 3.</li>
+</ul>
+<h2>Semana 7 — Grover</h2>
+<ul>
+<li>Curso de IBM: lección de algoritmos de consulta y Grover.</li>
+<li>Programa Grover para 2 qubits (4 elementos) con <code>ejercicios/qc.py</code> o con Qiskit.</li>
+<li><strong>Listo cuando:</strong> explicas "marcar con un signo, luego reflejar" con un dibujo.</li>
+</ul>
+<h2>Semana 8 — Consolidar y elegir</h2>
+<ul>
+<li>Repite sin mirar los retos de las semanas 1 a 4. Lo que falle, se repasa.</li>
+<li>Elige el siguiente tramo:</li>
+<li><strong>Algoritmos:</strong> transformada de Fourier cuántica y Shor (curso de IBM, parte 2).</li>
+<li><strong>Programar:</strong> Quantum Katas de Microsoft.</li>
+<li><strong>Teoría:</strong> seguir el libro desde el capítulo 3, o <em>Quantum Country</em> para fijar con repetición espaciada.</li>
+</ul>
+<hr />
+<h2>Si una semana se cae</h2>
+<p>No se empieza de nuevo. Se retoma en la misma semana con una sesión de 15 minutos.
+Volver al capítulo 1 "para repasar" es justo la trampa de la que se quiere salir.</p>
+</section>
+<section id="recursos">
+<h1>Recursos, en el orden en que conviene usarlos</h1>
+<p>Menos es más: <strong>uno principal por etapa</strong>. Juntar veinte pestañas abiertas es otra forma de no avanzar.</p>
+<blockquote>
+<p>Los enlaces se anotaron el 2026-12-07 a partir de una búsqueda web; no se abrió cada uno.
+Si alguno cambió, busca el título en YouTube o en Google.</p>
+</blockquote>
+<h2>Etapa 1 (semanas 1 a 4): intuición</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Idioma</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>3Blue1Brown — Esencia del álgebra lineal</strong> · <a target="_blank" rel="noopener" href="https://www.3blue1brown.com/topics/linear-algebra">https://www.3blue1brown.com/topics/linear-algebra</a></td>
+<td>Inglés, con pista de audio y subtítulos en español en YouTube</td>
+<td>Ver qué es un vector y una matriz. Solo capítulos 1 a 4 para empezar</td>
+</tr>
+<tr>
+<td><strong>3Blue1Brown — video sobre computación cuántica y el algoritmo de Grover</strong> (buscar en su canal)</td>
+<td>Inglés, subtítulos</td>
+<td>Quitar la idea falsa de "prueba todo a la vez"</td>
+</tr>
+<tr>
+<td><strong>Quirk</strong> · <a target="_blank" rel="noopener" href="https://algassert.com/quirk">https://algassert.com/quirk</a></td>
+<td>Sin texto</td>
+<td>Simulador en el navegador: arrastrar puertas y ver probabilidades al instante</td>
+</tr>
+<tr>
+<td><strong>QuantumFracture</strong> (canal de YouTube)</td>
+<td>Español</td>
+<td>Divulgación bien hecha, para motivación. No reemplaza a los ejercicios</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Etapa 2 (semanas 5 a 8): curso con estructura</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Idioma</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>IBM Quantum Learning</strong> · <a target="_blank" rel="noopener" href="https://quantum.cloud.ibm.com/learning">https://quantum.cloud.ibm.com/learning</a> — curso <em>Basics of quantum information</em> de John Watrous (también en el canal Qiskit de YouTube como <em>Understanding Quantum Information and Computation</em>)</td>
+<td>Inglés, subtítulos</td>
+<td>El curso gratuito más recomendado. Videos más texto más ejercicios</td>
+</tr>
+<tr>
+<td><strong>Guía de inicio rápido de Qiskit</strong> · <a target="_blank" rel="noopener" href="https://quantum.cloud.ibm.com/docs/guides/quick-start">https://quantum.cloud.ibm.com/docs/guides/quick-start</a></td>
+<td>Inglés</td>
+<td>Instalar y correr el primer circuito. Usar <code>StatevectorSampler</code>; los tutoriales viejos (Qiskit 0.x y 1.x) ya no corren tal cual</td>
+</tr>
+<tr>
+<td><strong>Curso de introducción a la computación cuántica — Salvador Venegas-Andraca</strong> · <a target="_blank" rel="noopener" href="https://educational-repository.app.cern.ch/resources/16">https://educational-repository.app.cern.ch/resources/16</a></td>
+<td><strong>Español</strong> (20 videos; diapositivas en inglés)</td>
+<td>La opción en español con forma de curso</td>
+</tr>
+<tr>
+<td><strong>Quantum Katas (Microsoft)</strong> · <a target="_blank" rel="noopener" href="https://quantum.microsoft.com/en-us/tools/quantum-katas">https://quantum.microsoft.com/en-us/tools/quantum-katas</a></td>
+<td>Inglés</td>
+<td>Ejercicios que se corrigen solos, en el navegador</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Etapa 3: fijar y profundizar</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quantum Country</strong> · <a target="_blank" rel="noopener" href="https://quantum.country/qcvc">https://quantum.country/qcvc</a></td>
+<td>Ensayo de Andy Matuschak y Michael Nielsen con tarjetas de repaso integradas. Hecho a propósito para que no se olvide</td>
+</tr>
+<tr>
+<td><strong>Michael Nielsen — <em>Quantum computing for the determined</em></strong> (lista en YouTube)</td>
+<td>Videos cortos del coautor del libro clásico</td>
+</tr>
+<tr>
+<td><strong>MIT OpenCourseWare 18.06 — Gilbert Strang</strong></td>
+<td>Álgebra lineal a fondo, solo si hace falta</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Libros, de suave a duro</h2>
+<ol>
+<li><strong>Chris Bernhardt — <em>Quantum Computing for Everyone</em>.</strong> Introduce la matemática poco a poco. El mejor primer libro.</li>
+<li><strong>Thomas Wong — <em>Introduction to Classical and Quantum Computing</em>.</strong> PDF gratuito del autor (<a target="_blank" rel="noopener" href="https://www.thomaswong.net">https://www.thomaswong.net</a>), con ejercicios.</li>
+<li><strong>Yanofsky y Mannucci — <em>Quantum Computing for Computer Scientists</em>.</strong> Pensado para programadores.</li>
+<li><strong>N. David Mermin — <em>Quantum Computer Science</em>.</strong> Puente hacia el nivel serio.</li>
+<li><strong>Nielsen y Chuang — <em>Quantum Computation and Quantum Information</em>.</strong> La referencia. Se consulta por partes; no se lee de corrido como primer libro.</li>
+</ol>
+<p>Si el libro en el que estás atascado es el 5, no es raro: cambia al 1 o al 2 y vuelve después.</p>
+<h2>Fuentes de la búsqueda</h2>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://kindatechnical.com/quantum-computing/how-to-learn-quantum-computing-as-a-beginner-in-2026.html">How to Learn Quantum Computing as a Beginner in 2026</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.interviewbit.com/varsity/blog/quantum-computing-roadmap/">The Ultimate Quantum Computing Roadmap for Developers in 2026</a></li>
+<li><a target="_blank" rel="noopener" href="https://medium.com/@qcgiitr/beginners-guide-to-quantum-computing-f9059a4ac9a">Beginners Guide to Quantum Computing</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.blockchain-council.org/quantum-computing/how-to-start-learning-quantum-computing-roadmap/">How to Start Learning Quantum Computing: Beginner Roadmap</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.ibm.com/quantum/blog/understanding-quantum-information-and-computation">IBM: Understanding quantum information and computation</a></li>
+<li><a target="_blank" rel="noopener" href="https://quantum.cloud.ibm.com/learning">IBM Quantum Learning</a></li>
+<li><a target="_blank" rel="noopener" href="https://kindatechnical.com/quantum-computing/best-quantum-computing-courses-and-online-resources.html">Best Quantum Computing Courses and Online Resources</a></li>
+<li><a target="_blank" rel="noopener" href="https://educational-repository.app.cern.ch/resources/16">CERN: Curso de introducción a la computación cuántica (2017)</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.physicsforums.com/threads/about-quantum-computing.1047140/">PhysicsForums: libros para principiantes</a></li>
+<li><a target="_blank" rel="noopener" href="https://news.ycombinator.com/item?id=23914992">Hacker News: comentarios sobre Mermin y libros introductorios</a></li>
+<li><a target="_blank" rel="noopener" href="https://physicstoday.aip.org/reviews/quantum-computer-science-an-introduction-quantum-information-an-overview">Physics Today: reseña de Mermin y de Kaye, Laflamme y Mosca</a></li>
+<li><a target="_blank" rel="noopener" href="https://quantum.cloud.ibm.com/docs/guides/quick-start">IBM: guía de inicio rápido de Qiskit</a></li>
+<li><a target="_blank" rel="noopener" href="https://quantum.cloud.ibm.com/docs/api/qiskit/qiskit.primitives.StatevectorSampler">IBM: StatevectorSampler</a></li>
+</ul>
+<p>Son en su mayoría blogs y foros: sirven para ver qué se repite, no como autoridad.</p>
+</section>
+<section id="chuleta">
+<h1>Chuleta: lo que los capítulos 1 y 2 intentan enseñar</h1>
+<p>Cuatro ideas. Cada una tiene su programa en <code>ejercicios/</code>.</p>
+<h2>Idea 1 — El estado es un vector (semana 1)</h2>
+<p><img alt="Tres estados de un qubit y sus probabilidades" src="graficos/01-qubit-probabilidades.svg" /></p>
+<p>Un qubit se describe con dos números llamados <strong>amplitudes</strong>:</p>
+<pre><code>|ψ&gt; = a|0&gt; + b|1&gt;      es lo mismo que el vector   [a, b]
+|0&gt; = [1, 0]           |1&gt; = [0, 1]
+</code></pre>
+<ul>
+<li><strong>Regla de medir (Born):</strong> probabilidad de ver 0 = |a|², de ver 1 = |b|².</li>
+<li><strong>Normalización:</strong> |a|² + |b|² = 1.</li>
+<li>Después de medir, el qubit queda en lo que salió. La superposición se pierde.</li>
+<li>Las amplitudes pueden ser negativas o complejas. Para un complejo <code>x + yi</code>, |x + yi|² = x² + y².</li>
+</ul>
+<p>La notación <code>|algo&gt;</code> se llama <em>ket</em> y solo significa "vector columna con este nombre".
+<code>&lt;algo|</code> (<em>bra</em>) es el mismo vector acostado y conjugado. <code>&lt;a|b&gt;</code> es el producto interno: un número.</p>
+<h2>Idea 2 — Las puertas son matrices (semana 2)</h2>
+<p><img alt="Los caminos al aplicar H dos veces" src="graficos/02-interferencia.svg" /></p>
+<p>Aplicar una puerta = multiplicar matriz por vector.</p>
+<pre><code>X = [0 1]     Z = [1  0]     H = 1/√2 · [1  1]
+    [1 0]         [0 -1]                [1 -1]
+
+X|0&gt; = |1&gt;        Z|1&gt; = -|1&gt;        H|0&gt; = (|0&gt; + |1&gt;)/√2 = |+&gt;
+                                     H|1&gt; = (|0&gt; - |1&gt;)/√2 = |-&gt;
+</code></pre>
+<ul>
+<li>Toda puerta es <strong>unitaria</strong>: <code>U†U = I</code> (<code>†</code> = trasponer y conjugar). En la práctica:
+  es reversible y mantiene las probabilidades sumando 1.</li>
+<li><strong>Orden:</strong> <code>H Z H |0&gt;</code> se lee de derecha a izquierda (primero la H pegada al ket).</li>
+<li><strong>Interferencia:</strong> las amplitudes se suman con su signo. <code>H H |0&gt; = |0&gt;</code> porque los dos
+  caminos hacia |1&gt; se cancelan. Esta es la idea central de toda la materia.</li>
+</ul>
+<h2>Idea 3 — Varios qubits: producto tensorial (semana 3)</h2>
+<p><img alt="Circuito de Bell y su resultado" src="graficos/03-circuito-bell.svg" /></p>
+<pre><code>[a, b] ⊗ [c, d] = [ac, ad, bc, bd]        amplitudes de 00, 01, 10, 11
+</code></pre>
+<ul>
+<li>n qubits → 2ⁿ amplitudes. Por eso una computadora normal no puede simular muchos.</li>
+<li>Puerta en un solo qubit de dos: <code>H ⊗ I</code> (H al primero, nada al segundo).</li>
+<li><strong>CNOT:</strong> si el primer qubit es 1, niega el segundo. <code>|10&gt; → |11&gt;</code>, <code>|11&gt; → |10&gt;</code>.</li>
+<li><strong>Entrelazamiento:</strong> un estado que <strong>no</strong> se puede escribir como <code>[a, b] ⊗ [c, d]</code>.</li>
+</ul>
+<pre><code>Bell = CNOT · (H ⊗ I) · |00&gt; = (|00&gt; + |11&gt;)/√2 = [1/√2, 0, 0, 1/√2]
+</code></pre>
+<p>Al medir sale 00 o 11, nunca 01 ni 10.</p>
+<h2>Idea 4 — Un algoritmo es superposición + interferencia + medición (semana 4)</h2>
+<p><img alt="Circuito del algoritmo de Deutsch" src="graficos/04-deutsch.svg" /></p>
+<p>Receta común (Deutsch, Grover, Shor):
+1. Poner los qubits en superposición (con H).
+2. Aplicar el problema de modo que la respuesta quede en los <strong>signos</strong> (fases).
+3. Hacer interferir para que lo incorrecto se cancele.
+4. Medir.</p>
+<p>No es "probar todas las respuestas a la vez y leer la buena": al medir solo sale una.</p>
+<h2>Diccionario libro → llano</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>El libro dice</th>
+<th>Significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Espacio de Hilbert</td>
+<td>El conjunto de vectores posibles (aquí, listas de complejos)</td>
+</tr>
+<tr>
+<td>Base computacional</td>
+<td>Los vectores "ket 0" y "ket 1" (o 00, 01, 10, 11 con dos qubits)</td>
+</tr>
+<tr>
+<td>Ket, bra</td>
+<td>Vector columna, vector fila conjugado</td>
+</tr>
+<tr>
+<td>Producto interno (bra por ket)</td>
+<td>Número que mide cuánto se parecen dos estados</td>
+</tr>
+<tr>
+<td>Operador</td>
+<td>Matriz</td>
+</tr>
+<tr>
+<td>Adjunto, <code>†</code></td>
+<td>Trasponer y conjugar</td>
+</tr>
+<tr>
+<td>Unitario</td>
+<td>Reversible; <code>U†U = I</code></td>
+</tr>
+<tr>
+<td>Hermítico</td>
+<td>Igual a su adjunto; representa algo que se puede medir</td>
+</tr>
+<tr>
+<td>Autovalor, autovector</td>
+<td><code>M v = λ v</code>: la matriz solo estira a v. Se usa a fondo desde la estimación de fase; para las semanas 1 a 4 no hace falta</td>
+</tr>
+<tr>
+<td>Fase global</td>
+<td>Multiplicar todo el vector por un número de tamaño 1: no cambia nada medible</td>
+</tr>
+<tr>
+<td>Fase relativa</td>
+<td>El signo entre amplitudes: cambia todo (es lo que interfiere)</td>
+</tr>
+<tr>
+<td>Postulados</td>
+<td>Las cuatro ideas de arriba, dichas con rigor</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Qué se puede dejar para la segunda vuelta</h2>
+<p>Matriz densidad, descomposición espectral y de Schmidt, mediciones generales (POVM),
+desigualdad de Bell. Están en el capítulo 2 de los libros serios y <strong>no</strong> hacen falta
+para entender Deutsch ni Grover.</p>
+</section>
+<section id="ejercicios">
+<h1>Ejercicios</h1>
+<p>Cuatro programas, uno por semana. Se ejecutan desde la carpeta del proyecto (abre una terminal ahí) y terminan con retos: calcula a mano, escribe tu respuesta en lugar de <code>None</code> y vuelve a ejecutar.</p>
+<h2>SEMANA 1 - Un qubit es un vector de 2 números. Medir es tirar un dado cargado.</h2>
+<div class="orden"><code>python ejercicios/01_qubit_y_medicion.py</code><button type="button" data-copiar="python ejercicios/01_qubit_y_medicion.py">Copiar</button></div>
+<details><summary>Ver el código de <code>ejercicios/01_qubit_y_medicion.py</code></summary><pre><code>&quot;&quot;&quot;SEMANA 1 - Un qubit es un vector de 2 números. Medir es tirar un dado cargado.
+
+Ejecutar:  python ejercicios/01_qubit_y_medicion.py
+&quot;&quot;&quot;
+import numpy as np
+
+from qc import H, KET0, KET1, R, es_estado_valido, medir, mostrar, probabilidades, reto
+
+# 1) Los dos estados &quot;clásicos&quot;: |0&gt; = [1, 0] y |1&gt; = [0, 1]
+mostrar(&quot;|0&gt;&quot;, KET0)
+mostrar(&quot;|1&gt;&quot;, KET1)
+
+# 2) Superposición: una mezcla de ambos. Los números se llaman AMPLITUDES.
+#    La probabilidad de cada resultado es la amplitud al cuadrado.
+mas = R * KET0 + R * KET1          # el estado |+&gt;
+mostrar(&quot;|+&gt; = (|0&gt; + |1&gt;)/raiz(2)&quot;, mas)
+
+# 3) Medir: sale 0 o 1 al azar, según esas probabilidades.
+print(&quot;\nMedir |+&gt; 1000 veces:&quot;, medir(mas, 1000, semilla=1))
+
+# 4) Una superposición NO pareja.
+raro = np.sqrt(0.9) * KET0 + np.sqrt(0.1) * KET1
+mostrar(&quot;raiz(0.9)|0&gt; + raiz(0.1)|1&gt;&quot;, raro)
+print(&quot;Medir 1000 veces:&quot;, medir(raro, 1000, semilla=1))
+
+# 5) La puerta H convierte |0&gt; en |+&gt;. Aplicar una puerta = multiplicar matriz por vector.
+mostrar(&quot;H|0&gt;&quot;, H @ KET0)
+
+# 6) Las amplitudes pueden ser negativas (o complejas). La probabilidad no lo &quot;ve&quot;...
+menos = R * KET0 - R * KET1        # el estado |-&gt;
+mostrar(&quot;|-&gt; = (|0&gt; - |1&gt;)/raiz(2)&quot;, menos)
+print(&quot;\n|+&gt; y |-&gt; dan las MISMAS probabilidades, pero son estados distintos.&quot;)
+print(&quot;Ese signo es lo que hace posible la interferencia (semana 2).&quot;)
+
+# ---------------------------------------------------------------------------
+# RETOS: calcula A MANO (papel y lápiz), escribe tu respuesta en lugar de None
+# y vuelve a ejecutar. La máquina te dice si acertaste.
+# ---------------------------------------------------------------------------
+print(&quot;\n--- RETOS ---&quot;)
+
+# Reto 1: estado = (raiz(3)/2)|0&gt; + (1/2)|1&gt;. ¿Probabilidad de medir 1?
+r1 = None
+estado1 = (np.sqrt(3) / 2) * KET0 + 0.5 * KET1
+reto(&quot;1. Probabilidad de medir 1&quot;, r1, probabilidades(estado1)[1])
+
+# Reto 2: ¿Cuánto vale H|1&gt;? Escríbelo como lista [a, b]. Pista: usa R para 1/raiz(2).
+r2 = None
+reto(&quot;2. H|1&gt;&quot;, r2, H @ KET1)
+
+# Reto 3: ¿[0.6, 0.8j] es un estado válido? (True / False). j es la unidad imaginaria.
+r3 = None
+reto(&quot;3. ¿[0.6, 0.8j] es válido?&quot;, r3, es_estado_valido(np.array([0.6, 0.8j])))
+
+# Reto 4: ¿y [0.5, 0.5]? (True / False)
+r4 = None
+reto(&quot;4. ¿[0.5, 0.5] es válido?&quot;, r4, es_estado_valido(np.array([0.5, 0.5])))
+</code></pre></details>
+<h2>SEMANA 2 - Las puertas son matrices. La interferencia es sumar amplitudes con signo.</h2>
+<div class="orden"><code>python ejercicios/02_puertas_e_interferencia.py</code><button type="button" data-copiar="python ejercicios/02_puertas_e_interferencia.py">Copiar</button></div>
+<details><summary>Ver el código de <code>ejercicios/02_puertas_e_interferencia.py</code></summary><pre><code>&quot;&quot;&quot;SEMANA 2 - Las puertas son matrices. La interferencia es sumar amplitudes con signo.
+
+Ejecutar:  python ejercicios/02_puertas_e_interferencia.py
+&quot;&quot;&quot;
+import numpy as np
+
+from qc import H, I, KET0, KET1, X, Z, medir, mostrar, probabilidades, reto
+
+# 1) X es el NOT de toda la vida.
+mostrar(&quot;X|0&gt;&quot;, X @ KET0)
+
+# 2) Z no cambia las probabilidades de |+&gt;, solo el signo de la parte |1&gt;.
+mas = H @ KET0
+mostrar(&quot;|+&gt;&quot;, mas)
+mostrar(&quot;Z|+&gt;  (mismas probabilidades, signo distinto)&quot;, Z @ mas)
+
+# 3) INTERFERENCIA: lo más importante de esta semana.
+#    Una moneda clásica lanzada dos veces sigue siendo 50/50.
+#    Un qubit con H dos veces vuelve EXACTAMENTE a |0&gt;.
+mostrar(&quot;H H |0&gt;&quot;, H @ H @ KET0)
+print(&quot;&quot;&quot;
+¿Por qué? Sigue los caminos:
+   H|0&gt; = R|0&gt; + R|1&gt;
+   H otra vez:  R(R|0&gt; + R|1&gt;) + R(R|0&gt; - R|1&gt;)
+              = (1/2 + 1/2)|0&gt; + (1/2 - 1/2)|1&gt;
+              =        1 |0&gt;   +        0 |1&gt;
+Las amplitudes hacia |1&gt; se CANCELAN (interferencia destructiva)
+y las de |0&gt; se REFUERZAN (constructiva). Un algoritmo cuántico es eso:
+organizar las cosas para que las respuestas malas se cancelen.&quot;&quot;&quot;)
+
+# 4) El signo que &quot;no se veía&quot; ahora sí importa: Z en el medio cambia el resultado.
+mostrar(&quot;H Z H |0&gt;&quot;, H @ Z @ H @ KET0)
+
+# 5) Toda puerta es UNITARIA: U† U = I. Significa que es reversible y conserva
+#    la suma de probabilidades en 1.
+for nombre, U in [(&quot;X&quot;, X), (&quot;Z&quot;, Z), (&quot;H&quot;, H)]:
+    print(f&quot;{nombre} es unitaria:&quot;, np.allclose(U.conj().T @ U, I))
+
+# 6) Ojo con el orden: en el papel se lee de derecha a izquierda.
+#    &quot;H Z H |0&gt;&quot; = primero H, luego Z, luego H.
+
+print(&quot;\n--- RETOS (a mano primero) ---&quot;)
+
+# Reto 1: ¿Probabilidad de medir 1 después de H Z H |0&gt;?
+r1 = None
+reto(&quot;1. P(1) tras H Z H |0&gt;&quot;, r1, probabilidades(H @ Z @ H @ KET0)[1])
+
+# Reto 2: ¿X Z es igual a Z X? (True / False). Multiplica las matrices a mano.
+r2 = None
+reto(&quot;2. ¿XZ == ZX?&quot;, r2, bool(np.allclose(X @ Z, Z @ X)))
+
+# Reto 3: ¿Cuánto vale H X H |0&gt;? Lista [a, b].
+r3 = None
+reto(&quot;3. H X H |0&gt;&quot;, r3, H @ X @ H @ KET0)
+
+# Reto 4: ¿Cuánto vale X X |1&gt;? Lista [a, b].
+r4 = None
+reto(&quot;4. X X |1&gt;&quot;, r4, X @ X @ KET1)
+
+# Extra sin nota: cambia algo arriba, predice qué va a salir y ejecuta.
+_ = medir  # (disponible por si quieres simular mediciones)
+</code></pre></details>
+<h2>SEMANA 3 - Dos qubits = vector de 4 números. Entrelazamiento = no se puede separar.</h2>
+<div class="orden"><code>python ejercicios/03_dos_qubits_y_entrelazamiento.py</code><button type="button" data-copiar="python ejercicios/03_dos_qubits_y_entrelazamiento.py">Copiar</button></div>
+<details><summary>Ver el código de <code>ejercicios/03_dos_qubits_y_entrelazamiento.py</code></summary><pre><code>&quot;&quot;&quot;SEMANA 3 - Dos qubits = vector de 4 números. Entrelazamiento = no se puede separar.
+
+Ejecutar:  python ejercicios/03_dos_qubits_y_entrelazamiento.py
+&quot;&quot;&quot;
+import numpy as np
+
+from qc import CNOT, H, I, KET0, KET1, R, X, kron, medir, mostrar, probabilidades, reto
+
+# 1) Juntar qubits = producto tensorial (kron). 2 qubits -&gt; 4 amplitudes: 00, 01, 10, 11.
+mostrar(&quot;|0&gt;|0&gt; = |00&gt;&quot;, kron(KET0, KET0))
+mostrar(&quot;|1&gt;|0&gt; = |10&gt;&quot;, kron(KET1, KET0))
+
+# 2) Por eso es difícil simular: n qubits = 2**n amplitudes.
+for n in (1, 2, 3, 10, 30, 50):
+    print(f&quot;   {n:&gt;2} qubits -&gt; {2**n:,} amplitudes&quot;)
+
+# 3) Puerta sobre UN qubit de un sistema de dos: kron(puerta, I) o kron(I, puerta).
+H_en_q0 = kron(H, I)
+mostrar(&quot;H en q0 de |00&gt;  (q0 en superposición, q1 quieto)&quot;, H_en_q0 @ kron(KET0, KET0))
+
+# 4) CNOT: si q0 es 1, niega q1.
+print()
+for nombre, (a, b) in {&quot;00&quot;: (KET0, KET0), &quot;01&quot;: (KET0, KET1),
+                       &quot;10&quot;: (KET1, KET0), &quot;11&quot;: (KET1, KET1)}.items():
+    salida = CNOT @ kron(a, b)
+    print(f&quot;   CNOT|{nombre}&gt; = |{format(int(np.argmax(probabilidades(salida))), &#x27;02b&#x27;)}&gt;&quot;)
+
+# 5) EL circuito más famoso: H en q0, luego CNOT  -&gt;  estado de Bell.
+bell = CNOT @ H_en_q0 @ kron(KET0, KET0)
+mostrar(&quot;Bell = CNOT (H x I) |00&gt;&quot;, bell)
+print(&quot;\nMedir Bell 1000 veces:&quot;, medir(bell, 1000, semilla=7))
+print(&quot;Solo sale 00 o 11: cada qubit por separado es azar puro,&quot;)
+print(&quot;pero SIEMPRE coinciden. Eso es entrelazamiento.&quot;)
+
+# 6) ¿Por qué &#x27;no se puede separar&#x27;? Un estado separable es kron(a, b):
+#    [a0*b0, a0*b1, a1*b0, a1*b1]  -&gt;  cumple  (00)*(11) == (01)*(10).
+def es_separable(estado):
+    return bool(np.isclose(estado[0] * estado[3], estado[1] * estado[2]))
+
+print(&quot;\n¿|+&gt;|0&gt; es separable?&quot;, es_separable(H_en_q0 @ kron(KET0, KET0)))
+print(&quot;¿Bell es separable?  &quot;, es_separable(bell))
+
+print(&quot;\n--- RETOS (a mano primero) ---&quot;)
+
+# Reto 1: ¿Cuántas amplitudes tiene un sistema de 10 qubits?
+r1 = None
+reto(&quot;1. Amplitudes con 10 qubits&quot;, r1, 2 ** 10)
+
+# Reto 2: Escribe el estado de Bell como lista de 4 números [00, 01, 10, 11]. Usa R.
+r2 = None
+reto(&quot;2. Estado de Bell&quot;, r2, bell)
+
+# Reto 3: En el estado de Bell, ¿probabilidad de medir 01?
+r3 = None
+reto(&quot;3. P(01) en Bell&quot;, r3, probabilidades(bell)[1])
+
+# Reto 4: ¿CNOT|10&gt;? Lista de 4 números.
+r4 = None
+reto(&quot;4. CNOT|10&gt;&quot;, r4, CNOT @ kron(KET1, KET0))
+
+# Reto 5: Aplica X a q1 del estado de Bell: kron(I, X) @ bell. ¿Qué lista sale?
+r5 = None
+reto(&quot;5. (I x X) Bell&quot;, r5, kron(I, X) @ bell)
+
+_ = R
+</code></pre></details>
+<h2>SEMANA 4 - Tu primer algoritmo cuántico: Deutsch.</h2>
+<div class="orden"><code>python ejercicios/04_primer_algoritmo_deutsch.py</code><button type="button" data-copiar="python ejercicios/04_primer_algoritmo_deutsch.py">Copiar</button></div>
+<details><summary>Ver el código de <code>ejercicios/04_primer_algoritmo_deutsch.py</code></summary><pre><code>&quot;&quot;&quot;SEMANA 4 - Tu primer algoritmo cuántico: Deutsch.
+
+Problema: te dan una función f que recibe un bit y devuelve un bit.
+Hay 4 posibles. Dos son CONSTANTES (f(0) == f(1)) y dos BALANCEADAS (f(0) != f(1)).
+¿Cuántas veces hay que llamar a f para saber de qué tipo es?
+   Clásico: 2 veces (hay que mirar f(0) y f(1)).
+   Cuántico: 1 vez.
+
+Ejecutar:  python ejercicios/04_primer_algoritmo_deutsch.py
+&quot;&quot;&quot;
+import numpy as np
+
+from qc import H, I, KET0, KET1, kron, mostrar, probabilidades, reto
+
+FUNCIONES = {
+    &quot;f(x) = 0      (constante)&quot;: lambda x: 0,
+    &quot;f(x) = 1      (constante)&quot;: lambda x: 1,
+    &quot;f(x) = x      (balanceada)&quot;: lambda x: x,
+    &quot;f(x) = NOT x  (balanceada)&quot;: lambda x: 1 - x,
+}
+
+
+def oraculo(f):
+    &quot;&quot;&quot;Convierte f en una puerta reversible:  |x, y&gt;  -&gt;  |x, y XOR f(x)&gt;.&quot;&quot;&quot;
+    U = np.zeros((4, 4), dtype=complex)
+    for x in (0, 1):
+        for y in (0, 1):
+            entrada = 2 * x + y
+            salida = 2 * x + (y ^ f(x))
+            U[salida, entrada] = 1
+    return U
+
+
+def deutsch(f, detalle=False):
+    estado = kron(KET0, KET1)            # 1) empezar en |0&gt;|1&gt;
+    estado = kron(H, H) @ estado         # 2) H en ambos: probar x=0 y x=1 &quot;a la vez&quot;
+    if detalle:
+        mostrar(&quot;   tras H x H&quot;, estado)
+    estado = oraculo(f) @ estado         # 3) UNA sola llamada a f
+    if detalle:
+        mostrar(&quot;   tras el oráculo (mira los SIGNOS)&quot;, estado)
+    estado = kron(H, I) @ estado         # 4) H en q0: interferencia
+    if detalle:
+        mostrar(&quot;   tras H en q0&quot;, estado)
+    p = probabilidades(estado)
+    return p[2] + p[3]                   # probabilidad de que q0 mida 1
+
+
+for nombre, f in FUNCIONES.items():
+    p1 = deutsch(f)
+    print(f&quot;{nombre}:  P(q0 = 1) = {p1:.0f}  -&gt;  {&#x27;BALANCEADA&#x27; if p1 &gt; 0.5 else &#x27;CONSTANTE&#x27;}&quot;)
+
+print(&quot;\nPaso a paso con f(x) = x:&quot;)
+deutsch(FUNCIONES[&quot;f(x) = x      (balanceada)&quot;], detalle=True)
+
+print(&quot;&quot;&quot;
+La idea (vuelve a leerla después de mirar los signos de arriba):
+ - El oráculo no &quot;calcula las dos respuestas para que las leas&quot;.
+   Lo que hace es escribir f(x) en el SIGNO de la amplitud.
+ - La última H hace interferir esos signos: si son iguales (constante)
+   todo va a q0 = 0; si son distintos (balanceada) todo va a q0 = 1.
+ - No es &quot;probar todo en paralelo&quot;: es superposición + interferencia.
+Grover y Shor son la misma receta con más qubits.&quot;&quot;&quot;)
+
+print(&quot;\n--- RETOS ---&quot;)
+
+# Reto 1: ¿Cuántas llamadas a f necesita un programa clásico?
+r1 = None
+reto(&quot;1. Llamadas clásicas&quot;, r1, 2)
+
+# Reto 2: Si f es constante, ¿qué mide q0? (0 o 1)
+r2 = None
+reto(&quot;2. q0 cuando f es constante&quot;, r2, 0)
+
+# Reto 3 (a mano): escribe el oráculo de f(x) = x como lista de 4 listas.
+#   Pista: ya lo conoces de la semana 3, tiene nombre propio.
+r3 = None
+reto(&quot;3. Oráculo de f(x) = x&quot;, r3, oraculo(lambda x: x))
+
+# Proyecto de cierre (sin nota): explica este algoritmo en voz alta, sin mirar,
+# a otra persona o a una grabadora. Si te trabas, ahí está lo que falta estudiar.
+</code></pre></details>
+<h2>Mini-biblioteca de computación cuántica hecha solo con numpy.</h2>
+<details><summary>Ver el código de <code>ejercicios/qc.py</code></summary><pre><code>&quot;&quot;&quot;Mini-biblioteca de computación cuántica hecha solo con numpy.
+
+No es una caja negra: son ~60 líneas. Léela una vez; todo lo que hace un
+simulador cuántico pequeño está aquí (vectores, matrices y probabilidades).
+&quot;&quot;&quot;
+import sys
+
+import numpy as np
+
+sys.stdout.reconfigure(encoding=&quot;utf-8&quot;)  # para que la consola de Windows muestre acentos
+
+R = 1 / np.sqrt(2)  # el famoso 1/raíz(2) = 0.7071...
+
+# --- Estados base de 1 qubit: son simples vectores de 2 números -------------
+KET0 = np.array([1, 0], dtype=complex)  # |0&gt;
+KET1 = np.array([0, 1], dtype=complex)  # |1&gt;
+
+# --- Puertas: son simples matrices ------------------------------------------
+I = np.array([[1, 0], [0, 1]], dtype=complex)    # no hace nada
+X = np.array([[0, 1], [1, 0]], dtype=complex)    # NOT: cambia 0 &lt;-&gt; 1
+Z = np.array([[1, 0], [0, -1]], dtype=complex)   # cambia el signo de |1&gt;
+H = R * np.array([[1, 1], [1, -1]], dtype=complex)  # Hadamard: crea superposición
+
+# CNOT sobre 2 qubits (orden |q0 q1&gt;): si q0 = 1, niega q1.
+CNOT = np.array(
+    [[1, 0, 0, 0],
+     [0, 1, 0, 0],
+     [0, 0, 0, 1],
+     [0, 0, 1, 0]], dtype=complex)
+
+
+def kron(*partes):
+    &quot;&quot;&quot;Producto tensorial: junta qubits (o puertas) sueltos en un solo sistema.&quot;&quot;&quot;
+    resultado = np.array([1], dtype=complex)
+    for p in partes:
+        resultado = np.kron(resultado, p)
+    return resultado
+
+
+def probabilidades(estado):
+    &quot;&quot;&quot;Regla de Born: probabilidad = |amplitud|^2.&quot;&quot;&quot;
+    return np.abs(np.asarray(estado, dtype=complex)) ** 2
+
+
+def etiquetas(estado):
+    n = int(np.log2(len(estado)))
+    return [format(i, f&quot;0{n}b&quot;) for i in range(len(estado))]
+
+
+def mostrar(nombre, estado):
+    &quot;&quot;&quot;Imprime un estado: cada resultado posible, su amplitud y su probabilidad.&quot;&quot;&quot;
+    print(f&quot;\n{nombre}&quot;)
+    for etq, amp, p in zip(etiquetas(estado), estado, probabilidades(estado)):
+        print(f&quot;   |{etq}&gt;  amplitud = {amp.real:+.3f}{amp.imag:+.3f}i   prob = {p:.3f}&quot;)
+
+
+def medir(estado, veces=1000, semilla=None):
+    &quot;&quot;&quot;Simula medir &#x27;veces&#x27; veces. Devuelve cuántas veces salió cada resultado.&quot;&quot;&quot;
+    rng = np.random.default_rng(semilla)
+    salidas = rng.choice(etiquetas(estado), size=veces, p=probabilidades(estado))
+    return {etq: int((salidas == etq).sum()) for etq in etiquetas(estado)}
+
+
+def es_estado_valido(estado):
+    &quot;&quot;&quot;Un estado es válido si sus probabilidades suman 1.&quot;&quot;&quot;
+    return bool(np.isclose(probabilidades(estado).sum(), 1))
+
+
+def reto(nombre, tu_respuesta, correcta):
+    &quot;&quot;&quot;Compara tu predicción (hecha a mano) con lo que calcula la máquina.&quot;&quot;&quot;
+    if tu_respuesta is None:
+        print(f&quot;   [ pendiente ] {nombre}&quot;)
+    elif np.allclose(np.asarray(tu_respuesta, dtype=complex), np.asarray(correcta, dtype=complex)):
+        print(f&quot;   [    OK     ] {nombre}&quot;)
+    else:
+        print(f&quot;   [ revisar   ] {nombre}  -&gt; tu respuesta: {tu_respuesta}&quot;)
+</code></pre></details>
+</section>
+<section id="progreso">
+<h1>Progreso</h1>
+<p>Inicio: 2026-12-07</p>
+<h2>Semanas</h2>
+<ul>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-0"> <span><strong>Semana 1</strong> — retos de <code>01_qubit_y_medicion.py</code> en OK · 3Blue1Brown cap. 1 a 3</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-1"> <span><strong>Semana 2</strong> — retos de <code>02_puertas_e_interferencia.py</code> en OK · explico H·H = I</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-2"> <span><strong>Semana 3</strong> — retos de <code>03_dos_qubits_y_entrelazamiento.py</code> en OK · Bell de memoria</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-3"> <span><strong>Semana 4</strong> — retos de <code>04_primer_algoritmo_deutsch.py</code> en OK · Deutsch en voz alta</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-4"> <span><strong>Semana 5</strong> — capítulos 1 y 2 del libro con la chuleta al lado · IBM lección 1</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-5"> <span><strong>Semana 6</strong> — Qiskit instalado · Bell y Deutsch en Qiskit</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-6"> <span><strong>Semana 7</strong> — Grover de 2 qubits programado</span></label></li>
+<li class="tarea"><label><input type="checkbox" data-id="progreso.md-7"> <span><strong>Semana 8</strong> — repaso sin mirar · siguiente tramo elegido</span></label></li>
+</ul>
+<h2>Diario (una línea por sesión)</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Fecha</th>
+<th>Minutos</th>
+<th>Qué hice</th>
+<th>Qué no entendí</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h2>Dudas aparcadas</h2>
+<p>Se anotan y se sigue. Se revisan cada domingo: las que ya se resolvieron solas se tachan.</p>
+<p>-</p><h2>Mis notas</h2><p class="nota">Las casillas y estas notas se guardan en este navegador (no en el archivo <code>progreso.md</code>).</p><textarea id="notas" rows="10" placeholder="Fecha, minutos, qué hice, qué no entendí..."></textarea>
+</section>
+</main>
+</div>
+<script>
+document.documentElement.classList.add("js");
+const secciones = [...document.querySelectorAll("section")];
+const enlaces = [...document.querySelectorAll("nav a")];
+function mostrar() {
+  const id = location.hash.slice(1);
+  const actual = secciones.find(s => s.id === id) || secciones[0];
+  secciones.forEach(s => s.classList.toggle("visible", s === actual));
+  enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual.id));
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", mostrar);
+mostrar();
+
+let datos = {};
+try { datos = JSON.parse(localStorage.getItem("cuantica") || "{}"); } catch (e) {}
+const guardar = () => { try { localStorage.setItem("cuantica", JSON.stringify(datos)); } catch (e) {} };
+const casillas = [...document.querySelectorAll("input[data-id]")];
+function avance() {
+  const hechas = casillas.filter(c => c.checked).length;
+  document.getElementById("avance").textContent = hechas + " de " + casillas.length + " semanas";
+  document.getElementById("barra").style.width = (100 * hechas / casillas.length) + "%";
+}
+casillas.forEach(c => {
+  c.checked = !!datos[c.dataset.id];
+  c.addEventListener("change", () => { datos[c.dataset.id] = c.checked; guardar(); avance(); });
+});
+avance();
+const notas = document.getElementById("notas");
+notas.value = datos.notas || "";
+notas.addEventListener("input", () => { datos.notas = notas.value; guardar(); });
+document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => {
+    b.textContent = "Copiado"; setTimeout(() => b.textContent = "Copiar", 1500);
+  });
+}));
+</script>
+</body>
+</html>

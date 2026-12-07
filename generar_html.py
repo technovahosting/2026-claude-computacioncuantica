@@ -1,0 +1,207 @@
+"""Genera index.html (una sola página, sin internet) a partir de los .md y los ejercicios.
+
+Uso:  python generar_html.py
+Vuelve a ejecutarlo cada vez que cambies un .md o un ejercicio.
+"""
+import html
+import re
+from pathlib import Path
+
+import markdown
+
+AQUI = Path(__file__).parent
+
+PAGINAS = [
+    ("inicio", "Inicio", "README.md"),
+    ("diagnostico", "Por qué te atascas", "01-por-que-te-atascas.md"),
+    ("ruta", "Ruta de 8 semanas", "02-ruta-8-semanas.md"),
+    ("recursos", "Recursos", "03-recursos.md"),
+    ("chuleta", "Chuleta caps. 1 y 2", "04-chuleta-capitulos-1-y-2.md"),
+    ("ejercicios", "Ejercicios", None),
+    ("progreso", "Progreso", "progreso.md"),
+]
+ANCLA_POR_ARCHIVO = {archivo: ancla for ancla, _, archivo in PAGINAS if archivo}
+
+
+def md_a_html(archivo):
+    texto = (AQUI / archivo).read_text(encoding="utf-8")
+    cuerpo = markdown.markdown(texto, extensions=["tables", "fenced_code", "sane_lists"])
+    # enlaces entre .md -> secciones de esta misma página
+    for nombre, ancla in ANCLA_POR_ARCHIVO.items():
+        cuerpo = cuerpo.replace(f'href="{nombre}"', f'href="#{ancla}"')
+    cuerpo = cuerpo.replace('href="ejercicios/"', 'href="#ejercicios"').replace('href="graficos/"', 'href="#chuleta"')
+    # enlaces externos en pestaña nueva
+    cuerpo = cuerpo.replace('<a href="http', '<a target="_blank" rel="noopener" href="http')
+    # las tablas anchas se desplazan dentro de su caja, no la página
+    cuerpo = cuerpo.replace("<table>", '<div class="tabla"><table>').replace("</table>", "</table></div>")
+    # "- [ ] texto" -> casilla que se guarda en el navegador
+    contador = iter(range(1000))
+    cuerpo = re.sub(
+        r"<li>\[ \] (.*?)</li>",
+        lambda m: f'<li class="tarea"><label><input type="checkbox" data-id="{archivo}-{next(contador)}"> '
+                  f"<span>{m.group(1)}</span></label></li>",
+        cuerpo, flags=re.S)
+    return cuerpo
+
+
+def pagina_ejercicios():
+    partes = [
+        "<h1>Ejercicios</h1>",
+        "<p>Cuatro programas, uno por semana. Se ejecutan desde la carpeta del proyecto "
+        "(abre una terminal ahí) y terminan con retos: calcula a mano, escribe tu respuesta "
+        "en lugar de <code>None</code> y vuelve a ejecutar.</p>",
+    ]
+    for ruta in sorted((AQUI / "ejercicios").glob("0*.py")) + [AQUI / "ejercicios" / "qc.py"]:
+        codigo = ruta.read_text(encoding="utf-8")
+        titulo = codigo.split('"""')[1].strip().splitlines()[0] if '"""' in codigo else ruta.name
+        orden = f"python ejercicios/{ruta.name}"
+        partes.append(f"<h2>{html.escape(titulo)}</h2>")
+        if ruta.name != "qc.py":
+            partes.append(f'<div class="orden"><code>{orden}</code>'
+                          f'<button type="button" data-copiar="{orden}">Copiar</button></div>')
+        partes.append(f"<details><summary>Ver el código de <code>ejercicios/{ruta.name}</code></summary>"
+                      f"<pre><code>{html.escape(codigo)}</code></pre></details>")
+    return "\n".join(partes)
+
+
+secciones, menu = [], []
+for ancla, titulo, archivo in PAGINAS:
+    cuerpo = md_a_html(archivo) if archivo else pagina_ejercicios()
+    if ancla == "progreso":
+        cuerpo += ('<h2>Mis notas</h2><p class="nota">Las casillas y estas notas se guardan en este '
+                   "navegador (no en el archivo <code>progreso.md</code>).</p>"
+                   '<textarea id="notas" rows="10" placeholder="Fecha, minutos, qué hice, qué no entendí..."></textarea>')
+    secciones.append(f'<section id="{ancla}">\n{cuerpo}\n</section>')
+    menu.append(f'<a href="#{ancla}">{titulo}</a>')
+
+PLANTILLA = """<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aprender computación cuántica</title>
+<style>
+:root {
+  --fondo: #f6f7f9; --papel: #ffffff; --texto: #1c2430; --suave: #5b6675;
+  --borde: #dfe3ea; --acento: #2f5fd0; --acento-suave: #e8eefc; --codigo: #f0f2f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12161c; --papel: #1a2029; --texto: #e4e8ee; --suave: #9aa5b4;
+    --borde: #2c3542; --acento: #8fb0ff; --acento-suave: #232f47; --codigo: #232a35;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--texto);
+  font: 17px/1.65 "Segoe UI", system-ui, sans-serif; }
+.marco { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+nav { background: var(--papel); border-right: 1px solid var(--borde); padding: 28px 16px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+nav .marca { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 8px 20px; }
+nav .marca small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; margin-top: 4px; }
+nav a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
+  color: var(--texto); text-decoration: none; font-size: 15.5px; }
+nav a:hover { background: var(--acento-suave); }
+nav a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
+.barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
+main { padding: 40px 48px 80px; }
+section { max-width: 820px; margin: 0 auto; }
+.js section { display: none; }
+.js section.visible { display: block; }
+h1 { font-size: 30px; line-height: 1.25; margin: 0 0 20px; text-wrap: balance; }
+h2 { font-size: 22px; margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--borde); }
+h3 { font-size: 18px; margin: 28px 0 8px; }
+a { color: var(--acento); overflow-wrap: anywhere; }
+code { font: 14.5px/1.5 Consolas, "Cascadia Mono", monospace; background: var(--codigo);
+  padding: 2px 6px; border-radius: 5px; }
+pre { background: var(--codigo); border: 1px solid var(--borde); border-radius: 10px;
+  padding: 16px 18px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+.tabla { overflow-x: auto; margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--borde); }
+th { color: var(--suave); font-weight: 600; font-size: 13.5px; text-transform: uppercase; letter-spacing: .04em; }
+blockquote { margin: 16px 0; padding: 4px 18px; border-left: 4px solid var(--acento);
+  background: var(--acento-suave); border-radius: 0 8px 8px 0; }
+img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--borde); margin: 8px 0; }
+hr { border: 0; border-top: 1px solid var(--borde); margin: 32px 0; }
+li { margin: 4px 0; }
+li.tarea { list-style: none; margin-left: -22px; }
+li.tarea label { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: none; translate: 0 2px; }
+li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
+.orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.orden code { padding: 8px 12px; }
+button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
+button:hover { border-color: var(--acento); color: var(--acento); }
+details { margin: 10px 0 8px; }
+summary { cursor: pointer; color: var(--suave); }
+textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
+  border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
+.nota { color: var(--suave); font-size: 15px; }
+@media (max-width: 800px) {
+  .marco { display: block; }
+  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 16px; }
+  main { padding: 24px 18px 60px; }
+}
+@media print { nav { display: none; } .marco { display: block; } .js section { display: block; } }
+</style>
+</head>
+<body>
+<div class="marco">
+<nav>
+  <div class="marca">Computación cuántica<small>Plan para salir de los capítulos 1 y 2</small></div>
+  __MENU__
+  <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
+</nav>
+<main>
+__SECCIONES__
+</main>
+</div>
+<script>
+document.documentElement.classList.add("js");
+const secciones = [...document.querySelectorAll("section")];
+const enlaces = [...document.querySelectorAll("nav a")];
+function mostrar() {
+  const id = location.hash.slice(1);
+  const actual = secciones.find(s => s.id === id) || secciones[0];
+  secciones.forEach(s => s.classList.toggle("visible", s === actual));
+  enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual.id));
+  window.scrollTo(0, 0);
+}
+addEventListener("hashchange", mostrar);
+mostrar();
+
+let datos = {};
+try { datos = JSON.parse(localStorage.getItem("cuantica") || "{}"); } catch (e) {}
+const guardar = () => { try { localStorage.setItem("cuantica", JSON.stringify(datos)); } catch (e) {} };
+const casillas = [...document.querySelectorAll("input[data-id]")];
+function avance() {
+  const hechas = casillas.filter(c => c.checked).length;
+  document.getElementById("avance").textContent = hechas + " de " + casillas.length + " semanas";
+  document.getElementById("barra").style.width = (100 * hechas / casillas.length) + "%";
+}
+casillas.forEach(c => {
+  c.checked = !!datos[c.dataset.id];
+  c.addEventListener("change", () => { datos[c.dataset.id] = c.checked; guardar(); avance(); });
+});
+avance();
+const notas = document.getElementById("notas");
+notas.value = datos.notas || "";
+notas.addEventListener("input", () => { datos.notas = notas.value; guardar(); });
+document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener("click", () => {
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => {
+    b.textContent = "Copiado"; setTimeout(() => b.textContent = "Copiar", 1500);
+  });
+}));
+</script>
+</body>
+</html>
+"""
+
+salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
+(AQUI / "index.html").write_text(salida, encoding="utf-8")
+print(f"index.html generado ({len(salida) // 1024} KB, {len(PAGINAS)} secciones)")

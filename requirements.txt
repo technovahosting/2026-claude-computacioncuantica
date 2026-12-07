@@ -1,0 +1,4 @@
+numpy
+# solo para regenerar la pagina y los graficos:
+markdown
+matplotlib
