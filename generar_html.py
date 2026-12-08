@@ -13,6 +13,7 @@ AQUI = Path(__file__).parent
 
 PAGINAS = [
     ("inicio", "Inicio", "README.md"),
+    ("laboratorio", "Laboratorio", "laboratorio.html"),
     ("diagnostico", "Por qué te atascas", "01-por-que-te-atascas.md"),
     ("ruta", "Ruta de 8 semanas", "02-ruta-8-semanas.md"),
     ("recursos", "Recursos", "03-recursos.md"),
@@ -66,7 +67,13 @@ def pagina_ejercicios():
 
 secciones, menu = [], []
 for ancla, titulo, archivo in PAGINAS:
-    cuerpo = md_a_html(archivo) if archivo else pagina_ejercicios()
+    if archivo is None:
+        cuerpo = pagina_ejercicios()
+    elif archivo.endswith(".html"):
+        cuerpo = ((AQUI / archivo).read_text(encoding="utf-8")
+                  + "<script>" + (AQUI / "laboratorio.js").read_text(encoding="utf-8") + "</script>")
+    else:
+        cuerpo = md_a_html(archivo)
     if ancla == "progreso":
         cuerpo += ('<h2>Mis notas</h2><p class="nota">Las casillas y estas notas se guardan en este '
                    "navegador (no en el archivo <code>progreso.md</code>).</p>"

@@ -1,0 +1,88 @@
+<style>
+.lab { --pos: #257de0; --neg: #f47230; background: var(--papel); border: 1px solid var(--borde);
+  border-radius: 14px; padding: 20px 22px; margin: 18px 0 10px; }
+@media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
+.lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab-botones button { min-width: 46px; font-weight: 600; }
+.lab-botones button:disabled { opacity: .45; cursor: default; }
+.lab-botones button.puerta { border-color: var(--pos); }
+.lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+.lab-botones .sep { width: 1px; height: 26px; background: var(--borde); margin: 0 4px; }
+.lab-circuito { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 6px;
+  font-size: 14.5px; color: var(--suave); min-height: 32px; }
+.lab-circuito b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px solid var(--pos);
+  border-radius: 6px; padding: 2px 8px; }
+.lab-circuito b.ini { border-color: var(--borde); }
+.lab-circuito b.med { border-color: var(--suave); }
+.lab-filas { margin-top: 10px; }
+.lab-fila { display: grid; grid-template-columns: 48px minmax(70px, 1fr) 62px minmax(60px, 1fr) 50px;
+  gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background .3s; }
+.lab-fila.cab { color: var(--suave); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+.lab-fila.salio { background: var(--acento-suave); }
+.lab-fila .etq { font: 600 16px Consolas, monospace; }
+.lab-fila .num { font: 14px Consolas, monospace; text-align: right; white-space: nowrap; }
+.pista { position: relative; height: 20px; background: var(--codigo); border-radius: 4px; overflow: hidden; }
+.pista.amp::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--suave); }
+.pista i { position: absolute; top: 2px; bottom: 2px; width: 0; transition: width .45s ease; }
+.pista i.pos { left: 50%; background: var(--pos); border-radius: 0 4px 4px 0; }
+.pista i.neg { right: 50%; background: var(--neg); border-radius: 4px 0 0 4px; }
+.pista i.prob { left: 0; background: var(--pos); border-radius: 0 4px 4px 0; }
+.lab-msg { margin-top: 12px; min-height: 28px; font-size: 15.5px; }
+.lab-leyenda { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; font-size: 13.5px; color: var(--suave); }
+.lab-leyenda span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px;
+  margin-right: 6px; background: var(--pos); }
+.lab-leyenda span.n::before { background: var(--neg); }
+.pregunta { border-left: 4px solid var(--acento); background: var(--acento-suave); border-radius: 0 10px 10px 0;
+  padding: 12px 18px; margin: 14px 0; }
+.pregunta p { margin: 0 0 10px; }
+.pregunta .resp { margin: 10px 0 0; min-height: 0; }
+@media (max-width: 560px) {
+  .lab { padding: 14px 12px; }
+  .lab-fila { grid-template-columns: 34px minmax(50px, 1fr) 56px minmax(40px, 1fr) 42px; gap: 6px; }
+}
+</style>
+
+<h1>Laboratorio</h1>
+<p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
+<strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+
+<h2>1. Un qubit</h2>
+<p>El estado son dos <strong>amplitudes</strong> (pueden ser negativas). La probabilidad de cada resultado es
+la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resultado al azar.</p>
+<div class="lab" id="lab1"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H</strong> una vez: mitad y mitad. Pulsa <em>Medir 100 veces</em>: sale cerca de 50 y 50, nunca exacto.</li>
+<li><strong>H</strong> y luego <strong>Z</strong>: las probabilidades no cambian, pero una barra de amplitud cambia de lado. Ese signo es la clave de todo.</li>
+<li><strong>H</strong> dos veces: vuelve a 0. Una moneda lanzada dos veces no hace eso: esto es <strong>interferencia</strong>.</li>
+<li><strong>H</strong> y luego <strong>Medir</strong>: la superposición se pierde y el qubit queda en lo que salió.</li>
+</ul>
+<div class="pregunta" data-correcta="100 %" data-opciones="0 %|50 %|100 %"
+  data-bien="Correcto. La Z cambió el signo y la segunda H lo convirtió en un resultado distinto. Compruébalo arriba: Reiniciar, H, Z, H."
+  data-mal="No. Hazlo arriba (Reiniciar, H, Z, H) y fíjate en qué hace la Z con el signo antes de la segunda H.">
+<p><strong>Predice:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
+
+<h2>2. Dos qubits y entrelazamiento</h2>
+<p>Con dos qubits hay cuatro resultados posibles y, por lo tanto, cuatro amplitudes.
+El CNOT niega q1 solo si q0 es 1.</p>
+<div class="lab" id="lab2"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H en q0</strong> y luego <strong>CNOT</strong>: es el estado de Bell. Mide varias veces (reiniciando): solo sale 00 o 11.</li>
+<li><strong>H en q0</strong> y <strong>H en q1</strong>: los cuatro resultados con 25 %. Hay superposición, pero <em>no</em> entrelazamiento.</li>
+<li><strong>X en q0</strong> y luego <strong>CNOT</strong>: sin superposición, el CNOT es una puerta clásica normal.</li>
+</ul>
+<div class="pregunta" data-correcta="No" data-opciones="Sí|No"
+  data-bien="Correcto. La amplitud de 01 es cero: los dos qubits siempre coinciden, aunque cada uno por separado sea puro azar."
+  data-mal="No puede. Arma el circuito arriba y mira la amplitud de 01: es cero.">
+<p><strong>Predice:</strong> después de H en q0 y CNOT, ¿puede salir 01 al medir?</p></div>
+
+<h2>3. El algoritmo de Deutsch, paso a paso</h2>
+<p>Te dan una función <code>f</code> de un bit. ¿Es <strong>constante</strong> (siempre responde lo mismo) o
+<strong>balanceada</strong> (responde distinto para 0 y para 1)? Un programa normal tiene que consultarla dos veces.
+Este circuito la consulta una sola vez. Elige una función y avanza mirando los <strong>signos</strong>.</p>
+<div class="lab" id="lab3"></div>
+<div class="pregunta" data-correcta="1" data-opciones="1|2|4"
+  data-bien="Correcto: una sola. No probó «todo a la vez para leerlo»: escribió la respuesta en los signos y los hizo interferir."
+  data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
+<p><strong>Pregunta:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>

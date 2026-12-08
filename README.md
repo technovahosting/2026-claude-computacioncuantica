@@ -6,6 +6,8 @@ cuatro ideas básicas, después volver al libro**.
 
 **Versión web, más cómoda de leer:** <https://technovahosting.github.io/2026-claude-computacioncuantica/>
 
+**Laboratorio interactivo** (aplica puertas y mira cambiar las amplitudes): <https://technovahosting.github.io/2026-claude-computacioncuantica/#laboratorio>
+
 ![Las ocho semanas de la ruta](graficos/05-ruta.svg)
 
 ## Empieza aquí (20 minutos)

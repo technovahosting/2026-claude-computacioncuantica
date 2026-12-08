@@ -79,6 +79,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
 <nav>
   <div class="marca">Computación cuántica<small>Plan para salir de los capítulos 1 y 2</small></div>
   <a href="#inicio">Inicio</a>
+  <a href="#laboratorio">Laboratorio</a>
   <a href="#diagnostico">Por qué te atascas</a>
   <a href="#ruta">Ruta de 8 semanas</a>
   <a href="#recursos">Recursos</a>
@@ -94,6 +95,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
 cuántica y siempre se queda en el principio del libro. La idea: <strong>primero programar las
 cuatro ideas básicas, después volver al libro</strong>.</p>
 <p><strong>Versión web, más cómoda de leer:</strong> <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/">https://technovahosting.github.io/2026-claude-computacioncuantica/</a></p>
+<p><strong>Laboratorio interactivo</strong> (aplica puertas y mira cambiar las amplitudes): <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/#laboratorio">https://technovahosting.github.io/2026-claude-computacioncuantica/#laboratorio</a></p>
 <p><img alt="Las ocho semanas de la ruta" src="graficos/05-ruta.svg" /></p>
 <h2>Empieza aquí (20 minutos)</h2>
 <p>Necesitas Python 3.10 o superior y numpy (<code>pip install numpy</code>).</p>
@@ -165,6 +167,302 @@ práctica de recuperación y repetición espaciada. Los enlaces se anotaron en d
 python generar_graficos.py
 python generar_html.py
 </code></pre>
+</section>
+<section id="laboratorio">
+<style>
+.lab { --pos: #257de0; --neg: #f47230; background: var(--papel); border: 1px solid var(--borde);
+  border-radius: 14px; padding: 20px 22px; margin: 18px 0 10px; }
+@media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
+.lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab-botones button { min-width: 46px; font-weight: 600; }
+.lab-botones button:disabled { opacity: .45; cursor: default; }
+.lab-botones button.puerta { border-color: var(--pos); }
+.lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+.lab-botones .sep { width: 1px; height: 26px; background: var(--borde); margin: 0 4px; }
+.lab-circuito { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 6px;
+  font-size: 14.5px; color: var(--suave); min-height: 32px; }
+.lab-circuito b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px solid var(--pos);
+  border-radius: 6px; padding: 2px 8px; }
+.lab-circuito b.ini { border-color: var(--borde); }
+.lab-circuito b.med { border-color: var(--suave); }
+.lab-filas { margin-top: 10px; }
+.lab-fila { display: grid; grid-template-columns: 48px minmax(70px, 1fr) 62px minmax(60px, 1fr) 50px;
+  gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background .3s; }
+.lab-fila.cab { color: var(--suave); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+.lab-fila.salio { background: var(--acento-suave); }
+.lab-fila .etq { font: 600 16px Consolas, monospace; }
+.lab-fila .num { font: 14px Consolas, monospace; text-align: right; white-space: nowrap; }
+.pista { position: relative; height: 20px; background: var(--codigo); border-radius: 4px; overflow: hidden; }
+.pista.amp::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--suave); }
+.pista i { position: absolute; top: 2px; bottom: 2px; width: 0; transition: width .45s ease; }
+.pista i.pos { left: 50%; background: var(--pos); border-radius: 0 4px 4px 0; }
+.pista i.neg { right: 50%; background: var(--neg); border-radius: 4px 0 0 4px; }
+.pista i.prob { left: 0; background: var(--pos); border-radius: 0 4px 4px 0; }
+.lab-msg { margin-top: 12px; min-height: 28px; font-size: 15.5px; }
+.lab-leyenda { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; font-size: 13.5px; color: var(--suave); }
+.lab-leyenda span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px;
+  margin-right: 6px; background: var(--pos); }
+.lab-leyenda span.n::before { background: var(--neg); }
+.pregunta { border-left: 4px solid var(--acento); background: var(--acento-suave); border-radius: 0 10px 10px 0;
+  padding: 12px 18px; margin: 14px 0; }
+.pregunta p { margin: 0 0 10px; }
+.pregunta .resp { margin: 10px 0 0; min-height: 0; }
+@media (max-width: 560px) {
+  .lab { padding: 14px 12px; }
+  .lab-fila { grid-template-columns: 34px minmax(50px, 1fr) 56px minmax(40px, 1fr) 42px; gap: 6px; }
+}
+</style>
+
+<h1>Laboratorio</h1>
+<p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
+<strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+
+<h2>1. Un qubit</h2>
+<p>El estado son dos <strong>amplitudes</strong> (pueden ser negativas). La probabilidad de cada resultado es
+la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resultado al azar.</p>
+<div class="lab" id="lab1"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H</strong> una vez: mitad y mitad. Pulsa <em>Medir 100 veces</em>: sale cerca de 50 y 50, nunca exacto.</li>
+<li><strong>H</strong> y luego <strong>Z</strong>: las probabilidades no cambian, pero una barra de amplitud cambia de lado. Ese signo es la clave de todo.</li>
+<li><strong>H</strong> dos veces: vuelve a 0. Una moneda lanzada dos veces no hace eso: esto es <strong>interferencia</strong>.</li>
+<li><strong>H</strong> y luego <strong>Medir</strong>: la superposición se pierde y el qubit queda en lo que salió.</li>
+</ul>
+<div class="pregunta" data-correcta="100 %" data-opciones="0 %|50 %|100 %"
+  data-bien="Correcto. La Z cambió el signo y la segunda H lo convirtió en un resultado distinto. Compruébalo arriba: Reiniciar, H, Z, H."
+  data-mal="No. Hazlo arriba (Reiniciar, H, Z, H) y fíjate en qué hace la Z con el signo antes de la segunda H.">
+<p><strong>Predice:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
+
+<h2>2. Dos qubits y entrelazamiento</h2>
+<p>Con dos qubits hay cuatro resultados posibles y, por lo tanto, cuatro amplitudes.
+El CNOT niega q1 solo si q0 es 1.</p>
+<div class="lab" id="lab2"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H en q0</strong> y luego <strong>CNOT</strong>: es el estado de Bell. Mide varias veces (reiniciando): solo sale 00 o 11.</li>
+<li><strong>H en q0</strong> y <strong>H en q1</strong>: los cuatro resultados con 25 %. Hay superposición, pero <em>no</em> entrelazamiento.</li>
+<li><strong>X en q0</strong> y luego <strong>CNOT</strong>: sin superposición, el CNOT es una puerta clásica normal.</li>
+</ul>
+<div class="pregunta" data-correcta="No" data-opciones="Sí|No"
+  data-bien="Correcto. La amplitud de 01 es cero: los dos qubits siempre coinciden, aunque cada uno por separado sea puro azar."
+  data-mal="No puede. Arma el circuito arriba y mira la amplitud de 01: es cero.">
+<p><strong>Predice:</strong> después de H en q0 y CNOT, ¿puede salir 01 al medir?</p></div>
+
+<h2>3. El algoritmo de Deutsch, paso a paso</h2>
+<p>Te dan una función <code>f</code> de un bit. ¿Es <strong>constante</strong> (siempre responde lo mismo) o
+<strong>balanceada</strong> (responde distinto para 0 y para 1)? Un programa normal tiene que consultarla dos veces.
+Este circuito la consulta una sola vez. Elige una función y avanza mirando los <strong>signos</strong>.</p>
+<div class="lab" id="lab3"></div>
+<div class="pregunta" data-correcta="1" data-opciones="1|2|4"
+  data-bien="Correcto: una sola. No probó «todo a la vez para leerlo»: escribió la respuesta en los signos y los hizo interferir."
+  data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
+<p><strong>Pregunta:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>
+<script>// Simulador mínimo para la sección Laboratorio. Amplitudes reales: alcanza para H, X, Z y CNOT.
+(function () {
+  const R = Math.SQRT1_2;
+  const G = { H: [[R, R], [R, -R]], X: [[0, 1], [1, 0]], Z: [[1, 0], [0, -1]] };
+  const limpiar = v => v.map(x => (Math.abs(x) < 1e-12 ? 0 : x));
+
+  // Aplica una puerta de 1 qubit al qubit k (0 = el de la izquierda) de un sistema de n qubits.
+  function puerta(est, m, k, n) {
+    const sal = new Array(est.length).fill(0), bit = 1 << (n - 1 - k);
+    for (let i = 0; i < est.length; i++) {
+      const b = i & bit ? 1 : 0;
+      for (let nb = 0; nb < 2; nb++) sal[nb ? i | bit : i & ~bit] += m[nb][b] * est[i];
+    }
+    return limpiar(sal);
+  }
+  const cnot = e => [e[0], e[1], e[3], e[2]];
+  function oraculo(e, f) {               // |x, y>  ->  |x, y XOR f(x)>
+    const s = [0, 0, 0, 0];
+    for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) s[2 * x + (y ^ f(x))] += e[2 * x + y];
+    return s;
+  }
+  const base = (i, n) => { const e = new Array(1 << n).fill(0); e[i] = 1; return e; };
+  const etiqueta = (i, n) => i.toString(2).padStart(n, "0");
+  const entrelazado = e => Math.abs(e[0] * e[3] - e[1] * e[2]) > 1e-9;
+  function sortear(est) {
+    let r = Math.random(), suma = 0;
+    for (let i = 0; i < est.length; i++) { suma += est[i] * est[i]; if (r < suma) return i; }
+    return est.length - 1;
+  }
+
+  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado };
+  if (typeof document === "undefined") return;
+
+  const crear = (tipo, clase, texto) => {
+    const el = document.createElement(tipo);
+    if (clase) el.className = clase;
+    if (texto != null) el.textContent = texto;
+    return el;
+  };
+  const numero = a => (a === 0 ? "0" : (a > 0 ? "+" : "−") + Math.abs(a).toFixed(3));
+
+  // Tabla de amplitudes y probabilidades. Devuelve la función que la repinta.
+  function tabla(raiz, n) {
+    const caja = crear("div", "lab-filas");
+    const cab = crear("div", "lab-fila cab");
+    ["Sale", "Amplitud", "", "Probabilidad", ""].forEach(t => cab.append(crear("span", "", t)));
+    caja.append(cab);
+    const filas = [];
+    for (let i = 0; i < 1 << n; i++) {
+      const fila = crear("div", "lab-fila");
+      const amp = crear("div", "pista amp"), pos = crear("i", "pos"), neg = crear("i", "neg");
+      amp.append(pos, neg);
+      const prob = crear("div", "pista"), barra = crear("i", "prob");
+      prob.append(barra);
+      const tAmp = crear("span", "num"), tProb = crear("span", "num");
+      fila.append(crear("span", "etq", etiqueta(i, n)), amp, tAmp, prob, tProb);
+      caja.append(fila);
+      filas.push({ fila, pos, neg, barra, tAmp, tProb });
+    }
+    const leyenda = crear("div", "lab-leyenda");
+    leyenda.append(crear("span", "", "amplitud positiva"), crear("span", "n", "amplitud negativa"));
+    raiz.append(caja, leyenda);
+    return (est, salio) => filas.forEach((f, i) => {
+      const a = est[i], p = a * a;
+      f.pos.style.width = (a > 0 ? a * 50 : 0) + "%";
+      f.neg.style.width = (a < 0 ? -a * 50 : 0) + "%";
+      f.barra.style.width = p * 100 + "%";
+      f.tAmp.textContent = numero(a);
+      f.tProb.textContent = Math.round(p * 100) + " %";
+      f.fila.classList.toggle("salio", salio === i);
+    });
+  }
+
+  function boton(caja, texto, clase, alPulsar, ayuda) {
+    const b = crear("button", clase, texto);
+    b.type = "button";
+    if (ayuda) b.title = ayuda;
+    b.addEventListener("click", alPulsar);
+    caja.append(b);
+    return b;
+  }
+
+  // Laboratorio libre: puertas a elección, medir y reiniciar.
+  function libre(id, n, puertas) {
+    const raiz = document.getElementById(id);
+    const botones = crear("div", "lab-botones"), circuito = crear("div", "lab-circuito");
+    const msg = crear("div", "lab-msg");
+    msg.setAttribute("aria-live", "polite");
+    raiz.append(botones, circuito);
+    const pintar = tabla(raiz, n);
+    raiz.append(msg);
+    let est, pasos;
+
+    function refrescar(texto, salio) {
+      circuito.replaceChildren(crear("b", "ini", etiqueta(0, n)));
+      pasos.forEach(p => circuito.append("→", crear("b", p === "medir" ? "med" : "", p)));
+      pintar(est, salio);
+      const extra = n === 2 && !texto
+        ? (entrelazado(est) ? "Estado entrelazado: los qubits ya no se pueden describir por separado."
+                            : "Estado separable: cada qubit tiene su propio estado.")
+        : "";
+      msg.textContent = texto || extra;
+    }
+    function reiniciar() { est = base(0, n); pasos = []; refrescar(""); }
+
+    puertas.forEach(p => boton(botones, p.texto, "puerta", () => {
+      est = p.hacer(est); pasos.push(p.texto); refrescar("");
+    }, p.ayuda));
+    botones.append(crear("span", "sep"));
+    boton(botones, "Medir", "", () => {
+      const i = sortear(est);
+      est = base(i, n); pasos.push("medir");
+      refrescar("Salió " + etiqueta(i, n) + ". El estado quedó en " + etiqueta(i, n) + ": lo que había antes se perdió.", i);
+    });
+    boton(botones, "Medir 100 veces", "", () => {
+      const cuenta = new Array(est.length).fill(0);
+      for (let k = 0; k < 100; k++) cuenta[sortear(est)]++;
+      refrescar("100 mediciones, cada una partiendo de este mismo estado: " +
+        cuenta.map((c, i) => etiqueta(i, n) + " salió " + c).join(" · ") + ".");
+    }, "Repite 100 veces: preparar este estado y medirlo");
+    boton(botones, "Reiniciar", "", reiniciar);
+    reiniciar();
+  }
+
+  // Deutsch guiado.
+  function deutsch(id) {
+    const raiz = document.getElementById(id);
+    const FUNCIONES = [
+      { texto: "f(x) = 0", f: x => 0, tipo: "constante" },
+      { texto: "f(x) = 1", f: x => 1, tipo: "constante" },
+      { texto: "f(x) = x", f: x => x, tipo: "balanceada" },
+      { texto: "f(x) = NOT x", f: x => 1 - x, tipo: "balanceada" },
+    ];
+    const PASOS = [
+      { chip: "H H", hacer: e => puerta(puerta(e, G.H, 0, 2), G.H, 1, 2),
+        texto: "H en los dos qubits: las cuatro combinaciones a la vez. Los signos negativos vienen de que q1 empezó en 1." },
+      { chip: "oráculo", hacer: (e, f) => oraculo(e, f),
+        texto: "La única consulta a f. Las probabilidades siguen iguales: lo que cambió (o no) son los signos." },
+      { chip: "H en q0", hacer: e => puerta(e, G.H, 0, 2),
+        texto: "Interferencia: los signos deciden qué resultados se cancelan." },
+    ];
+    const elegir = crear("div", "lab-botones"), botones = crear("div", "lab-botones");
+    botones.style.marginTop = "10px";
+    const circuito = crear("div", "lab-circuito"), msg = crear("div", "lab-msg");
+    msg.setAttribute("aria-live", "polite");
+    raiz.append(elegir, botones, circuito);
+    const pintar = tabla(raiz, 2);
+    raiz.append(msg);
+    let est, paso, actual = 2;
+
+    function refrescar(texto) {
+      [...elegir.children].forEach((b, i) => b.classList.toggle("elegido", i === actual));
+      circuito.replaceChildren(crear("b", "ini", "01"));
+      PASOS.slice(0, paso).forEach(p => circuito.append("→", crear("b", "", p.chip)));
+      pintar(est);
+      siguiente.disabled = paso === PASOS.length;
+      msg.textContent = texto;
+    }
+    function reiniciar() {
+      est = base(1, 2); paso = 0;
+      refrescar("Empezamos con q0 en 0 y q1 en 1. Pulsa «Siguiente paso».");
+    }
+    FUNCIONES.forEach((fn, i) => boton(elegir, fn.texto, "", () => { actual = i; reiniciar(); }));
+    const siguiente = boton(botones, "Siguiente paso", "puerta", () => {
+      const p = PASOS[paso];
+      est = p.hacer(est, FUNCIONES[actual].f); paso++;
+      let texto = p.texto;
+      if (paso === PASOS.length) {
+        const q0 = est[2] * est[2] + est[3] * est[3] > 0.5 ? 1 : 0;
+        texto += " Resultado: q0 siempre mide " + q0 + " → la función es " +
+          (q0 ? "balanceada" : "constante") + ". (Y lo es: elegiste una " + FUNCIONES[actual].tipo + ".)";
+      }
+      refrescar(texto);
+    });
+    boton(botones, "Reiniciar", "", reiniciar);
+    reiniciar();
+  }
+
+  // Preguntas de predicción.
+  document.querySelectorAll(".pregunta").forEach(caja => {
+    const fila = crear("div", "lab-botones"), resp = crear("p", "resp");
+    resp.setAttribute("aria-live", "polite");
+    caja.dataset.opciones.split("|").forEach(op => boton(fila, op, "", e => {
+      [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
+      resp.textContent = op === caja.dataset.correcta ? caja.dataset.bien : caja.dataset.mal;
+    }));
+    caja.append(fila, resp);
+  });
+
+  libre("lab1", 1, [
+    { texto: "H", hacer: e => puerta(e, G.H, 0, 1), ayuda: "Hadamard: crea superposición" },
+    { texto: "X", hacer: e => puerta(e, G.X, 0, 1), ayuda: "NOT: intercambia 0 y 1" },
+    { texto: "Z", hacer: e => puerta(e, G.Z, 0, 1), ayuda: "Cambia el signo de la amplitud de 1" },
+  ]);
+  libre("lab2", 2, [
+    { texto: "H en q0", hacer: e => puerta(e, G.H, 0, 2) },
+    { texto: "H en q1", hacer: e => puerta(e, G.H, 1, 2) },
+    { texto: "X en q0", hacer: e => puerta(e, G.X, 0, 2) },
+    { texto: "X en q1", hacer: e => puerta(e, G.X, 1, 2) },
+    { texto: "Z en q0", hacer: e => puerta(e, G.Z, 0, 2) },
+    { texto: "Z en q1", hacer: e => puerta(e, G.Z, 1, 2) },
+    { texto: "CNOT", hacer: cnot, ayuda: "Si q0 es 1, niega q1" },
+  ]);
+  deutsch("lab3");
+})();
+</script>
 </section>
 <section id="diagnostico">
 <h1>Por qué te atascas en los capítulos 1 y 2</h1>
