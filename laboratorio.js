@@ -247,6 +247,9 @@
       control.dataset.activo = "1";
       control.textContent = "■ Detener";
       if (N()) N().activar();
+      // Siempre parte del estado inicial, aunque antes hayan tocado los botones.
+      const reinicio = [...raiz.querySelectorAll("button")].find(x => x.textContent === "Reiniciar");
+      if (reinicio) reinicio.click();
       if (!anidado) raiz.scrollIntoView({ behavior: "smooth", block: "start" });
       for (const p of pasos) {
         if (p.di) {

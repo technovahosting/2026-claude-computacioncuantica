@@ -58,8 +58,12 @@ li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: n
 li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
 .orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .orden code { padding: 8px 12px; }
-.narra { margin: -6px 0 22px; }
-.narra button { font-weight: 600; border-color: var(--acento); color: var(--acento); }
+.narra { margin: 8px 8px 0; }
+.narra > button { display: block; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+.narra > button.elegido { background: var(--acento-suave); }
+.narra > div { display: flex; gap: 6px; margin-top: 8px; }
+.narra > div button { padding: 6px 10px; }
+button:disabled { opacity: .45; cursor: default; }
 .leyendo { background: var(--acento-suave); box-shadow: 0 0 0 6px var(--acento-suave); border-radius: 4px; }
 #musica, #voz { display: block; margin: 22px 8px 0; }
 #voz { margin-top: 8px; }
@@ -73,6 +77,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
 .nota { color: var(--suave); font-size: 15px; }
 @media (max-width: 800px) {
+  .narra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 8px 12px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    background: var(--papel); border-top: 1px solid var(--borde); }
+  .narra > div { margin-top: 0; }
+  main { padding-bottom: 110px !important; }
   .marco { display: block; }
   nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 16px; }
   main { padding: 24px 18px 60px; }
@@ -96,6 +105,13 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
   <button id="musica" type="button" aria-pressed="false">♪ Activar música</button>
   <button id="voz" type="button" aria-pressed="false">Activar voz</button>
+  <div class="narra">
+    <button id="narrar" type="button" aria-pressed="false">▶ Narración guiada</button>
+    <div>
+      <button id="narra-atras" type="button" title="Volver al párrafo anterior">« Atrás</button>
+      <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente">Adelante »</button>
+    </div>
+  </div>
 </nav>
 <main>
 <section id="inicio">
@@ -294,8 +310,9 @@ más qubits y tu primer algoritmo. Después, la <a href="#ruta">ruta de 8 semana
 <p class="nota">¿No sabes qué son H, X o Z? Empieza por el <a href="#tema1">Tema 1 · Desde cero</a>.</p>
 <p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
 <strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
-<p><strong>¿Primera vez?</strong> Pulsa <strong>▶ Recorrido guiado</strong> en cada simulador: la página pulsa los
-botones sola, en orden, y una voz va contando qué pasa. Puedes detenerlo cuando quieras y seguir tú.</p>
+<p><strong>¿Primera vez?</strong> Pulsa <strong>▶ Narración guiada</strong> en el menú: una voz lee la página y, al llegar a
+cada simulador, pulsa los botones sola y cuenta qué pasa. Con <strong>« Atrás</strong> y <strong>Adelante »</strong> saltas
+de párrafo. Cada simulador tiene además su propio <strong>▶ Recorrido guiado</strong>.</p>
 <p class="nota">Con <strong>Activar voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
 quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
 <p class="nota">Con <strong>♪ Activar música</strong> (en el menú) el laboratorio también suena: cada resultado
@@ -1423,6 +1440,9 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
       control.dataset.activo = "1";
       control.textContent = "■ Detener";
       if (N()) N().activar();
+      // Siempre parte del estado inicial, aunque antes hayan tocado los botones.
+      const reinicio = [...raiz.querySelectorAll("button")].find(x => x.textContent === "Reiniciar");
+      if (reinicio) reinicio.click();
       if (!anidado) raiz.scrollIntoView({ behavior: "smooth", block: "start" });
       for (const p of pasos) {
         if (p.di) {
@@ -1754,81 +1774,104 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   };
 })();
 </script>
-<script>// Botón "Narración guiada" en todas las páginas: lee la página en voz alta, bloque por bloque,
-// resaltando lo que lee. Cuando llega a un simulador, ejecuta su recorrido guiado y sigue.
+<script>// Narración guiada (controles en el menú, debajo de la voz): lee en voz alta la página que se está
+// viendo, bloque por bloque, resaltando lo que lee. Cuando llega a un simulador, ejecuta su
+// recorrido guiado y sigue. "Atrás" y "Adelante" saltan al bloque anterior o al siguiente.
 (function () {
   if (typeof document === "undefined") return;
+  const boton = document.getElementById("narrar");
+  const atras = document.getElementById("narra-atras"), adelante = document.getElementById("narra-adelante");
+  if (!boton) return;
   const pausa = ms => new Promise(listo => setTimeout(listo, ms));
   const N = () => window.narrador;
+
+  let activo = false, lista = [], indice = 0, vuelta = 0, simulador = null, cortar = () => {};
 
   function textoDe(el) {
     if (el.tagName === "TR") return [...el.cells].map(c => c.textContent.trim()).filter(Boolean).join(". ");
     return el.textContent.replace(/\s+/g, " ").trim();
   }
 
-  document.querySelectorAll("main > section").forEach(seccion => {
-    const titulo = seccion.querySelector("h1");
-    if (!titulo) return;
-    const barra = document.createElement("div"), boton = document.createElement("button");
-    barra.className = "narra";
-    boton.type = "button";
-    boton.textContent = "▶ Narración guiada";
-    barra.append(boton);
-    titulo.after(barra);
-    let turno = 0, simulador = null;
+  function bloques(seccion) {
+    return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
+      if (el.closest("details,.lab-guia")) return false;
+      if (el.matches(".lab")) return !!el.guia;
+      if (el.closest(".lab")) return false;
+      if (el.parentElement.closest("li,p,tr")) return false;      // ya se lee con su contenedor
+      return textoDe(el).length > 0;
+    });
+  }
 
-    function bloques() {
-      return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
-        if (el.closest(".narra,details,.lab-guia")) return false;
-        if (el.matches(".lab")) return !!el.guia;
-        if (el.closest(".lab")) return false;
-        if (el.parentElement.closest("li,p,tr")) return false;      // ya se lee con su contenedor
-        return textoDe(el).length > 0;
-      });
-    }
+  function limpiar() {
+    document.querySelectorAll(".leyendo").forEach(el => el.classList.remove("leyendo"));
+    if (simulador) { simulador.guia.detener(); simulador = null; }
+  }
 
-    function detener() {
-      turno++;
-      if (N()) N().callar();
-      if (simulador) { simulador.guia.detener(); simulador = null; }
-      seccion.querySelectorAll(".leyendo").forEach(el => el.classList.remove("leyendo"));
-      delete boton.dataset.activo;
-      boton.textContent = "▶ Narración guiada";
-      if (window.detenerGuia === detener) window.detenerGuia = null;
-    }
+  function pintar() {
+    boton.textContent = activo ? "■ Detener narración" : "▶ Narración guiada";
+    boton.classList.toggle("elegido", activo);
+    boton.setAttribute("aria-pressed", activo);
+    atras.disabled = adelante.disabled = !activo;
+  }
 
-    async function correr() {
-      if (window.detenerGuia) window.detenerGuia();
-      window.detenerGuia = detener;
-      const yo = ++turno;
-      boton.dataset.activo = "1";
-      boton.textContent = "■ Detener narración";
-      if (N()) N().activar();
-      for (const el of bloques()) {
-        if (el.matches(".lab")) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-          simulador = el;
-          await el.guia.correr(true);
-          if (yo !== turno) return;
-          simulador = null;
-          await pausa(700);
-        } else {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          el.classList.add("leyendo");
-          const texto = textoDe(el);
-          await Promise.all([N() ? N().leer(texto) : Promise.resolve(),
-            pausa(N() && N().activa() ? 350 : Math.max(1500, texto.length * 55))]);
-          el.classList.remove("leyendo");
-        }
-        if (yo !== turno) return;
+  function detener() {
+    if (!activo) return;
+    activo = false;
+    vuelta++;
+    if (N()) N().callar();
+    limpiar();
+    cortar();
+    pintar();
+    if (window.detenerGuia === detener) window.detenerGuia = null;
+  }
+
+  function saltar(cuanto) {
+    if (!activo) return;
+    indice = Math.max(0, indice + cuanto);
+    vuelta++;                         // invalida el bloque en curso
+    if (N()) N().callar();
+    limpiar();
+    cortar();
+  }
+
+  async function correr() {
+    if (window.detenerGuia) window.detenerGuia();
+    const seccion = document.querySelector("main > section.visible") || document.querySelector("main > section");
+    lista = bloques(seccion);
+    indice = 0;
+    activo = true;
+    window.detenerGuia = detener;
+    pintar();
+    if (N()) N().activar();
+    while (activo && indice < lista.length) {
+      const el = lista[indice], mia = ++vuelta;
+      const corte = new Promise(listo => (cortar = listo));
+      let trabajo;
+      if (el.matches(".lab")) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        simulador = el;
+        trabajo = el.guia.correr(true).then(() => pausa(700));
+      } else {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("leyendo");
+        const texto = textoDe(el);
+        trabajo = Promise.all([N() ? N().leer(texto) : Promise.resolve(),
+          pausa(N() && N().activa() ? 350 : Math.max(1500, texto.length * 55))]);
       }
-      detener();
+      await Promise.race([trabajo, corte]);
+      if (mia !== vuelta) continue;   // saltaron o detuvieron: el índice ya está donde debe
+      el.classList.remove("leyendo");
+      simulador = null;
+      indice++;
     }
+    if (activo) detener();
+  }
 
-    boton.addEventListener("click", () => (boton.dataset.activo ? detener() : correr()));
-  });
-
-  addEventListener("hashchange", () => { if (window.detenerGuia) window.detenerGuia(); });
+  boton.addEventListener("click", () => (activo ? detener() : correr()));
+  atras.addEventListener("click", () => saltar(-1));
+  adelante.addEventListener("click", () => saltar(1));
+  addEventListener("hashchange", detener);
+  pintar();
 })();
 </script>
 </body>
