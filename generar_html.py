@@ -13,7 +13,8 @@ AQUI = Path(__file__).parent
 
 PAGINAS = [
     ("inicio", "Inicio", "README.md"),
-    ("laboratorio", "Laboratorio", "laboratorio.html"),
+    ("tema1", "Tema 1 · Desde cero", "tema1.html"),
+    ("laboratorio", "Tema 2 · Laboratorio", "laboratorio.html"),
     ("diagnostico", "Por qué te atascas", "01-por-que-te-atascas.md"),
     ("ruta", "Ruta de 8 semanas", "02-ruta-8-semanas.md"),
     ("recursos", "Recursos", "03-recursos.md"),
@@ -70,8 +71,7 @@ for ancla, titulo, archivo in PAGINAS:
     if archivo is None:
         cuerpo = pagina_ejercicios()
     elif archivo.endswith(".html"):
-        cuerpo = ((AQUI / archivo).read_text(encoding="utf-8")
-                  + "<script>" + (AQUI / "laboratorio.js").read_text(encoding="utf-8") + "</script>")
+        cuerpo = (AQUI / archivo).read_text(encoding="utf-8")
     else:
         cuerpo = md_a_html(archivo)
     if ancla == "progreso":
@@ -141,6 +141,9 @@ li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: n
 li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
 .orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .orden code { padding: 8px 12px; }
+.narra { margin: -6px 0 22px; }
+.narra button { font-weight: 600; border-color: var(--acento); color: var(--acento); }
+.leyendo { background: var(--acento-suave); box-shadow: 0 0 0 6px var(--acento-suave); border-radius: 4px; }
 #musica, #voz { display: block; margin: 22px 8px 0; }
 #voz { margin-top: 8px; }
 #musica.elegido, #voz.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
@@ -214,9 +217,9 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
 </html>
 """
 
-PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n<script>"
-                              + (AQUI / "musica.js").read_text(encoding="utf-8") + "</script>\n<script>"
-                              + (AQUI / "voz.js").read_text(encoding="utf-8") + "</script>\n</body>")
+GUIONES = "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
+                  for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js"))
+PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
 (AQUI / "index.html").write_text(salida, encoding="utf-8")
 print(f"index.html generado ({len(salida) // 1024} KB, {len(PAGINAS)} secciones)")

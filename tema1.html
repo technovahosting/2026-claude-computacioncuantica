@@ -1,0 +1,59 @@
+<h1>Tema 1 · Desde cero</h1>
+<p>Para empezar <strong>no hace falta saber física cuántica</strong>. La física explica cómo se fabrica un qubit,
+igual que la electrónica explica cómo se fabrica un transistor, y se puede programar sin saber electrónica.
+Lo único que necesitas ya lo tienes: porcentajes, números negativos y elevar al cuadrado.</p>
+
+<h2>Para qué se hace esto</h2>
+<p>Una computadora normal hace todo con bits y unas pocas operaciones básicas, como el NOT.
+Una computadora cuántica usa otra pieza, el <strong>qubit</strong>, y otras operaciones básicas.
+Combinándolas, algunos problemas se resuelven en muchísimos menos pasos.</p>
+<p><strong>H, X y Z son solo los nombres de tres de esas operaciones básicas.</strong>
+Se aprenden como se aprendió a sumar antes de programar.</p>
+
+<h2>Qué es un qubit</h2>
+<ul>
+<li>Un bit es 0 o 1.</li>
+<li>Un qubit se describe con <strong>dos números</strong>: cuánto tiene de 0 y cuánto tiene de 1.
+A esos números se les llama <strong>amplitudes</strong>.</li>
+<li>Cuando lo miras, que se llama <strong>medir</strong>, solo ves 0 o 1.
+La probabilidad de cada uno es su número al cuadrado.</li>
+<li>Al inicio los números son (1, 0): es 0 con seguridad.</li>
+</ul>
+
+<h2>Qué hace cada botón</h2>
+<p>Cada botón es una regla para recalcular esos dos números. Por eso cambian las barras al pulsar.</p>
+<ul>
+<li><strong>X</strong> intercambia los dos números. Es el NOT de siempre: (1, 0) pasa a (0, 1), que es 1 seguro.</li>
+<li><strong>Z</strong> le cambia el signo al segundo número: (0.7, 0.7) pasa a (0.7, −0.7).</li>
+<li><strong>H</strong> es la operación nueva. El primer número nuevo es la suma de los dos por 0.707,
+y el segundo es la resta de los dos por 0.707. Así, (1, 0) pasa a (0.707, 0.707).</li>
+</ul>
+<p>Partiendo de un 0 seguro, H deja 0.707 en cada lado, y 0.707 al cuadrado es 0.5:
+mitad de probabilidad para cada resultado, como una moneda girando.</p>
+<p>Míralo funcionar. En cada fila, la primera barra es el número (la amplitud) y la segunda es la probabilidad.</p>
+<div class="lab" id="t1a"></div>
+
+<h2>Por qué no es simplemente una moneda</h2>
+<p>Porque los números pueden ser negativos, y un negativo puede cancelar a un positivo.
+Mira qué pasa al aplicar H dos veces:</p>
+<ul>
+<li>Empiezas en (1, 0).</li>
+<li>Primera H: queda (0.707, 0.707).</li>
+<li>Segunda H: el primer número es 0.707 más 0.707, por 0.707, que da 1.
+El segundo es 0.707 menos 0.707, por 0.707, que da 0.</li>
+<li>Vuelves a (1, 0): otra vez 0 seguro.</li>
+</ul>
+<p>Una moneda lanzada dos veces sigue siendo azar. Aquí el azar desapareció, porque en esa resta una parte se canceló.
+Eso se llama <strong>interferencia</strong>, y es todo el truco.</p>
+<div class="lab" id="t1b"></div>
+<p><strong>Un algoritmo cuántico ordena las operaciones para que las respuestas equivocadas se cancelen y la correcta
+se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las probabilidades, pero decide qué se cancela después.</p>
+
+<div class="pregunta" data-correcta="0 %" data-opciones="0 %|50 %|100 %"
+  data-bien="Correcto. H dos veces devuelve el estado inicial: 0 seguro, así que nunca sale 1."
+  data-mal="No. Mira el simulador de arriba: después de dos H la barra del 1 queda vacía.">
+<p><strong>Comprueba que lo entendiste:</strong> empiezas en 0 y aplicas H dos veces. ¿Qué probabilidad hay de que salga 1?</p></div>
+
+<h2>Qué sigue</h2>
+<p>Con esto ya puedes usar el <a href="#laboratorio">Tema 2 · Laboratorio</a>: los mismos botones,
+más qubits y tu primer algoritmo. Después, la <a href="#ruta">ruta de 8 semanas</a> te lleva paso a paso.</p>

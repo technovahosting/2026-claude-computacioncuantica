@@ -127,7 +127,7 @@
       pasos.forEach(p => circuito.append("→", crear("b", p === "medir" ? "med" : "", p)));
       pintar(est, salio);
       msg.textContent = texto;
-      if (window.narrador) window.narrador.decir(texto);
+      if (window.narrador) window.narrador.decir(texto, true);
     }
     function reiniciar() { est = base(0, n); pasos = []; refrescar("Estado inicial. " + describir(est, n)); }
 
@@ -188,7 +188,7 @@
       pintar(est);
       siguiente.disabled = paso === PASOS.length;
       msg.textContent = texto;
-      if (window.narrador) window.narrador.decir(texto);
+      if (window.narrador) window.narrador.decir(texto, true);
     }
     function reiniciar() {
       est = base(1, 2); paso = 0;
@@ -213,14 +213,13 @@
 
   // Recorrido guiado: la página pulsa los botones sola y va contando lo que pasa.
   const pausa = ms => new Promise(listo => setTimeout(listo, ms));
-  let detenerGuia = null;                       // solo un recorrido a la vez
 
   function guia(id, pasos) {
     const raiz = document.getElementById(id);
     const barra = crear("div", "lab-guia"), texto = crear("span", "lab-guia-texto");
     texto.setAttribute("aria-live", "polite");
     let turno = 0;
-    const control = boton(barra, "▶ Recorrido guiado", "puerta", () => (control.dataset.activo ? detener() : correr()));
+    const control = boton(barra, "▶ Recorrido guiado", "puerta", () => (control.dataset.activo ? (window.detenerGuia || detener)() : correr()));
     barra.append(texto);
     raiz.prepend(barra);
 
@@ -235,21 +234,24 @@
       delete control.dataset.activo;
       control.textContent = "▶ Recorrido guiado";
       raiz.querySelectorAll(".pulsando").forEach(b => b.classList.remove("pulsando"));
-      if (detenerGuia === detener) detenerGuia = null;
+      if (window.detenerGuia === detener) window.detenerGuia = null;
     }
 
-    async function correr() {
-      if (detenerGuia) detenerGuia();
-      detenerGuia = detener;
+    // anidado = true cuando lo lanza la narración de la página (ella manda y hace el desplazamiento).
+    async function correr(anidado) {
+      if (!anidado) {
+        if (window.detenerGuia) window.detenerGuia();
+        window.detenerGuia = detener;
+      }
       const yo = ++turno;
       control.dataset.activo = "1";
       control.textContent = "■ Detener";
       if (N()) N().activar();
-      raiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (!anidado) raiz.scrollIntoView({ behavior: "smooth", block: "start" });
       for (const p of pasos) {
         if (p.di) {
           texto.textContent = p.di;
-          await esperar(N() ? N().decir(p.di) : Promise.resolve(), p.di);
+          await esperar(N() ? N().decir(p.di, true) : Promise.resolve(), p.di);
         } else {
           const b = [...raiz.querySelectorAll("button")].find(x => x !== control && x.textContent === p.pulsa);
           b.classList.add("pulsando");
@@ -264,6 +266,7 @@
       detener();
       texto.textContent = "Fin del recorrido. Ahora prueba tú: predice, pulsa y comprueba.";
     }
+    raiz.guia = { correr, detener };
   }
 
   // Preguntas de predicción.
@@ -273,7 +276,7 @@
     caja.dataset.opciones.split("|").forEach(op => boton(fila, op, "", e => {
       [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
       resp.textContent = op === caja.dataset.correcta ? caja.dataset.bien : caja.dataset.mal;
-      if (window.narrador) window.narrador.decir(resp.textContent);
+      if (window.narrador) window.narrador.decir(resp.textContent, true);
     }));
     caja.append(fila, resp);
   });
@@ -293,6 +296,40 @@
     { texto: "CNOT", hacer: cnot, explica: EXPLICA.CNOT(), ayuda: "Si q0 es 1, niega q1" },
   ]);
   deutsch("lab3");
+
+  // --- Tema 1: los mismos botones, con un recorrido que explica cada regla ---
+  const UNQUBIT = [
+    { texto: "H", hacer: e => puerta(e, G.H, 0, 1), explica: EXPLICA.H(""), ayuda: "Suma y resta los dos números, por 0.707" },
+    { texto: "X", hacer: e => puerta(e, G.X, 0, 1), explica: EXPLICA.X(""), ayuda: "Intercambia los dos números" },
+    { texto: "Z", hacer: e => puerta(e, G.Z, 0, 1), explica: EXPLICA.Z(""), ayuda: "Cambia el signo del segundo número" },
+  ];
+  if (document.getElementById("t1a")) {
+    libre("t1a", 1, UNQUBIT);
+    guia("t1a", [
+      { di: "Empezamos con toda la barra en el 0: es 0 seguro. Pulso X, que intercambia los dos números." },
+      { pulsa: "X" },
+      { di: "Ahora es 1 seguro. Pulso X otra vez y vuelve a donde estaba." },
+      { pulsa: "X" },
+      { di: "Ahora H: reparte el 0 seguro en dos partes iguales. Cada número queda en 0.707, que al cuadrado es la mitad." },
+      { pulsa: "H" },
+      { di: "Y ahora Z: le cambia el signo al segundo número. Mira la barra del 1: pasa al otro lado y cambia de color, pero su probabilidad sigue en 50 %." },
+      { pulsa: "Z" },
+    ]);
+    libre("t1b", 1, UNQUBIT);
+    guia("t1b", [
+      { di: "Empiezo en 0 seguro y pulso H: mitad y mitad." },
+      { pulsa: "H" },
+      { di: "Si esto fuera una moneda, otra H la dejaría igual de mezclada. Mira qué pasa." },
+      { pulsa: "H" },
+      { di: "Volvió a 0 seguro. En la resta, la parte del 1 se canceló: eso es interferencia." },
+      { di: "Ahora lo mismo, pero con una Z en medio." },
+      { pulsa: "Reiniciar" },
+      { pulsa: "H" },
+      { pulsa: "Z" },
+      { pulsa: "H" },
+      { di: "Esta vez quedó en 1 seguro. El signo que puso Z decidió qué se cancelaba." },
+    ]);
+  }
 
   guia("lab1", [
     { di: "Esto es un qubit. Empieza en 0: toda la amplitud está en la primera barra. Voy a pulsar H." },

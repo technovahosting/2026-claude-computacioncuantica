@@ -22,24 +22,30 @@
   speechSynthesis.addEventListener("voiceschanged", elegirVoz);
 
   // Adapta el texto de pantalla para que se lea bien en voz alta.
-  const paraVoz = t => t
+  // bits = true en el laboratorio: "01" se lee "cero uno" y no "uno".
+  const SOLO = "(?<![\\d.,])", SIGUE = "(?![.,]?\\d| ve[cz]| %)";
+  const PAR = new RegExp(SOLO + "\\b([01])([01])\\b" + SIGUE, "g");
+  const CERO = new RegExp(SOLO + "\\b0\\b" + SIGUE, "g"), UNO = new RegExp(SOLO + "\\b1\\b" + SIGUE, "g");
+  const paraVoz = (t, bits) => (bits ? t.replace(PAR, "$1 $2").replace(CERO, "cero").replace(UNO, "uno") : t)
+    .replace(/https?:\/\/\S+/g, "enlace en pantalla")
+    .replace(/\|([^|>\s]+)>/g, "ket $1")
+    .replace(/⊗/g, " tensor ").replace(/√/g, "raíz de ").replace(/²/g, " al cuadrado").replace(/†/g, " daga")
     .replace(/[«»]/g, "")
     .replace(/·/g, ", ")
     .replace(/→/g, ", entonces, ")
     .replace(/f\(x\)/g, "efe de equis")
     .replace(/\bCNOT\b/g, "ce not")
     .replace(/\bq0\b/g, "q cero")
-    .replace(/\bq1\b/g, "q uno")
-    .replace(/\b([01])([01])\b(?! ve[cz]| %)/g, "$1 $2")
-    .replace(/\b0\b(?! ve[cz]| %)/g, "cero")
-    .replace(/\b1\b(?! ve[cz]| %)/g, "uno");
+    .replace(/\bq1\b/g, "q uno");
 
   let pendiente = Promise.resolve();          // termina cuando acaba la frase en curso
 
-  function decir(texto) {
+  let lectura = 0;
+
+  function decir(texto, bits) {
     if (!activa || !texto) return (pendiente = Promise.resolve());
     speechSynthesis.cancel();                 // si pulsan rápido, se queda con lo último
-    const frase = new SpeechSynthesisUtterance(paraVoz(texto));
+    const frase = new SpeechSynthesisUtterance(paraVoz(texto, bits));
     frase.lang = voz ? voz.lang : "es-ES";
     if (voz) frase.voice = voz;
     frase.rate = 1.05;
@@ -49,6 +55,15 @@
     });
     speechSynthesis.speak(frase);
     return pendiente;
+  }
+
+  // Texto largo: frase por frase (algunos navegadores cortan las frases muy largas).
+  async function leer(texto, bits) {
+    const mia = ++lectura;
+    for (const trozo of texto.split(/(?<=[.!?:;])\s+/)) {
+      if (mia !== lectura || !activa) return;
+      await decir(trozo, bits);
+    }
   }
 
   function poner(valor) {
@@ -66,10 +81,10 @@
   addEventListener("pagehide", () => speechSynthesis.cancel());
 
   window.narrador = {
-    decir, paraVoz,
+    decir, leer, paraVoz,
     fin: () => pendiente,
     activa: () => activa,
     activar: () => { if (!activa) poner(true); },
-    callar: () => speechSynthesis.cancel(),
+    callar: () => { lectura++; speechSynthesis.cancel(); },
   };
 })();
