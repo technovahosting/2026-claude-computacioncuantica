@@ -141,8 +141,9 @@ li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: n
 li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
 .orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .orden code { padding: 8px 12px; }
-#musica { margin: 22px 8px 0; }
-#musica.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+#musica, #voz { display: block; margin: 22px 8px 0; }
+#voz { margin-top: 8px; }
+#musica.elegido, #voz.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
 button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
 button:hover { border-color: var(--acento); color: var(--acento); }
@@ -166,6 +167,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   __MENU__
   <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
   <button id="musica" type="button" aria-pressed="false">♪ Activar música</button>
+  <button id="voz" type="button" aria-pressed="false">Activar voz</button>
 </nav>
 <main>
 __SECCIONES__
@@ -213,7 +215,8 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
 """
 
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n<script>"
-                              + (AQUI / "musica.js").read_text(encoding="utf-8") + "</script>\n</body>")
+                              + (AQUI / "musica.js").read_text(encoding="utf-8") + "</script>\n<script>"
+                              + (AQUI / "voz.js").read_text(encoding="utf-8") + "</script>\n</body>")
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
 (AQUI / "index.html").write_text(salida, encoding="utf-8")
 print(f"index.html generado ({len(salida) // 1024} KB, {len(PAGINAS)} secciones)")

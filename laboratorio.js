@@ -28,7 +28,38 @@
     return est.length - 1;
   }
 
-  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado };
+  // --- Explicaciones en palabras (se muestran en pantalla y las lee la voz) ---
+  const vivos = e => e.filter(a => a * a > 1e-9).length;
+  const iguales = (a, b, signo) => a.every((x, i) => Math.abs(x - signo * b[i]) < 1e-9);
+  function efecto(antes, despues, siCambia) {
+    if (iguales(antes, despues, 1)) return " Aquí no cambia nada.";
+    if (iguales(antes, despues, -1)) return " Aquí solo cambia un signo global, que no afecta a ninguna medición.";
+    return siCambia || "";
+  }
+  function describir(est, n) {
+    const pos = est.map((a, i) => ({ a, i })).filter(o => o.a * o.a > 1e-9);
+    if (pos.length === 1) {
+      const e = etiqueta(pos[0].i, n);
+      return (n === 1 ? "El qubit está en " : "Los qubits están en ") + e + ": al medir siempre sale " + e + ".";
+    }
+    let t = "Superposición: " + pos.map(o => etiqueta(o.i, n) + " con " + Math.round(o.a * o.a * 100) + " %").join(", ") + ".";
+    const neg = pos.filter(o => o.a < 0).map(o => etiqueta(o.i, n));
+    if (neg.length) t += " Amplitud negativa en " + neg.join(" y ") + ".";
+    if (n === 2) t += entrelazado(est) ? " Los qubits están entrelazados: ya no se pueden describir por separado."
+                                       : " No hay entrelazamiento: cada qubit tiene su propio estado.";
+    return t;
+  }
+  const EXPLICA = {
+    H: q => (a, d) => "H" + q + (vivos(d) > vivos(a) ? " reparte la amplitud: crea superposición."
+      : vivos(d) < vivos(a) ? " hizo interferir las amplitudes: unos caminos se cancelaron y otros se reforzaron."
+      : " mezcló las amplitudes."),
+    X: q => (a, d) => "X" + q + " es el NOT: intercambia 0 y 1." + efecto(a, d),
+    Z: q => (a, d) => "Z" + q + " cambia el signo de la amplitud donde el qubit es 1." +
+      efecto(a, d, vivos(d) > 1 ? " Las probabilidades siguen iguales, pero ese signo importará en la próxima H." : ""),
+    CNOT: () => (a, d) => "CNOT niega q1 solo en los casos donde q0 es 1." + efecto(a, d),
+  };
+
+  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado, describir, EXPLICA };
   if (typeof document === "undefined") return;
 
   const crear = (tipo, clase, texto) => {
@@ -95,30 +126,30 @@
       circuito.replaceChildren(crear("b", "ini", etiqueta(0, n)));
       pasos.forEach(p => circuito.append("→", crear("b", p === "medir" ? "med" : "", p)));
       pintar(est, salio);
-      const extra = n === 2 && !texto
-        ? (entrelazado(est) ? "Estado entrelazado: los qubits ya no se pueden describir por separado."
-                            : "Estado separable: cada qubit tiene su propio estado.")
-        : "";
-      msg.textContent = texto || extra;
+      msg.textContent = texto;
+      if (window.narrador) window.narrador.decir(texto);
     }
-    function reiniciar() { est = base(0, n); pasos = []; refrescar(""); }
+    function reiniciar() { est = base(0, n); pasos = []; refrescar("Estado inicial. " + describir(est, n)); }
 
     puertas.forEach(p => boton(botones, p.texto, "puerta", () => {
-      est = p.hacer(est); pasos.push(p.texto); refrescar("");
+      const antes = est;
+      est = p.hacer(est); pasos.push(p.texto);
+      refrescar(p.explica(antes, est) + " " + describir(est, n));
       if (window.sonido) window.sonido.estado(est);
     }, p.ayuda));
     botones.append(crear("span", "sep"));
     boton(botones, "Medir", "", () => {
-      const i = sortear(est);
+      const i = sortear(est), seguro = vivos(est) === 1;
       est = base(i, n); pasos.push("medir");
-      refrescar("Salió " + etiqueta(i, n) + ". El estado quedó en " + etiqueta(i, n) + ": lo que había antes se perdió.", i);
+      refrescar(seguro ? "Salió " + etiqueta(i, n) + ", como era seguro: no había superposición."
+        : "Salió " + etiqueta(i, n) + ", al azar. El estado quedó en " + etiqueta(i, n) + ": la superposición se perdió.", i);
       if (window.sonido) window.sonido.medida(i, est.length);
     });
     boton(botones, "Medir 100 veces", "", () => {
       const cuenta = new Array(est.length).fill(0);
       for (let k = 0; k < 100; k++) cuenta[sortear(est)]++;
       refrescar("100 mediciones, cada una partiendo de este mismo estado: " +
-        cuenta.map((c, i) => etiqueta(i, n) + " salió " + c).join(" · ") + ".");
+        cuenta.map((c, i) => etiqueta(i, n) + " salió " + c + (c === 1 ? " vez" : " veces")).join(" · ") + ".");
     }, "Repite 100 veces: preparar este estado y medirlo");
     boton(botones, "Reiniciar", "", reiniciar);
     reiniciar();
@@ -157,10 +188,11 @@
       pintar(est);
       siguiente.disabled = paso === PASOS.length;
       msg.textContent = texto;
+      if (window.narrador) window.narrador.decir(texto);
     }
     function reiniciar() {
       est = base(1, 2); paso = 0;
-      refrescar("Empezamos con q0 en 0 y q1 en 1. Pulsa «Siguiente paso».");
+      refrescar("Función " + FUNCIONES[actual].texto + ". Empezamos con q0 en 0 y q1 en 1. Pulsa «Siguiente paso».");
     }
     FUNCIONES.forEach((fn, i) => boton(elegir, fn.texto, "", () => { actual = i; reiniciar(); }));
     const siguiente = boton(botones, "Siguiente paso", "puerta", () => {
@@ -186,23 +218,24 @@
     caja.dataset.opciones.split("|").forEach(op => boton(fila, op, "", e => {
       [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
       resp.textContent = op === caja.dataset.correcta ? caja.dataset.bien : caja.dataset.mal;
+      if (window.narrador) window.narrador.decir(resp.textContent);
     }));
     caja.append(fila, resp);
   });
 
   libre("lab1", 1, [
-    { texto: "H", hacer: e => puerta(e, G.H, 0, 1), ayuda: "Hadamard: crea superposición" },
-    { texto: "X", hacer: e => puerta(e, G.X, 0, 1), ayuda: "NOT: intercambia 0 y 1" },
-    { texto: "Z", hacer: e => puerta(e, G.Z, 0, 1), ayuda: "Cambia el signo de la amplitud de 1" },
+    { texto: "H", hacer: e => puerta(e, G.H, 0, 1), explica: EXPLICA.H(""), ayuda: "Hadamard: crea superposición" },
+    { texto: "X", hacer: e => puerta(e, G.X, 0, 1), explica: EXPLICA.X(""), ayuda: "NOT: intercambia 0 y 1" },
+    { texto: "Z", hacer: e => puerta(e, G.Z, 0, 1), explica: EXPLICA.Z(""), ayuda: "Cambia el signo de la amplitud de 1" },
   ]);
   libre("lab2", 2, [
-    { texto: "H en q0", hacer: e => puerta(e, G.H, 0, 2) },
-    { texto: "H en q1", hacer: e => puerta(e, G.H, 1, 2) },
-    { texto: "X en q0", hacer: e => puerta(e, G.X, 0, 2) },
-    { texto: "X en q1", hacer: e => puerta(e, G.X, 1, 2) },
-    { texto: "Z en q0", hacer: e => puerta(e, G.Z, 0, 2) },
-    { texto: "Z en q1", hacer: e => puerta(e, G.Z, 1, 2) },
-    { texto: "CNOT", hacer: cnot, ayuda: "Si q0 es 1, niega q1" },
+    { texto: "H en q0", hacer: e => puerta(e, G.H, 0, 2), explica: EXPLICA.H(" en q0") },
+    { texto: "H en q1", hacer: e => puerta(e, G.H, 1, 2), explica: EXPLICA.H(" en q1") },
+    { texto: "X en q0", hacer: e => puerta(e, G.X, 0, 2), explica: EXPLICA.X(" en q0") },
+    { texto: "X en q1", hacer: e => puerta(e, G.X, 1, 2), explica: EXPLICA.X(" en q1") },
+    { texto: "Z en q0", hacer: e => puerta(e, G.Z, 0, 2), explica: EXPLICA.Z(" en q0") },
+    { texto: "Z en q1", hacer: e => puerta(e, G.Z, 1, 2), explica: EXPLICA.Z(" en q1") },
+    { texto: "CNOT", hacer: cnot, explica: EXPLICA.CNOT(), ayuda: "Si q0 es 1, niega q1" },
   ]);
   deutsch("lab3");
 })();

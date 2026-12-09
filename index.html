@@ -58,8 +58,9 @@ li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: n
 li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
 .orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .orden code { padding: 8px 12px; }
-#musica { margin: 22px 8px 0; }
-#musica.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+#musica, #voz { display: block; margin: 22px 8px 0; }
+#voz { margin-top: 8px; }
+#musica.elegido, #voz.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
 button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
 button:hover { border-color: var(--acento); color: var(--acento); }
@@ -90,6 +91,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <a href="#progreso">Progreso</a>
   <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
   <button id="musica" type="button" aria-pressed="false">♪ Activar música</button>
+  <button id="voz" type="button" aria-pressed="false">Activar voz</button>
 </nav>
 <main>
 <section id="inicio">
@@ -219,6 +221,8 @@ python generar_html.py
 <h1>Laboratorio</h1>
 <p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
 <strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+<p class="nota">Con <strong>Activar voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
+quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
 <p class="nota">Con <strong>♪ Activar música</strong> (en el menú) el laboratorio también suena: cada resultado
 posible es una nota, más fuerte cuanto más probable, y una amplitud negativa suena una octava más grave.
 Una superposición se oye como un acorde; al medir queda una sola nota.</p>
@@ -293,7 +297,38 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
     return est.length - 1;
   }
 
-  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado };
+  // --- Explicaciones en palabras (se muestran en pantalla y las lee la voz) ---
+  const vivos = e => e.filter(a => a * a > 1e-9).length;
+  const iguales = (a, b, signo) => a.every((x, i) => Math.abs(x - signo * b[i]) < 1e-9);
+  function efecto(antes, despues, siCambia) {
+    if (iguales(antes, despues, 1)) return " Aquí no cambia nada.";
+    if (iguales(antes, despues, -1)) return " Aquí solo cambia un signo global, que no afecta a ninguna medición.";
+    return siCambia || "";
+  }
+  function describir(est, n) {
+    const pos = est.map((a, i) => ({ a, i })).filter(o => o.a * o.a > 1e-9);
+    if (pos.length === 1) {
+      const e = etiqueta(pos[0].i, n);
+      return (n === 1 ? "El qubit está en " : "Los qubits están en ") + e + ": al medir siempre sale " + e + ".";
+    }
+    let t = "Superposición: " + pos.map(o => etiqueta(o.i, n) + " con " + Math.round(o.a * o.a * 100) + " %").join(", ") + ".";
+    const neg = pos.filter(o => o.a < 0).map(o => etiqueta(o.i, n));
+    if (neg.length) t += " Amplitud negativa en " + neg.join(" y ") + ".";
+    if (n === 2) t += entrelazado(est) ? " Los qubits están entrelazados: ya no se pueden describir por separado."
+                                       : " No hay entrelazamiento: cada qubit tiene su propio estado.";
+    return t;
+  }
+  const EXPLICA = {
+    H: q => (a, d) => "H" + q + (vivos(d) > vivos(a) ? " reparte la amplitud: crea superposición."
+      : vivos(d) < vivos(a) ? " hizo interferir las amplitudes: unos caminos se cancelaron y otros se reforzaron."
+      : " mezcló las amplitudes."),
+    X: q => (a, d) => "X" + q + " es el NOT: intercambia 0 y 1." + efecto(a, d),
+    Z: q => (a, d) => "Z" + q + " cambia el signo de la amplitud donde el qubit es 1." +
+      efecto(a, d, vivos(d) > 1 ? " Las probabilidades siguen iguales, pero ese signo importará en la próxima H." : ""),
+    CNOT: () => (a, d) => "CNOT niega q1 solo en los casos donde q0 es 1." + efecto(a, d),
+  };
+
+  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado, describir, EXPLICA };
   if (typeof document === "undefined") return;
 
   const crear = (tipo, clase, texto) => {
@@ -360,30 +395,30 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
       circuito.replaceChildren(crear("b", "ini", etiqueta(0, n)));
       pasos.forEach(p => circuito.append("→", crear("b", p === "medir" ? "med" : "", p)));
       pintar(est, salio);
-      const extra = n === 2 && !texto
-        ? (entrelazado(est) ? "Estado entrelazado: los qubits ya no se pueden describir por separado."
-                            : "Estado separable: cada qubit tiene su propio estado.")
-        : "";
-      msg.textContent = texto || extra;
+      msg.textContent = texto;
+      if (window.narrador) window.narrador.decir(texto);
     }
-    function reiniciar() { est = base(0, n); pasos = []; refrescar(""); }
+    function reiniciar() { est = base(0, n); pasos = []; refrescar("Estado inicial. " + describir(est, n)); }
 
     puertas.forEach(p => boton(botones, p.texto, "puerta", () => {
-      est = p.hacer(est); pasos.push(p.texto); refrescar("");
+      const antes = est;
+      est = p.hacer(est); pasos.push(p.texto);
+      refrescar(p.explica(antes, est) + " " + describir(est, n));
       if (window.sonido) window.sonido.estado(est);
     }, p.ayuda));
     botones.append(crear("span", "sep"));
     boton(botones, "Medir", "", () => {
-      const i = sortear(est);
+      const i = sortear(est), seguro = vivos(est) === 1;
       est = base(i, n); pasos.push("medir");
-      refrescar("Salió " + etiqueta(i, n) + ". El estado quedó en " + etiqueta(i, n) + ": lo que había antes se perdió.", i);
+      refrescar(seguro ? "Salió " + etiqueta(i, n) + ", como era seguro: no había superposición."
+        : "Salió " + etiqueta(i, n) + ", al azar. El estado quedó en " + etiqueta(i, n) + ": la superposición se perdió.", i);
       if (window.sonido) window.sonido.medida(i, est.length);
     });
     boton(botones, "Medir 100 veces", "", () => {
       const cuenta = new Array(est.length).fill(0);
       for (let k = 0; k < 100; k++) cuenta[sortear(est)]++;
       refrescar("100 mediciones, cada una partiendo de este mismo estado: " +
-        cuenta.map((c, i) => etiqueta(i, n) + " salió " + c).join(" · ") + ".");
+        cuenta.map((c, i) => etiqueta(i, n) + " salió " + c + (c === 1 ? " vez" : " veces")).join(" · ") + ".");
     }, "Repite 100 veces: preparar este estado y medirlo");
     boton(botones, "Reiniciar", "", reiniciar);
     reiniciar();
@@ -422,10 +457,11 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
       pintar(est);
       siguiente.disabled = paso === PASOS.length;
       msg.textContent = texto;
+      if (window.narrador) window.narrador.decir(texto);
     }
     function reiniciar() {
       est = base(1, 2); paso = 0;
-      refrescar("Empezamos con q0 en 0 y q1 en 1. Pulsa «Siguiente paso».");
+      refrescar("Función " + FUNCIONES[actual].texto + ". Empezamos con q0 en 0 y q1 en 1. Pulsa «Siguiente paso».");
     }
     FUNCIONES.forEach((fn, i) => boton(elegir, fn.texto, "", () => { actual = i; reiniciar(); }));
     const siguiente = boton(botones, "Siguiente paso", "puerta", () => {
@@ -451,23 +487,24 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
     caja.dataset.opciones.split("|").forEach(op => boton(fila, op, "", e => {
       [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
       resp.textContent = op === caja.dataset.correcta ? caja.dataset.bien : caja.dataset.mal;
+      if (window.narrador) window.narrador.decir(resp.textContent);
     }));
     caja.append(fila, resp);
   });
 
   libre("lab1", 1, [
-    { texto: "H", hacer: e => puerta(e, G.H, 0, 1), ayuda: "Hadamard: crea superposición" },
-    { texto: "X", hacer: e => puerta(e, G.X, 0, 1), ayuda: "NOT: intercambia 0 y 1" },
-    { texto: "Z", hacer: e => puerta(e, G.Z, 0, 1), ayuda: "Cambia el signo de la amplitud de 1" },
+    { texto: "H", hacer: e => puerta(e, G.H, 0, 1), explica: EXPLICA.H(""), ayuda: "Hadamard: crea superposición" },
+    { texto: "X", hacer: e => puerta(e, G.X, 0, 1), explica: EXPLICA.X(""), ayuda: "NOT: intercambia 0 y 1" },
+    { texto: "Z", hacer: e => puerta(e, G.Z, 0, 1), explica: EXPLICA.Z(""), ayuda: "Cambia el signo de la amplitud de 1" },
   ]);
   libre("lab2", 2, [
-    { texto: "H en q0", hacer: e => puerta(e, G.H, 0, 2) },
-    { texto: "H en q1", hacer: e => puerta(e, G.H, 1, 2) },
-    { texto: "X en q0", hacer: e => puerta(e, G.X, 0, 2) },
-    { texto: "X en q1", hacer: e => puerta(e, G.X, 1, 2) },
-    { texto: "Z en q0", hacer: e => puerta(e, G.Z, 0, 2) },
-    { texto: "Z en q1", hacer: e => puerta(e, G.Z, 1, 2) },
-    { texto: "CNOT", hacer: cnot, ayuda: "Si q0 es 1, niega q1" },
+    { texto: "H en q0", hacer: e => puerta(e, G.H, 0, 2), explica: EXPLICA.H(" en q0") },
+    { texto: "H en q1", hacer: e => puerta(e, G.H, 1, 2), explica: EXPLICA.H(" en q1") },
+    { texto: "X en q0", hacer: e => puerta(e, G.X, 0, 2), explica: EXPLICA.X(" en q0") },
+    { texto: "X en q1", hacer: e => puerta(e, G.X, 1, 2), explica: EXPLICA.X(" en q1") },
+    { texto: "Z en q0", hacer: e => puerta(e, G.Z, 0, 2), explica: EXPLICA.Z(" en q0") },
+    { texto: "Z en q1", hacer: e => puerta(e, G.Z, 1, 2), explica: EXPLICA.Z(" en q1") },
+    { texto: "CNOT", hacer: cnot, explica: EXPLICA.CNOT(), ayuda: "Si q0 es 1, niega q1" },
   ]);
   deutsch("lab3");
 })();
@@ -1411,6 +1448,65 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
       nota(m + 7, ctx.currentTime + 0.1, 0.9, 0.08, "sine", 0.005, eco);
     },
   };
+})();
+</script>
+<script>// Voz que explica lo que pasa en el laboratorio. Usa la voz en español del propio navegador
+// (Web Speech API): no hay archivos de audio ni servicios externos.
+(function () {
+  if (typeof document === "undefined") return;
+  const boton = document.getElementById("voz");
+  if (!boton) return;
+  if (!("speechSynthesis" in window)) { boton.hidden = true; return; }
+
+  let activa = false, voz = null;
+
+  function elegirVoz() {
+    const voces = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es"));
+    const preferida = ["es-mx", "es-us", "es-419", "es-bo", "es-ar", "es-co", "es-es"];
+    voces.sort((a, b) => orden(a) - orden(b));
+    function orden(v) {
+      const i = preferida.indexOf(v.lang.toLowerCase().replace("_", "-"));
+      return i < 0 ? preferida.length : i;
+    }
+    voz = voces[0] || null;
+  }
+  elegirVoz();
+  speechSynthesis.addEventListener("voiceschanged", elegirVoz);
+
+  // Adapta el texto de pantalla para que se lea bien en voz alta.
+  const paraVoz = t => t
+    .replace(/[«»]/g, "")
+    .replace(/·/g, ", ")
+    .replace(/→/g, ", entonces, ")
+    .replace(/f\(x\)/g, "efe de equis")
+    .replace(/\bCNOT\b/g, "ce not")
+    .replace(/\bq0\b/g, "q cero")
+    .replace(/\bq1\b/g, "q uno")
+    .replace(/\b([01])([01])\b(?! ve[cz]| %)/g, "$1 $2")
+    .replace(/\b0\b(?! ve[cz]| %)/g, "cero")
+    .replace(/\b1\b(?! ve[cz]| %)/g, "uno");
+
+  function decir(texto) {
+    if (!activa || !texto) return;
+    speechSynthesis.cancel();                 // si pulsan rápido, se queda con lo último
+    const frase = new SpeechSynthesisUtterance(paraVoz(texto));
+    frase.lang = voz ? voz.lang : "es-ES";
+    if (voz) frase.voice = voz;
+    frase.rate = 1.05;
+    speechSynthesis.speak(frase);
+  }
+
+  boton.addEventListener("click", () => {
+    activa = !activa;
+    boton.setAttribute("aria-pressed", activa);
+    boton.textContent = activa ? "Voz activada" : "Activar voz";
+    boton.classList.toggle("elegido", activa);
+    if (activa) decir("Voz activada. Pulsa una puerta del laboratorio y te cuento qué pasó.");
+    else speechSynthesis.cancel();
+  });
+  addEventListener("pagehide", () => speechSynthesis.cancel());
+
+  window.narrador = { decir, paraVoz };
 })();
 </script>
 </body>
