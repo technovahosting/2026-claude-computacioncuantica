@@ -34,25 +34,42 @@
     .replace(/\b0\b(?! ve[cz]| %)/g, "cero")
     .replace(/\b1\b(?! ve[cz]| %)/g, "uno");
 
+  let pendiente = Promise.resolve();          // termina cuando acaba la frase en curso
+
   function decir(texto) {
-    if (!activa || !texto) return;
+    if (!activa || !texto) return (pendiente = Promise.resolve());
     speechSynthesis.cancel();                 // si pulsan rápido, se queda con lo último
     const frase = new SpeechSynthesisUtterance(paraVoz(texto));
     frase.lang = voz ? voz.lang : "es-ES";
     if (voz) frase.voice = voz;
     frase.rate = 1.05;
+    pendiente = new Promise(listo => {
+      frase.onend = frase.onerror = listo;
+      setTimeout(listo, 5000 + texto.length * 110);   // por si el navegador no avisa del final
+    });
     speechSynthesis.speak(frase);
+    return pendiente;
   }
 
-  boton.addEventListener("click", () => {
-    activa = !activa;
+  function poner(valor) {
+    activa = valor;
     boton.setAttribute("aria-pressed", activa);
     boton.textContent = activa ? "Voz activada" : "Activar voz";
     boton.classList.toggle("elegido", activa);
+    if (!activa) speechSynthesis.cancel();
+  }
+
+  boton.addEventListener("click", () => {
+    poner(!activa);
     if (activa) decir("Voz activada. Pulsa una puerta del laboratorio y te cuento qué pasó.");
-    else speechSynthesis.cancel();
   });
   addEventListener("pagehide", () => speechSynthesis.cancel());
 
-  window.narrador = { decir, paraVoz };
+  window.narrador = {
+    decir, paraVoz,
+    fin: () => pendiente,
+    activa: () => activa,
+    activar: () => { if (!activa) poner(true); },
+    callar: () => speechSynthesis.cancel(),
+  };
 })();

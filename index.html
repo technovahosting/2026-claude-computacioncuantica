@@ -180,6 +180,11 @@ python generar_html.py
 @media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
 .lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lab-botones button { min-width: 46px; font-weight: 600; }
+.lab-guia { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
+.lab-guia button { font-weight: 600; border-color: var(--pos); }
+.lab-guia-texto { flex: 1; min-width: 220px; font-size: 15.5px; }
+.lab button.pulsando { outline: 3px solid var(--acento); outline-offset: 2px; background: var(--acento-suave); }
 .lab-botones button:disabled { opacity: .45; cursor: default; }
 .lab-botones button.puerta { border-color: var(--pos); }
 .lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
@@ -221,6 +226,8 @@ python generar_html.py
 <h1>Laboratorio</h1>
 <p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
 <strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+<p><strong>¿Primera vez?</strong> Pulsa <strong>▶ Recorrido guiado</strong> en cada simulador: la página pulsa los
+botones sola, en orden, y una voz va contando qué pasa. Puedes detenerlo cuando quieras y seguir tú.</p>
 <p class="nota">Con <strong>Activar voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
 quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
 <p class="nota">Con <strong>♪ Activar música</strong> (en el menú) el laboratorio también suena: cada resultado
@@ -480,6 +487,61 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
     reiniciar();
   }
 
+  // Recorrido guiado: la página pulsa los botones sola y va contando lo que pasa.
+  const pausa = ms => new Promise(listo => setTimeout(listo, ms));
+  let detenerGuia = null;                       // solo un recorrido a la vez
+
+  function guia(id, pasos) {
+    const raiz = document.getElementById(id);
+    const barra = crear("div", "lab-guia"), texto = crear("span", "lab-guia-texto");
+    texto.setAttribute("aria-live", "polite");
+    let turno = 0;
+    const control = boton(barra, "▶ Recorrido guiado", "puerta", () => (control.dataset.activo ? detener() : correr()));
+    barra.append(texto);
+    raiz.prepend(barra);
+
+    const N = () => window.narrador;
+    // Espera a que termine la voz; sin voz, deja tiempo para leer.
+    const esperar = (promesa, leido) => Promise.all([promesa,
+      pausa(N() && N().activa() ? 450 : Math.max(1800, leido.length * 55))]);
+
+    function detener() {
+      turno++;
+      if (N()) N().callar();
+      delete control.dataset.activo;
+      control.textContent = "▶ Recorrido guiado";
+      raiz.querySelectorAll(".pulsando").forEach(b => b.classList.remove("pulsando"));
+      if (detenerGuia === detener) detenerGuia = null;
+    }
+
+    async function correr() {
+      if (detenerGuia) detenerGuia();
+      detenerGuia = detener;
+      const yo = ++turno;
+      control.dataset.activo = "1";
+      control.textContent = "■ Detener";
+      if (N()) N().activar();
+      raiz.scrollIntoView({ behavior: "smooth", block: "start" });
+      for (const p of pasos) {
+        if (p.di) {
+          texto.textContent = p.di;
+          await esperar(N() ? N().decir(p.di) : Promise.resolve(), p.di);
+        } else {
+          const b = [...raiz.querySelectorAll("button")].find(x => x !== control && x.textContent === p.pulsa);
+          b.classList.add("pulsando");
+          await pausa(650);
+          if (yo !== turno) return;
+          b.click();
+          b.classList.remove("pulsando");
+          await esperar(N() ? N().fin() : Promise.resolve(), raiz.querySelector(".lab-msg").textContent);
+        }
+        if (yo !== turno) return;
+      }
+      detener();
+      texto.textContent = "Fin del recorrido. Ahora prueba tú: predice, pulsa y comprueba.";
+    }
+  }
+
   // Preguntas de predicción.
   document.querySelectorAll(".pregunta").forEach(caja => {
     const fila = crear("div", "lab-botones"), resp = crear("p", "resp");
@@ -507,6 +569,51 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
     { texto: "CNOT", hacer: cnot, explica: EXPLICA.CNOT(), ayuda: "Si q0 es 1, niega q1" },
   ]);
   deutsch("lab3");
+
+  guia("lab1", [
+    { di: "Esto es un qubit. Empieza en 0: toda la amplitud está en la primera barra. Voy a pulsar H." },
+    { pulsa: "H" },
+    { di: "Ahora mido 100 veces. Sale cerca de mitad y mitad, pero casi nunca exacto: es azar." },
+    { pulsa: "Medir 100 veces" },
+    { di: "Ahora Z. Mira la barra de amplitud del 1: cambia de lado, pero las probabilidades no se mueven." },
+    { pulsa: "Z" },
+    { di: "Y otra H. Piensa antes de que pulse: ¿volverá a 0?" },
+    { pulsa: "H" },
+    { di: "Quedó en 1 con certeza. Sin la Z habría vuelto a 0. Un signo que no se veía cambió el resultado: eso es interferencia." },
+    { di: "Lo compruebo: reinicio y pulso H dos veces seguidas, sin Z." },
+    { pulsa: "Reiniciar" },
+    { pulsa: "H" },
+    { pulsa: "H" },
+    { di: "Volvió a 0. Una moneda lanzada dos veces no hace eso. Por último, H y medir." },
+    { pulsa: "H" },
+    { pulsa: "Medir" },
+  ]);
+  guia("lab2", [
+    { di: "Dos qubits: cuatro resultados posibles y cuatro barras. Empiezo con H en q0." },
+    { pulsa: "H en q0" },
+    { di: "Ahora el CNOT, que niega q1 solo cuando q0 es 1." },
+    { pulsa: "CNOT" },
+    { di: "Este es el estado de Bell. Mido 100 veces: solo puede salir 00 o 11, los dos qubits siempre coinciden." },
+    { pulsa: "Medir 100 veces" },
+    { di: "Compara con esto: reinicio y pongo H en cada qubit, sin CNOT." },
+    { pulsa: "Reiniciar" },
+    { pulsa: "H en q0" },
+    { pulsa: "H en q1" },
+    { di: "Cuatro resultados con 25 %. Hay superposición, pero no entrelazamiento: saber un qubit no dice nada del otro." },
+  ]);
+  guia("lab3", [
+    { di: "Empiezo con una función balanceada: f(x) = x. Mira los signos en cada paso." },
+    { pulsa: "f(x) = x" },
+    { pulsa: "Siguiente paso" },
+    { pulsa: "Siguiente paso" },
+    { pulsa: "Siguiente paso" },
+    { di: "Ahora una función constante: f(x) = 0. Fíjate en qué pasa con los signos después del oráculo." },
+    { pulsa: "f(x) = 0" },
+    { pulsa: "Siguiente paso" },
+    { pulsa: "Siguiente paso" },
+    { pulsa: "Siguiente paso" },
+    { di: "Con una sola consulta, el circuito distinguió los dos tipos de función. Prueba tú las otras dos." },
+  ]);
 })();
 </script>
 </section>
@@ -1486,27 +1593,44 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     .replace(/\b0\b(?! ve[cz]| %)/g, "cero")
     .replace(/\b1\b(?! ve[cz]| %)/g, "uno");
 
+  let pendiente = Promise.resolve();          // termina cuando acaba la frase en curso
+
   function decir(texto) {
-    if (!activa || !texto) return;
+    if (!activa || !texto) return (pendiente = Promise.resolve());
     speechSynthesis.cancel();                 // si pulsan rápido, se queda con lo último
     const frase = new SpeechSynthesisUtterance(paraVoz(texto));
     frase.lang = voz ? voz.lang : "es-ES";
     if (voz) frase.voice = voz;
     frase.rate = 1.05;
+    pendiente = new Promise(listo => {
+      frase.onend = frase.onerror = listo;
+      setTimeout(listo, 5000 + texto.length * 110);   // por si el navegador no avisa del final
+    });
     speechSynthesis.speak(frase);
+    return pendiente;
   }
 
-  boton.addEventListener("click", () => {
-    activa = !activa;
+  function poner(valor) {
+    activa = valor;
     boton.setAttribute("aria-pressed", activa);
     boton.textContent = activa ? "Voz activada" : "Activar voz";
     boton.classList.toggle("elegido", activa);
+    if (!activa) speechSynthesis.cancel();
+  }
+
+  boton.addEventListener("click", () => {
+    poner(!activa);
     if (activa) decir("Voz activada. Pulsa una puerta del laboratorio y te cuento qué pasó.");
-    else speechSynthesis.cancel();
   });
   addEventListener("pagehide", () => speechSynthesis.cancel());
 
-  window.narrador = { decir, paraVoz };
+  window.narrador = {
+    decir, paraVoz,
+    fin: () => pendiente,
+    activa: () => activa,
+    activar: () => { if (!activa) poner(true); },
+    callar: () => speechSynthesis.cancel(),
+  };
 })();
 </script>
 </body>

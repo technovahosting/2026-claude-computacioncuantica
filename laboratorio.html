@@ -4,6 +4,11 @@
 @media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
 .lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lab-botones button { min-width: 46px; font-weight: 600; }
+.lab-guia { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
+.lab-guia button { font-weight: 600; border-color: var(--pos); }
+.lab-guia-texto { flex: 1; min-width: 220px; font-size: 15.5px; }
+.lab button.pulsando { outline: 3px solid var(--acento); outline-offset: 2px; background: var(--acento-suave); }
 .lab-botones button:disabled { opacity: .45; cursor: default; }
 .lab-botones button.puerta { border-color: var(--pos); }
 .lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
@@ -45,6 +50,8 @@
 <h1>Laboratorio</h1>
 <p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
 <strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+<p><strong>¿Primera vez?</strong> Pulsa <strong>▶ Recorrido guiado</strong> en cada simulador: la página pulsa los
+botones sola, en orden, y una voz va contando qué pasa. Puedes detenerlo cuando quieras y seguir tú.</p>
 <p class="nota">Con <strong>Activar voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
 quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
 <p class="nota">Con <strong>♪ Activar música</strong> (en el menú) el laboratorio también suena: cada resultado
