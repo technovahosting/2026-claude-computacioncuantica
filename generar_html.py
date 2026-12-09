@@ -141,16 +141,15 @@ li.tarea input { width: 17px; height: 17px; accent-color: var(--acento); flex: n
 li.tarea input:checked + span { color: var(--suave); text-decoration: line-through; }
 .orden { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .orden code { padding: 8px 12px; }
-.narra { margin: 8px 8px 0; }
+.opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
+.narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
 .narra > button { display: block; font-weight: 600; border-color: var(--acento); color: var(--acento); }
 .narra > button.elegido { background: var(--acento-suave); }
-.narra > div { display: flex; gap: 6px; margin-top: 8px; }
-.narra > div button { padding: 6px 10px; }
+.narra > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.narra > div button { padding: 6px 9px; }
 button:disabled { opacity: .45; cursor: default; }
 .leyendo { background: var(--acento-suave); box-shadow: 0 0 0 6px var(--acento-suave); border-radius: 4px; }
-#musica, #voz { display: block; margin: 22px 8px 0; }
-#voz { margin-top: 8px; }
-#musica.elegido, #voz.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+#musica.elegido, #voz.elegido, #narra-pausa.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
 button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
 button:hover { border-color: var(--acento); color: var(--acento); }
@@ -160,14 +159,45 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
 .nota { color: var(--suave); font-size: 15px; }
 @media (max-width: 800px) {
-  .narra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; margin: 0; padding: 8px 12px;
-    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
-    background: var(--papel); border-top: 1px solid var(--borde); }
-  .narra > div { margin-top: 0; }
-  main { padding-bottom: 110px !important; }
+  /* Celular: menú compacto y fijo arriba, secciones en una fila deslizable, narración fija abajo. */
+  body { font-size: 16px; }
   .marco { display: block; }
-  nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--borde); padding: 16px; }
-  main { padding: 24px 18px 60px; }
+  nav { position: sticky; top: 0; z-index: 6; height: auto; overflow: visible; padding: 8px 12px 6px;
+    border-right: 0; border-bottom: 1px solid var(--borde); }
+  .cabeza { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  nav .marca { margin: 0; font-size: 16px; }
+  nav .marca small { display: none; }
+  .opciones { margin: 0; flex-wrap: nowrap; }
+  .opciones button { padding: 5px 9px; font-size: 13px; white-space: nowrap; }
+  .enlaces { display: flex; gap: 6px; overflow-x: auto; margin: 8px -12px 0; padding: 0 12px 4px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .enlaces::-webkit-scrollbar { display: none; }
+  nav a { flex: none; margin: 0; padding: 6px 12px; font-size: 14.5px; white-space: nowrap;
+    border: 1px solid var(--borde); border-radius: 999px; }
+  nav a.activo { border-color: var(--acento); }
+  .barra { margin: 4px 0 0; font-size: 0; }
+  .barra span { display: none; }
+  .barra div { height: 4px; margin-top: 0; }
+  .narra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 6px; align-items: center;
+    background: var(--papel); border-top: 1px solid var(--borde); border-bottom: 0; }
+  .narra > button { flex: 1; padding: 9px 6px; font-size: 13.5px; white-space: nowrap; }
+  .narra > div { margin-top: 0; flex-wrap: nowrap; }
+  .narra > div button { padding: 9px 10px; font-size: 13.5px; white-space: nowrap; }
+  .narra .largo { display: none; }
+  main { padding: 20px 14px 90px; }
+  section { scroll-margin-top: 120px; }
+  .leyendo, .lab { scroll-margin-top: 110px; scroll-margin-bottom: 80px; }
+  h1 { font-size: 24px; margin-bottom: 14px; }
+  h2 { font-size: 19.5px; margin-top: 30px; padding-top: 16px; }
+  h3 { font-size: 17px; }
+  ul, ol { padding-left: 22px; }
+  pre { padding: 12px; font-size: 13px; }
+  th, td { padding: 8px 8px; }
+  table { font-size: 14.5px; min-width: 460px; }
+  /* Los gráficos no se encogen hasta ser ilegibles: se deslizan de lado. */
+  p:has(> img) { overflow-x: auto; }
+  p > img { min-width: 560px; }
 }
 @media print { nav { display: none; } .marco { display: block; } .js section { display: block; } }
 </style>
@@ -175,18 +205,25 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
 <body>
 <div class="marco">
 <nav>
-  <div class="marca">Computación cuántica<small>Plan para salir de los capítulos 1 y 2</small></div>
-  __MENU__
-  <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
-  <button id="musica" type="button" aria-pressed="false">♪ Activar música</button>
-  <button id="voz" type="button" aria-pressed="false">Activar voz</button>
+  <div class="cabeza">
+    <div class="marca">Computación cuántica<small>Plan para salir de los capítulos 1 y 2</small></div>
+    <div class="opciones">
+      <button id="musica" type="button" aria-pressed="false">♪ Música</button>
+      <button id="voz" type="button" aria-pressed="false">Voz</button>
+    </div>
+  </div>
   <div class="narra">
     <button id="narrar" type="button" aria-pressed="false">▶ Narración guiada</button>
     <div>
-      <button id="narra-atras" type="button" title="Volver al párrafo anterior">« Atrás</button>
-      <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente">Adelante »</button>
+      <button id="narra-atras" type="button" title="Volver al párrafo anterior" aria-label="Atrás">«<span class="largo"> Atrás</span></button>
+      <button id="narra-pausa" type="button" aria-pressed="false" title="Pausar y continuar desde el mismo párrafo">Pausa</button>
+      <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante"><span class="largo">Adelante </span>»</button>
     </div>
   </div>
+  <div class="enlaces">
+  __MENU__
+  </div>
+  <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
 </nav>
 <main>
 __SECCIONES__
@@ -202,6 +239,9 @@ function mostrar() {
   secciones.forEach(s => s.classList.toggle("visible", s === actual));
   enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual.id));
   window.scrollTo(0, 0);
+  const marcado = enlaces.find(a => a.classList.contains("activo"));
+  if (marcado && marcado.parentElement.scrollWidth > marcado.parentElement.clientWidth)
+    marcado.parentElement.scrollLeft = marcado.offsetLeft - marcado.parentElement.clientWidth / 2 + marcado.offsetWidth / 2;
 }
 addEventListener("hashchange", mostrar);
 mostrar();

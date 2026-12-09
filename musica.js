@@ -79,7 +79,7 @@
   boton.addEventListener("click", () => {
     activo ? apagar() : encender();
     boton.setAttribute("aria-pressed", activo);
-    boton.textContent = activo ? "♪ Música activada" : "♪ Activar música";
+    boton.textContent = activo ? "♪ Música ✓" : "♪ Música";
     boton.classList.toggle("elegido", activo);
   });
   document.addEventListener("visibilitychange", () => {

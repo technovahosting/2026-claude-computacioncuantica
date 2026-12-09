@@ -1,15 +1,18 @@
 // Narración guiada (controles en el menú, debajo de la voz): lee en voz alta la página que se está
 // viendo, bloque por bloque, resaltando lo que lee. Cuando llega a un simulador, ejecuta su
-// recorrido guiado y sigue. "Atrás" y "Adelante" saltan al bloque anterior o al siguiente.
+// recorrido guiado y sigue. "Atrás" y "Adelante" saltan al bloque anterior o al siguiente;
+// "Pausa" se detiene y "Continuar" retoma desde el mismo bloque.
 (function () {
   if (typeof document === "undefined") return;
   const boton = document.getElementById("narrar");
   const atras = document.getElementById("narra-atras"), adelante = document.getElementById("narra-adelante");
+  const pausaBoton = document.getElementById("narra-pausa");
   if (!boton) return;
   const pausa = ms => new Promise(listo => setTimeout(listo, ms));
   const N = () => window.narrador;
 
   let activo = false, lista = [], indice = 0, vuelta = 0, simulador = null, cortar = () => {};
+  let pausado = false, reanudar = () => {};
 
   function textoDe(el) {
     if (el.tagName === "TR") return [...el.cells].map(c => c.textContent.trim()).filter(Boolean).join(". ");
@@ -35,12 +38,41 @@
     boton.textContent = activo ? "■ Detener narración" : "▶ Narración guiada";
     boton.classList.toggle("elegido", activo);
     boton.setAttribute("aria-pressed", activo);
-    atras.disabled = adelante.disabled = !activo;
+    atras.disabled = adelante.disabled = pausaBoton.disabled = !activo;
+    pausaBoton.textContent = pausado ? "Continuar" : "Pausa";
+    pausaBoton.classList.toggle("elegido", pausado);
+    pausaBoton.setAttribute("aria-pressed", pausado);
+  }
+
+  // Deja marcado (sin leer) el bloque donde está la narración.
+  function marcar() {
+    const el = lista[indice];
+    if (!el) return;
+    if (!el.matches(".lab")) el.classList.add("leyendo");
+    el.scrollIntoView({ behavior: "smooth", block: el.matches(".lab") ? "start" : "center" });
+  }
+
+  function alternarPausa() {
+    if (!activo) return;
+    pausado = !pausado;
+    if (pausado) {
+      vuelta++;                       // corta el bloque en curso; al continuar se repite desde su inicio
+      if (N()) N().callar();
+      limpiar();
+      cortar();
+      marcar();
+    } else {
+      limpiar();
+      reanudar();
+    }
+    pintar();
   }
 
   function detener() {
     if (!activo) return;
     activo = false;
+    pausado = false;
+    reanudar();
     vuelta++;
     if (N()) N().callar();
     limpiar();
@@ -56,6 +88,7 @@
     if (N()) N().callar();
     limpiar();
     cortar();
+    if (pausado) marcar();
   }
 
   async function correr() {
@@ -68,6 +101,7 @@
     pintar();
     if (N()) N().activar();
     while (activo && indice < lista.length) {
+      if (pausado) { await new Promise(listo => (reanudar = listo)); continue; }
       const el = lista[indice], mia = ++vuelta;
       const corte = new Promise(listo => (cortar = listo));
       let trabajo;
@@ -93,6 +127,7 @@
 
   boton.addEventListener("click", () => (activo ? detener() : correr()));
   atras.addEventListener("click", () => saltar(-1));
+  pausaBoton.addEventListener("click", alternarPausa);
   adelante.addEventListener("click", () => saltar(1));
   addEventListener("hashchange", detener);
   pintar();
