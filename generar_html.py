@@ -143,14 +143,18 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
 .orden code { padding: 8px 12px; }
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
 .narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
-.narra > button { display: block; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+.narra > button { width: 100%; padding: 9px 14px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+.ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
+[hidden] { display: none !important; }
 .narra > button.elegido { background: var(--acento-suave); }
-.narra > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.narra > div button { padding: 6px 9px; }
+.narra > div { display: flex; gap: 6px; margin-top: 8px; }
+.narra > div button { padding: 7px 10px; }
+#narra-pausa { flex: 1; }
 button:disabled { opacity: .45; cursor: default; }
 .leyendo { background: var(--acento-suave); box-shadow: 0 0 0 6px var(--acento-suave); border-radius: 4px; }
 #musica.elegido, #voz.elegido, #narra-pausa.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
-button { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
 button:hover { border-color: var(--acento); color: var(--acento); }
 details { margin: 10px 0 8px; }
@@ -181,9 +185,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
     padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); display: flex; gap: 6px; align-items: center;
     background: var(--papel); border-top: 1px solid var(--borde); border-bottom: 0; }
-  .narra > button { flex: 1; padding: 9px 6px; font-size: 13.5px; white-space: nowrap; }
+  .narra > button { flex: 1; width: auto; min-height: 44px; padding: 9px 6px; font-size: 13.5px; white-space: nowrap; }
   .narra > div { margin-top: 0; flex-wrap: nowrap; }
-  .narra > div button { padding: 9px 10px; font-size: 13.5px; white-space: nowrap; }
+  .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
+  .narra .ico { width: 22px; height: 22px; }
+  .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
   section { scroll-margin-top: 120px; }
@@ -203,21 +209,30 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></symbol>
+  <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
+  <symbol id="i-nota" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-voz" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
+</svg>
 <div class="marco">
 <nav>
   <div class="cabeza">
     <div class="marca">Computación cuántica<small>Plan para salir de los capítulos 1 y 2</small></div>
     <div class="opciones">
-      <button id="musica" type="button" aria-pressed="false">♪ Música</button>
-      <button id="voz" type="button" aria-pressed="false">Voz</button>
+      <button id="musica" type="button" aria-pressed="false" title="Música de fondo">__I_nota__<span class="txt">Música</span></button>
+      <button id="voz" type="button" aria-pressed="false" title="Voz que explica lo que pasa">__I_voz__<span class="txt">Voz</span></button>
     </div>
   </div>
   <div class="narra">
-    <button id="narrar" type="button" aria-pressed="false">▶ Narración guiada</button>
+    <button id="narrar" type="button" aria-pressed="false">__I_play__<span class="txt">Narración guiada</span></button>
     <div>
-      <button id="narra-atras" type="button" title="Volver al párrafo anterior" aria-label="Atrás">«<span class="largo"> Atrás</span></button>
-      <button id="narra-pausa" type="button" aria-pressed="false" title="Pausar y continuar desde el mismo párrafo">Pausa</button>
-      <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante"><span class="largo">Adelante </span>»</button>
+      <button id="narra-atras" type="button" title="Volver al párrafo anterior" aria-label="Atrás">__I_atras__</button>
+      <button id="narra-pausa" type="button" aria-pressed="false" aria-label="Pausa" title="Pausar y continuar desde el mismo párrafo">__I_pausa__<span class="txt largo">Pausa</span></button>
+      <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante">__I_adelante__</button>
     </div>
   </div>
   <div class="enlaces">
@@ -231,6 +246,11 @@ __SECCIONES__
 </div>
 <script>
 document.documentElement.classList.add("js");
+// Cambia el icono y el texto de un botón del menú.
+window.rotular = (boton, icono, texto) => {
+  boton.querySelector("use").setAttribute("href", "#i-" + icono);
+  boton.querySelector(".txt").textContent = texto;
+};
 const secciones = [...document.querySelectorAll("section")];
 const enlaces = [...document.querySelectorAll("nav a")];
 function mostrar() {
@@ -276,6 +296,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
 GUIONES = "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
                   for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
+PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
 (AQUI / "index.html").write_text(salida, encoding="utf-8")
 print(f"index.html generado ({len(salida) // 1024} KB, {len(PAGINAS)} secciones)")

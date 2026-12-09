@@ -1,109 +1,202 @@
 // Música ambiental generada en el navegador (Web Audio): no hay archivos de audio.
+// La pieza se compone una vez, se guarda en memoria como audio y la reproduce un <audio> en bucle:
+// así sigue sonando al cambiar de ventana o con el celular bloqueado, cosa que el navegador no
+// permite a un programa que va tocando nota por nota.
 // Además, con la música activada, el laboratorio "suena": cada resultado posible es una nota.
 (function () {
   if (typeof document === "undefined") return;
   const boton = document.getElementById("musica");
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!boton || !Audio) { if (boton) boton.hidden = true; return; }
+  const Contexto = window.AudioContext || window.webkitAudioContext;
+  const Fuera = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!boton || !Contexto) { if (boton) boton.hidden = true; return; }
 
-  let ctx, salida, eco, reloj, activo = false, siguiente = 0, paso = 0;
   const frecuencia = midi => 440 * Math.pow(2, (midi - 69) / 12);
   const ACORDES = [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 59, 64], [55, 59, 62, 64]];
-  const PASO = 0.42;   // segundos; 16 pasos por acorde
+  const PASO = 0.42;                                  // segundos; 16 pasos por acorde
+  const PASOS = 16 * ACORDES.length * 4;              // la pieza: cuatro vueltas a los acordes
+  const LARGO = PASOS * PASO, COLA = 4;               // la cola (ecos finales) se mezcla con el inicio
+  const VOLUMEN = 0.8;
 
-  function nota(midi, cuando, dura, volumen, onda, ataque, destino) {
-    const osc = ctx.createOscillator(), gan = ctx.createGain();
+  let ctx, salida, eco, reloj, siguiente = 0, paso = 0;   // sonido en directo (laboratorio)
+  let activo = false, preparando = false, pista = null, grabada = false, enVivo = false, subida;
+
+  function nota(c, midi, cuando, dura, volumen, onda, ataque, destino) {
+    const osc = c.createOscillator(), gan = c.createGain();
     osc.type = onda;
     osc.frequency.value = frecuencia(midi);
     gan.gain.setValueAtTime(0.0001, cuando);
     gan.gain.linearRampToValueAtTime(volumen, cuando + ataque);
     gan.gain.exponentialRampToValueAtTime(0.0001, cuando + dura);
     osc.connect(gan);
-    gan.connect(destino || salida);
+    gan.connect(destino);
     osc.start(cuando);
     osc.stop(cuando + dura + 0.05);
   }
 
-  function montar() {
-    ctx = new Audio();
-    salida = ctx.createGain();
-    salida.gain.value = 0.0001;
-    salida.connect(ctx.destination);
-    eco = ctx.createGain();                       // entrada con eco suave
-    const retardo = ctx.createDelay(1), vuelta = ctx.createGain(), mezcla = ctx.createGain();
+  // Salida con una entrada de eco suave.
+  function cadena(c, volumen) {
+    const sal = c.createGain(), ent = c.createGain();
+    const retardo = c.createDelay(1), vuelta = c.createGain(), mezcla = c.createGain();
+    sal.gain.value = volumen;
+    sal.connect(c.destination);
     retardo.delayTime.value = 0.33;
     vuelta.gain.value = 0.35;
     mezcla.gain.value = 0.5;
-    eco.connect(salida);
-    eco.connect(retardo);
+    ent.connect(sal);
+    ent.connect(retardo);
     retardo.connect(vuelta);
     vuelta.connect(retardo);
     retardo.connect(mezcla);
-    mezcla.connect(salida);
+    mezcla.connect(sal);
+    return { sal, ent };
   }
 
-  function programar() {                           // agenda un poco por adelantado
+  // Las notas de un paso: el acorde de fondo al empezar cada compás y, a veces, una nota suelta.
+  function tocarPaso(c, k, cuando, sal, ent) {
+    const acorde = ACORDES[Math.floor(k / 16) % ACORDES.length], p = k % 16;
+    if (p === 0) acorde.forEach(m => nota(c, m, cuando, 16 * PASO + 1.5, 0.035, "sine", 1.6, sal));
+    if (Math.random() < (p % 2 === 0 ? 0.85 : 0.3)) {
+      const m = acorde[Math.floor(Math.random() * 4)] + (Math.random() < 0.5 ? 12 : 24);
+      nota(c, m, cuando, 1.4, 0.05, "triangle", 0.01, ent);
+    }
+  }
+
+  function wav(muestras, tasa) {
+    const datos = new DataView(new ArrayBuffer(44 + muestras.length * 2));
+    const letras = (pos, t) => { for (let i = 0; i < t.length; i++) datos.setUint8(pos + i, t.charCodeAt(i)); };
+    letras(0, "RIFF"); datos.setUint32(4, 36 + muestras.length * 2, true); letras(8, "WAVEfmt ");
+    datos.setUint32(16, 16, true); datos.setUint16(20, 1, true); datos.setUint16(22, 1, true);
+    datos.setUint32(24, tasa, true); datos.setUint32(28, tasa * 2, true);
+    datos.setUint16(32, 2, true); datos.setUint16(34, 16, true);
+    letras(36, "data"); datos.setUint32(40, muestras.length * 2, true);
+    for (let i = 0; i < muestras.length; i++)
+      datos.setInt16(44 + i * 2, Math.max(-1, Math.min(1, muestras[i])) * 32767, true);
+    return URL.createObjectURL(new Blob([datos], { type: "audio/wav" }));
+  }
+
+  // Compone la pieza entera fuera de línea y la devuelve como audio que empalma consigo mismo.
+  function grabar() {
+    let c, tasa = 24000;
+    try { c = new Fuera(1, Math.ceil((LARGO + COLA) * tasa), tasa); }
+    catch (e) { tasa = 44100; c = new Fuera(1, Math.ceil((LARGO + COLA) * tasa), tasa); }
+    const { sal, ent } = cadena(c, VOLUMEN);
+    for (let k = 0; k < PASOS; k++) tocarPaso(c, k, k * PASO, sal, ent);
+    return new Promise((bien, mal) => {
+      c.oncomplete = e => bien(e.renderedBuffer);
+      const promesa = c.startRendering();
+      if (promesa && promesa.catch) promesa.catch(mal);
+    }).then(bufer => {
+      const d = bufer.getChannelData(0), n = Math.round(LARGO * tasa);
+      for (let i = 0; i + n < d.length; i++) d[i] += d[n + i];
+      let pico = 0;
+      for (let i = 0; i < n; i++) pico = Math.max(pico, Math.abs(d[i]));
+      if (pico > 0) for (let i = 0; i < n; i++) d[i] *= 0.4 / pico;   // volumen parejo, sin saturar
+      return wav(d.subarray(0, n), tasa);
+    });
+  }
+
+  function pintar() {
+    window.rotular(boton, "nota", preparando ? "Preparando…" : "Música");
+    boton.setAttribute("aria-pressed", activo);
+    boton.classList.toggle("elegido", activo);
+  }
+
+  // Respaldo (navegadores sin grabación fuera de línea): toca en directo, como antes.
+  function programar() {
     while (siguiente < ctx.currentTime + 0.6) {
-      const acorde = ACORDES[Math.floor(paso / 16) % ACORDES.length], p = paso % 16;
-      if (p === 0) acorde.forEach(m => nota(m, siguiente, 16 * PASO + 1.5, 0.035, "sine", 1.6));
-      if (Math.random() < (p % 2 === 0 ? 0.85 : 0.3)) {
-        const m = acorde[Math.floor(Math.random() * 4)] + (Math.random() < 0.5 ? 12 : 24);
-        nota(m, siguiente, 1.4, 0.05, "triangle", 0.01, eco);
-      }
+      tocarPaso(ctx, paso, siguiente, salida, eco);
       siguiente += PASO;
       paso++;
     }
   }
-
-  function encender() {
-    if (!ctx) montar();
-    activo = true;
-    ctx.resume();
-    salida.gain.cancelScheduledValues(ctx.currentTime);
-    salida.gain.setValueAtTime(Math.max(salida.gain.value, 0.0001), ctx.currentTime);
-    salida.gain.linearRampToValueAtTime(0.8, ctx.currentTime + 1.5);
+  function tocarEnVivo() {
+    enVivo = true;
     siguiente = ctx.currentTime + 0.1;
     programar();
     reloj = setInterval(programar, 200);
   }
 
+  function sonar() {
+    clearInterval(subida);
+    pista.volume = 0;
+    subida = setInterval(() => {                       // entrada suave
+      pista.volume = Math.min(1, pista.volume + 0.05);
+      if (pista.volume >= 1) clearInterval(subida);
+    }, 75);
+    return pista.play();
+  }
+
+  function encender() {
+    activo = true;
+    if (!ctx) {
+      ctx = new Contexto();
+      const partes = cadena(ctx, VOLUMEN);
+      salida = partes.sal;
+      eco = partes.ent;
+    }
+    ctx.resume();
+    if (grabada) { sonar().catch(() => {}); return; }
+    if (!Fuera) { if (!enVivo) tocarEnVivo(); return; }
+    if (preparando) return;
+    preparando = true;
+    // El <audio> debe arrancar dentro del clic: empieza con un instante de silencio y luego cambia.
+    pista = document.createElement("audio");
+    pista.loop = true;
+    pista.src = wav(new Float32Array(2400), 24000);
+    pista.play().catch(() => {});
+    document.body.append(pista);
+    grabar().then(url => {
+      preparando = false;
+      grabada = true;
+      pista.src = url;
+      pista.addEventListener("pause", () => { if (activo) { activo = false; pintar(); } });   // pausada desde fuera
+      pista.addEventListener("play", () => { if (!activo) { activo = true; pintar(); } });
+      if ("mediaSession" in navigator && window.MediaMetadata)
+        navigator.mediaSession.metadata = new MediaMetadata({ title: "Música ambiental", artist: "Aprender computación cuántica" });
+      if (activo) return sonar();
+    }).catch(() => {                                   // no se pudo grabar o reproducir: en directo
+      preparando = false;
+      if (!grabada && activo && !enVivo) tocarEnVivo();
+    }).then(pintar);
+  }
+
   function apagar() {
     activo = false;
+    clearInterval(subida);
     clearInterval(reloj);
-    salida.gain.cancelScheduledValues(ctx.currentTime);
-    salida.gain.setValueAtTime(salida.gain.value, ctx.currentTime);
-    salida.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
-    setTimeout(() => { if (!activo) ctx.suspend(); }, 600);
+    enVivo = false;
+    if (pista) pista.pause();
+    setTimeout(() => { if (!activo && ctx) ctx.suspend(); }, 1600);
   }
 
   boton.addEventListener("click", () => {
     activo ? apagar() : encender();
-    boton.setAttribute("aria-pressed", activo);
-    boton.textContent = activo ? "♪ Música ✓" : "♪ Música";
-    boton.classList.toggle("elegido", activo);
+    pintar();
   });
+  // Al volver a la página, reactiva el sonido del laboratorio si el navegador lo había dormido.
   document.addEventListener("visibilitychange", () => {
-    if (ctx && activo) document.hidden ? ctx.suspend() : ctx.resume();
+    if (ctx && activo && !document.hidden) ctx.resume();
   });
+  pintar();
 
   // Sonido del laboratorio: una nota por resultado posible; más probable = más fuerte;
   // amplitud negativa = una octava más grave.
   const escala = n => (n === 2 ? [72, 79] : [72, 76, 79, 84]);
   window.sonido = {
     estado(est) {
-      if (!activo) return;
+      if (!activo || !ctx) return;
       const notas = escala(est.length);
       est.forEach((a, i) => {
         const p = a * a;
-        if (p > 0.001) nota(notas[i] - (a < 0 ? 12 : 0), ctx.currentTime + 0.02 + i * 0.07, 1.2,
+        if (p > 0.001) nota(ctx, notas[i] - (a < 0 ? 12 : 0), ctx.currentTime + 0.02 + i * 0.07, 1.2,
                             0.03 + 0.15 * p, a < 0 ? "triangle" : "sine", 0.01, eco);
       });
     },
     medida(i, total) {
-      if (!activo) return;
+      if (!activo || !ctx) return;
       const m = escala(total)[i] + 12;
-      nota(m, ctx.currentTime + 0.02, 0.9, 0.16, "sine", 0.005, eco);
-      nota(m + 7, ctx.currentTime + 0.1, 0.9, 0.08, "sine", 0.005, eco);
+      nota(ctx, m, ctx.currentTime + 0.02, 0.9, 0.16, "sine", 0.005, eco);
+      nota(ctx, m + 7, ctx.currentTime + 0.1, 0.9, 0.08, "sine", 0.005, eco);
     },
   };
 })();

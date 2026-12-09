@@ -35,11 +35,12 @@
   }
 
   function pintar() {
-    boton.textContent = activo ? "■ Detener narración" : "▶ Narración guiada";
+    window.rotular(boton, activo ? "stop" : "play", activo ? "Detener narración" : "Narración guiada");
     boton.classList.toggle("elegido", activo);
     boton.setAttribute("aria-pressed", activo);
     atras.disabled = adelante.disabled = pausaBoton.disabled = !activo;
-    pausaBoton.textContent = pausado ? "Continuar" : "Pausa";
+    window.rotular(pausaBoton, pausado ? "play" : "pausa", pausado ? "Continuar" : "Pausa");
+    pausaBoton.setAttribute("aria-label", pausado ? "Continuar" : "Pausa");
     pausaBoton.classList.toggle("elegido", pausado);
     pausaBoton.setAttribute("aria-pressed", pausado);
   }

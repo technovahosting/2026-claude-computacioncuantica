@@ -69,7 +69,6 @@
   function poner(valor) {
     activa = valor;
     boton.setAttribute("aria-pressed", activa);
-    boton.textContent = activa ? "Voz ✓" : "Voz";
     boton.classList.toggle("elegido", activa);
     if (!activa) speechSynthesis.cancel();
   }
