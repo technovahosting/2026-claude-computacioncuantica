@@ -105,12 +105,14 @@
 
     puertas.forEach(p => boton(botones, p.texto, "puerta", () => {
       est = p.hacer(est); pasos.push(p.texto); refrescar("");
+      if (window.sonido) window.sonido.estado(est);
     }, p.ayuda));
     botones.append(crear("span", "sep"));
     boton(botones, "Medir", "", () => {
       const i = sortear(est);
       est = base(i, n); pasos.push("medir");
       refrescar("Salió " + etiqueta(i, n) + ". El estado quedó en " + etiqueta(i, n) + ": lo que había antes se perdió.", i);
+      if (window.sonido) window.sonido.medida(i, est.length);
     });
     boton(botones, "Medir 100 veces", "", () => {
       const cuenta = new Array(est.length).fill(0);
@@ -171,6 +173,7 @@
           (q0 ? "balanceada" : "constante") + ". (Y lo es: elegiste una " + FUNCIONES[actual].tipo + ".)";
       }
       refrescar(texto);
+      if (window.sonido) window.sonido.estado(est);
     });
     boton(botones, "Reiniciar", "", reiniciar);
     reiniciar();
