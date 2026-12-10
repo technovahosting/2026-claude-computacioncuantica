@@ -13,6 +13,24 @@
 
   let activo = false, lista = [], indice = 0, vuelta = 0, simulador = null, cortar = () => {};
   let pausado = false, reanudar = () => {};
+  let candado = null, pidiendo = false, pausaSola = false;
+
+  // Mientras narra, pide al celular que no apague la pantalla: con la pantalla bloqueada el
+  // navegador corta la voz. (Solo funciona en páginas https; el navegador lo suelta al salir.)
+  function vigilia() {
+    const hace = activo && !pausado && !document.hidden;
+    if (!hace) {
+      if (candado) { candado.release().catch(() => {}); candado = null; }
+    } else if (!candado && !pidiendo && navigator.wakeLock) {
+      pidiendo = true;
+      navigator.wakeLock.request("screen").then(c => {
+        pidiendo = false;
+        candado = c;
+        c.addEventListener("release", () => { if (candado === c) candado = null; });
+        vigilia();                    // por si se detuvo mientras se pedía
+      }, () => { pidiendo = false; });
+    }
+  }
 
   function textoDe(el) {
     if (el.tagName === "TR") return [...el.cells].map(c => c.textContent.trim()).filter(Boolean).join(". ");
@@ -43,6 +61,7 @@
     pausaBoton.setAttribute("aria-label", pausado ? "Continuar" : "Pausa");
     pausaBoton.classList.toggle("elegido", pausado);
     pausaBoton.setAttribute("aria-pressed", pausado);
+    vigilia();
   }
 
   // Deja marcado (sin leer) el bloque donde está la narración.
@@ -73,6 +92,7 @@
     if (!activo) return;
     activo = false;
     pausado = false;
+    pausaSola = false;
     reanudar();
     vuelta++;
     if (N()) N().callar();
@@ -128,7 +148,15 @@
 
   boton.addEventListener("click", () => (activo ? detener() : correr()));
   atras.addEventListener("click", () => saltar(-1));
-  pausaBoton.addEventListener("click", alternarPausa);
+  pausaBoton.addEventListener("click", () => { pausaSola = false; alternarPausa(); });
+  // Si bloquean el celular o cambian de aplicación, la voz se corta: se pausa sola en ese párrafo
+  // y continúa al volver.
+  document.addEventListener("visibilitychange", () => {
+    if (!activo) return;
+    if (document.hidden && !pausado) { pausaSola = true; alternarPausa(); }
+    else if (!document.hidden && pausado && pausaSola) { pausaSola = false; alternarPausa(); }
+    else vigilia();
+  });
   adelante.addEventListener("click", () => saltar(1));
   addEventListener("hashchange", detener);
   pintar();
