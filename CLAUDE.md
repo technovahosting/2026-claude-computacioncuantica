@@ -18,7 +18,7 @@ a mano: se cambia la fuente y se vuelve a generar.
 | `tema1.html`, `laboratorio.html` | Tema 1 y Tema 2 (fragmentos HTML con simuladores) |
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
 | `musica.js` | Música: se compone una vez y la reproduce un `<audio>` en bucle (sigue con la pantalla bloqueada) |
-| `voz.js` | Voz del navegador (`window.narrador`) |
+| `voz.js` | Voz del navegador (`window.narrador`); lista para elegir voz, que se recuerda |
 | `narracion.js` | Narración guiada: atrás, pausa, adelante; mantiene la pantalla encendida mientras narra |
 | `generar_html.py` | Plantilla, estilos, menú; une todo en `index.html` |
 | `generar_graficos.py` | Gráficos SVG de `graficos/` |

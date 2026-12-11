@@ -61,6 +61,8 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
 .narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
 .narra > button { width: 100%; padding: 9px 14px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+#voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
+  border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
 [hidden] { display: none !important; }
 .narra > button.elegido { background: var(--acento-suave); }
@@ -106,6 +108,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra > div { margin-top: 0; flex-wrap: nowrap; }
   .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
   .narra .ico { width: 22px; height: 22px; }
+  #voz-cual { width: 100%; margin: 6px 0 0; }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -144,6 +147,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="voz" type="button" aria-pressed="false" title="Voz que explica lo que pasa"><svg class="ico" aria-hidden="true"><use href="#i-voz"/></svg><span class="txt">Voz</span></button>
     </div>
   </div>
+  <select id="voz-cual" hidden aria-label="Elegir voz" title="Elegir voz"></select>
   <div class="narra">
     <button id="narrar" type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg><span class="txt">Narración guiada</span></button>
     <div>
@@ -1845,19 +1849,38 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   if (!("speechSynthesis" in window)) { boton.hidden = true; return; }
 
   let activa = false, voz = null;
+  const lista = document.getElementById("voz-cual");
+  const HOMBRE = /ra[uú]l|pablo|jorge|diego|[aá]lvaro|juan|carlos|enrique|miguel|andr[eé]s|(?<!fe)male/i;
+  const recordada = () => { try { return localStorage.getItem("cuantica-voz"); } catch (e) { return null; } };
 
+  // Orden: primero las voces de mujer (por nombre), luego por país. Si el usuario eligió una, esa.
   function elegirVoz() {
     const voces = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith("es"));
     const preferida = ["es-mx", "es-us", "es-419", "es-bo", "es-ar", "es-co", "es-es"];
-    voces.sort((a, b) => orden(a) - orden(b));
-    function orden(v) {
+    const orden = v => {
       const i = preferida.indexOf(v.lang.toLowerCase().replace("_", "-"));
-      return i < 0 ? preferida.length : i;
-    }
-    voz = voces[0] || null;
+      return (HOMBRE.test(v.name) ? 100 : 0) + (i < 0 ? preferida.length : i);
+    };
+    voces.sort((a, b) => orden(a) - orden(b));
+    voz = voces.find(v => v.name === recordada()) || voces[0] || null;
+    if (!lista) return;
+    lista.replaceChildren(...voces.map(v => {
+      const o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = v.name.replace(/^(Microsoft|Google) /, "").replace(/ Online \(Natural\)/, "") +
+        (v.name.includes(v.lang) ? "" : " · " + v.lang);
+      o.selected = v === voz;
+      return o;
+    }));
+    lista.hidden = !activa || voces.length < 2;
   }
   elegirVoz();
   speechSynthesis.addEventListener("voiceschanged", elegirVoz);
+  if (lista) lista.addEventListener("change", () => {
+    try { localStorage.setItem("cuantica-voz", lista.value); } catch (e) {}
+    elegirVoz();
+    decir("Esta es la voz elegida.");
+  });
 
   // Adapta el texto de pantalla para que se lea bien en voz alta.
   // bits = true en el laboratorio: "01" se lee "cero uno" y no "uno".
@@ -1909,6 +1932,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     boton.setAttribute("aria-pressed", activa);
     boton.classList.toggle("elegido", activa);
     if (!activa) speechSynthesis.cancel();
+    if (lista) lista.hidden = !activa || lista.options.length < 2;
   }
 
   boton.addEventListener("click", () => {

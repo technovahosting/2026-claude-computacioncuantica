@@ -144,6 +144,8 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
 .narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
 .narra > button { width: 100%; padding: 9px 14px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+#voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
+  border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
 [hidden] { display: none !important; }
 .narra > button.elegido { background: var(--acento-suave); }
@@ -189,6 +191,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra > div { margin-top: 0; flex-wrap: nowrap; }
   .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
   .narra .ico { width: 22px; height: 22px; }
+  #voz-cual { width: 100%; margin: 6px 0 0; }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -227,6 +230,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="voz" type="button" aria-pressed="false" title="Voz que explica lo que pasa">__I_voz__<span class="txt">Voz</span></button>
     </div>
   </div>
+  <select id="voz-cual" hidden aria-label="Elegir voz" title="Elegir voz"></select>
   <div class="narra">
     <button id="narrar" type="button" aria-pressed="false">__I_play__<span class="txt">Narración guiada</span></button>
     <div>
