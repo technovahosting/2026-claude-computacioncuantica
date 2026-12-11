@@ -19,6 +19,7 @@ a mano: se cambia la fuente y se vuelve a generar.
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
 | `musica.js` | Música opcional, con lista para elegir (se recuerda): pistas libres de `musica/`, música compuesta por la página (un `<audio>` en bucle) o un video de YouTube incrustado. Las dos primeras siguen con la pantalla bloqueada |
 | `musica/` | Pistas mp3 con licencia libre (CC BY 4.0) y `CREDITOS.md`. Solo música con licencia libre: no subir audio descargado de YouTube |
+| `estudio.js` | Temporizador de estudio (botón «Estudiar»): bloques de 10, 20 o 25 min con meta, descanso de 5 min, consejos y cuenta de bloques del día. Se guarda en el navegador |
 | `voz.js` | Voz del navegador (`window.narrador`); lista para elegir voz, que se recuerda |
 | `narracion.js` | Narración guiada: atrás, pausa, adelante. Reproduce el audio grabado de la página si existe y su texto no cambió; si no, usa la voz del navegador |
 | `generar_audio.py`, `audio/` | Graba la narración (edge-tts, voz `es-MX-DaliaNeural`): un mp3 por página y `audio/indice.json` con los tiempos |

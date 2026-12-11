@@ -144,6 +144,16 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
 .narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
 .narra > button { width: 100%; padding: 9px 14px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+#estudio-caja { margin: 0 8px 12px; padding: 10px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); }
+#estudio-meta, #estudio-largo { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--borde);
+  border-radius: 7px; background: var(--papel); color: var(--texto); }
+#estudio-meta { width: 100%; }
+.estudio-fila { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin-top: 8px; }
+#estudio-reloj { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+#estudio-fase { font-size: 13.5px; color: var(--suave); }
+#estudio-accion { border-color: var(--acento); color: var(--acento); font-weight: 600; }
+#estudio-consejo { margin: 8px 0 0; font-size: 13.5px; line-height: 1.4; }
+#estudio-cuenta { margin: 4px 0 0; font-size: 12.5px; color: var(--suave); }
 #musica-caja { margin: 0 8px 8px; }
 #musica-cual { width: 100%; padding: 6px 8px; font: inherit; font-size: 14px;
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
@@ -163,7 +173,7 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
 #narra-pausa { flex: 1; }
 button:disabled { opacity: .45; cursor: default; }
 .leyendo { background: var(--acento-suave); box-shadow: 0 0 0 6px var(--acento-suave); border-radius: 4px; }
-#musica.elegido, #voz.elegido, #narra-pausa.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+#musica.elegido, #voz.elegido, #estudio.elegido, #narra-pausa.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
 button { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 7px; cursor: pointer;
   border: 1px solid var(--borde); background: var(--papel); color: var(--texto); }
@@ -202,6 +212,13 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra .ico { width: 22px; height: 22px; }
   #voz-cual { width: 100%; margin: 6px 0 0; }
   #musica-caja { margin: 6px 0 0; }
+  nav .marca { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #estudio-caja { margin: 6px 0 0; padding: 8px; }
+  #estudio-meta, #estudio-largo { font-size: 16px; }
+  #estudio-reloj { font-size: 22px; }
+  #estudio-consejo { margin-top: 6px; }
+  .estudio-fila { margin-top: 6px; }
+  .estudio-fila button { min-height: 36px; }
   #musica-credito { margin-top: 4px; font-size: 12px; }
   /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
   #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
@@ -231,6 +248,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   p:has(> img) { overflow-x: auto; }
   p > img { min-width: 560px; }
 }
+@media (max-width: 480px) {
+  /* Teléfono: los botones de arriba van solo con icono; el de estudio muestra el tiempo cuando corre. */
+  #musica .txt, #voz .txt, #estudio.quieto .txt { display: none; }
+  .opciones button { min-width: 40px; }
+}
 @media print { nav { display: none; } .marco { display: block; } .js section { display: block; } }
 </style>
 </head>
@@ -244,6 +266,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <symbol id="i-nota" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
   <symbol id="i-mas" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></symbol>
   <symbol id="i-voz" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
 </svg>
 <div class="marco">
@@ -253,7 +276,21 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
     <div class="opciones">
       <button id="musica" type="button" aria-pressed="false" title="Música de fondo">__I_nota__<span class="txt">Música</span></button>
       <button id="voz" type="button" aria-pressed="false" title="Voz que explica lo que pasa">__I_voz__<span class="txt">Voz</span></button>
+      <button id="estudio" class="quieto" type="button" aria-expanded="false" title="Temporizador de estudio">__I_reloj__<span class="txt">Estudiar</span></button>
     </div>
+  </div>
+  <div id="estudio-caja" hidden>
+    <input id="estudio-meta" type="text" maxlength="120" placeholder="Meta de este bloque" aria-label="Meta de este bloque de estudio">
+    <div class="estudio-fila"><span id="estudio-reloj">20:00</span><span id="estudio-fase">Listo para empezar</span></div>
+    <div class="estudio-fila">
+      <button id="estudio-accion" type="button">Empezar</button>
+      <button id="estudio-parar" type="button" hidden>Terminar</button>
+      <select id="estudio-largo" aria-label="Duración del bloque" title="Duración del bloque">
+        <option value="10">10 min</option><option value="20" selected>20 min</option><option value="25">25 min</option>
+      </select>
+    </div>
+    <p id="estudio-consejo" aria-live="polite"></p>
+    <p id="estudio-cuenta"></p>
   </div>
   <div id="musica-caja" hidden>
     <select id="musica-cual" aria-label="Elegir música" title="Elegir música">
@@ -340,7 +377,7 @@ INDICE_AUDIO = AQUI / "audio" / "indice.json"     # lo crea generar_audio.py (na
 GRABADO = INDICE_AUDIO.read_text(encoding="utf-8") if INDICE_AUDIO.exists() else "{}"
 GUIONES = "<script>window.GRABADO = " + GRABADO.strip() + ";</script>\n"
 GUIONES += "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
-                   for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js"))
+                   for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
