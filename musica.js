@@ -28,6 +28,9 @@
     ["Deliberate Thought", "musica/deliberate-thought.mp3"],
     ["Floating Cities", "musica/floating-cities.mp3"],
     ["Dreamy Flashback", "musica/dreamy-flashback.mp3"],
+    ["Chill Wave", "musica/chill-wave.mp3"],
+    ["Ether Vox", "musica/ether-vox.mp3"],
+    ["Dream Culture", "musica/dream-culture.mp3"],
   ];
   const VIDEO = "xAR6N9N8e6U";                        // "Music for Work — Deep Focus Mix", Chill Music Lab
   const FUENTES = ["libre", "compuesta", "youtube"];

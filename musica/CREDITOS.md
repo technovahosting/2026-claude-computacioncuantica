@@ -9,6 +9,9 @@ Se pueden usar y compartir si se nombra al autor. No se modificaron.
 | `deliberate-thought.mp3` | «Deliberate Thought» |
 | `floating-cities.mp3` | «Floating Cities» |
 | `dreamy-flashback.mp3` | «Dreamy Flashback» |
+| `chill-wave.mp3` | «Chill Wave» |
+| `ether-vox.mp3` | «Ether Vox» |
+| `dream-culture.mp3` | «Dream Culture» |
 
 La opción «YouTube» del botón Música no guarda ningún audio aquí: muestra el reproductor oficial
 de YouTube con el video «Music for Work — Deep Focus Mix for Programming, Coding», del canal Chill Music Lab.
