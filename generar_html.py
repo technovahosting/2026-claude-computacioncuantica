@@ -297,8 +297,11 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
 </html>
 """
 
-GUIONES = "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
-                  for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js"))
+INDICE_AUDIO = AQUI / "audio" / "indice.json"     # lo crea generar_audio.py (narración grabada)
+GRABADO = INDICE_AUDIO.read_text(encoding="utf-8") if INDICE_AUDIO.exists() else "{}"
+GUIONES = "<script>window.GRABADO = " + GRABADO.strip() + ";</script>\n"
+GUIONES += "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
+                   for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))

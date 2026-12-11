@@ -19,7 +19,8 @@ a mano: se cambia la fuente y se vuelve a generar.
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
 | `musica.js` | Música: se compone una vez y la reproduce un `<audio>` en bucle (sigue con la pantalla bloqueada) |
 | `voz.js` | Voz del navegador (`window.narrador`); lista para elegir voz, que se recuerda |
-| `narracion.js` | Narración guiada: atrás, pausa, adelante; mantiene la pantalla encendida mientras narra |
+| `narracion.js` | Narración guiada: atrás, pausa, adelante. Reproduce el audio grabado de la página si existe y su texto no cambió; si no, usa la voz del navegador |
+| `generar_audio.py`, `audio/` | Graba la narración (edge-tts, voz `es-MX-DaliaNeural`): un mp3 por página y `audio/indice.json` con los tiempos |
 | `generar_html.py` | Plantilla, estilos, menú; une todo en `index.html` |
 | `generar_graficos.py` | Gráficos SVG de `graficos/` |
 | `ejercicios/` | Ejercicios en Python con numpy (`qc.py` es la mini biblioteca) |
@@ -28,16 +29,21 @@ a mano: se cambia la fuente y se vuelve a generar.
 pip install -r requirements.txt
 python generar_html.py        # después de cualquier cambio
 python generar_graficos.py    # solo si cambian los gráficos (si no, deja los SVG como modificados)
+python generar_audio.py       # si cambió algún texto o recorrido: vuelve a grabar y regenera index.html
 ```
 
 ## Reglas
 
 - Después de cambiar algo: `python generar_html.py` y subir también `index.html`.
+- Si cambió un texto narrado (párrafos, tablas, pasos de un recorrido): `python generar_audio.py` y subir `audio/`.
+  Solo pide al servicio los párrafos nuevos (caché en `.cache-voz/`, que no se sube). Sin regrabar, esa página
+  cae sola a la voz del navegador. En la grabación los resultados al azar no se dicen (`sinAzar` en `narracion.js`).
 - Añadir una página: agregarla a `PAGINAS` en `generar_html.py`.
 - Los botones del menú llevan icono (`<symbol id="i-…">` en la plantilla) y se cambian con `window.rotular(boton, icono, texto)`.
 - No nombrar una variable global igual que un `id` de la página (ya falló con `window.voz`).
 - El diseño debe verse bien en celular (menú arriba, narración fija abajo) y en modo claro y oscuro.
 - Probar antes de publicar: Chrome sin ventana (`--headless=new --dump-dom`) con un guion de prueba
   sobre una copia de `index.html`; a ancho de teléfono, dentro de un `iframe` de 360–390 px.
-- Límites conocidos: la voz del navegador se corta con la pantalla bloqueada (por eso la narración
-  se pausa sola y continúa al volver); el audio no se puede comprobar en las pruebas automáticas.
+- Límites conocidos: la voz del navegador se corta con la pantalla bloqueada (por eso existe la
+  grabación; sin ella, la narración se pausa sola y continúa al volver). Cómo suena el audio no se
+  puede comprobar en las pruebas automáticas; para probar saltos hace falta un servidor con `Range`.

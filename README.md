@@ -73,3 +73,12 @@ pip install -r requirements.txt
 python generar_graficos.py
 python generar_html.py
 ```
+
+La narración guiada usa audio grabado (carpeta `audio/`), para que siga sonando con el celular
+bloqueado. Si cambias un texto, esa página vuelve a leerse con la voz del navegador hasta que
+grabes de nuevo:
+
+```
+pip install edge-tts
+python generar_audio.py
+```

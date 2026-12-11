@@ -269,7 +269,18 @@
       detener();
       texto.textContent = "Fin del recorrido. Ahora prueba tú: predice, pulsa y comprueba.";
     }
-    raiz.guia = { correr, detener };
+    // Para la narración grabada: ejecuta un paso sin voz ni esperas, o vuelve al estado inicial.
+    const botonDe = nombre => [...raiz.querySelectorAll("button")].find(x => x !== control && x.textContent === nombre);
+    function aplicar(k) {
+      const p = pasos[k];
+      if (p.di) texto.textContent = p.di; else botonDe(p.pulsa).click();
+    }
+    function reiniciar() {
+      const b = botonDe("Reiniciar");
+      if (b) b.click();
+      texto.textContent = "";
+    }
+    raiz.guia = { correr, detener, pasos, aplicar, reiniciar };
   }
 
   // Preguntas de predicción.

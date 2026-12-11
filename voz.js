@@ -6,7 +6,7 @@
   if (!boton) return;
   if (!("speechSynthesis" in window)) { boton.hidden = true; return; }
 
-  let activa = false, voz = null;
+  let activa = false, voz = null, muda = false;
   const lista = document.getElementById("voz-cual");
   const HOMBRE = /ra[uú]l|pablo|jorge|diego|[aá]lvaro|juan|carlos|enrique|miguel|andr[eé]s|(?<!fe)male/i;
   const recordada = () => { try { return localStorage.getItem("cuantica-voz"); } catch (e) { return null; } };
@@ -62,7 +62,7 @@
   let lectura = 0;
 
   function decir(texto, bits) {
-    if (!activa || !texto) return (pendiente = Promise.resolve());
+    if (!activa || muda || !texto) return (pendiente = Promise.resolve());
     speechSynthesis.cancel();                 // si pulsan rápido, se queda con lo último
     const frase = new SpeechSynthesisUtterance(paraVoz(texto, bits));
     frase.lang = voz ? voz.lang : "es-ES";
@@ -105,5 +105,6 @@
     activa: () => activa,
     activar: () => { if (!activa) poner(true); },
     callar: () => { lectura++; speechSynthesis.cancel(); },
+    silenciar: valor => { muda = valor; if (muda) { lectura++; speechSynthesis.cancel(); } },   // mientras suena la narración grabada
   };
 })();

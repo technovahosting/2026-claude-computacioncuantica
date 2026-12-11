@@ -2,3 +2,5 @@ numpy
 # solo para regenerar la pagina y los graficos:
 markdown
 matplotlib
+# solo para grabar la narracion (generar_audio.py):
+edge-tts
