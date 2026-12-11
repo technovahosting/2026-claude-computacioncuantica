@@ -17,7 +17,8 @@ a mano: se cambia la fuente y se vuelve a generar.
 | `README.md`, `01-…md` a `04-…md`, `progreso.md` | Páginas de texto (Markdown) |
 | `tema1.html`, `laboratorio.html` | Tema 1 y Tema 2 (fragmentos HTML con simuladores) |
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
-| `musica.js` | Música: se compone una vez y la reproduce un `<audio>` en bucle (sigue con la pantalla bloqueada) |
+| `musica.js` | Música opcional, con lista para elegir (se recuerda): pistas libres de `musica/`, música compuesta por la página (un `<audio>` en bucle) o un video de YouTube incrustado. Las dos primeras siguen con la pantalla bloqueada |
+| `musica/` | Pistas mp3 con licencia libre (CC BY 4.0) y `CREDITOS.md`. Solo música con licencia libre: no subir audio descargado de YouTube |
 | `voz.js` | Voz del navegador (`window.narrador`); lista para elegir voz, que se recuerda |
 | `narracion.js` | Narración guiada: atrás, pausa, adelante. Reproduce el audio grabado de la página si existe y su texto no cambió; si no, usa la voz del navegador |
 | `generar_audio.py`, `audio/` | Graba la narración (edge-tts, voz `es-MX-DaliaNeural`): un mp3 por página y `audio/indice.json` con los tiempos |

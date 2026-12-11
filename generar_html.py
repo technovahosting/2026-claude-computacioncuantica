@@ -144,6 +144,11 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
 .opciones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 8px 8px; }
 .narra { margin: 0 8px 18px; padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
 .narra > button { width: 100%; padding: 9px 14px; font-weight: 600; border-color: var(--acento); color: var(--acento); }
+#musica-caja { margin: 0 8px 8px; }
+#musica-cual { width: 100%; padding: 6px 8px; font: inherit; font-size: 14px;
+  border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
+#musica-credito { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
+#musica-yt iframe { display: block; width: 100%; height: 200px; margin-top: 8px; border: 0; border-radius: 8px; }
 #voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
@@ -192,6 +197,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
   .narra .ico { width: 22px; height: 22px; }
   #voz-cual { width: 100%; margin: 6px 0 0; }
+  #musica-caja { margin: 6px 0 0; }
+  #musica-credito { margin-top: 4px; font-size: 12px; }
+  /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
+  #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
+  #musica-yt iframe { height: 120px; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -229,6 +239,15 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="musica" type="button" aria-pressed="false" title="Música de fondo">__I_nota__<span class="txt">Música</span></button>
       <button id="voz" type="button" aria-pressed="false" title="Voz que explica lo que pasa">__I_voz__<span class="txt">Voz</span></button>
     </div>
+  </div>
+  <div id="musica-caja" hidden>
+    <select id="musica-cual" aria-label="Elegir música" title="Elegir música">
+      <option value="libre">Pistas tranquilas (sin internet)</option>
+      <option value="compuesta">Música generada por la página</option>
+      <option value="youtube">YouTube: mezcla para concentrarse</option>
+    </select>
+    <p id="musica-credito"></p>
+    <div id="musica-yt" hidden></div>
   </div>
   <select id="voz-cual" hidden aria-label="Elegir voz" title="Elegir voz"></select>
   <div class="narra">

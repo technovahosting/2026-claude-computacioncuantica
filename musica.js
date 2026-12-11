@@ -1,5 +1,8 @@
-// Música ambiental generada en el navegador (Web Audio): no hay archivos de audio.
-// La pieza se compone una vez, se guarda en memoria como audio y la reproduce un <audio> en bucle:
+// Música de fondo opcional. Tres fuentes, que se eligen en una lista y se recuerdan:
+//   - "libre": pistas con licencia libre guardadas en musica/ (funcionan sin internet);
+//   - "compuesta": música generada en el navegador (Web Audio), sin archivos;
+//   - "youtube": un video incrustado de YouTube (necesita internet).
+// La pieza compuesta se compone una vez, se guarda en memoria como audio y la reproduce un <audio> en bucle:
 // así sigue sonando al cambiar de ventana o con el celular bloqueado, cosa que el navegador no
 // permite a un programa que va tocando nota por nota.
 // Además, con la música activada, el laboratorio "suena": cada resultado posible es una nota.
@@ -19,6 +22,22 @@
 
   let ctx, salida, eco, reloj, siguiente = 0, paso = 0;   // sonido en directo (laboratorio)
   let activo = false, preparando = false, pista = null, grabada = false, enVivo = false, subida;
+
+  // Pistas libres: Kevin MacLeod (incompetech.com), licencia CC BY 4.0. Ver musica/CREDITOS.md.
+  const PISTAS = [
+    ["Deliberate Thought", "musica/deliberate-thought.mp3"],
+    ["Floating Cities", "musica/floating-cities.mp3"],
+    ["Dreamy Flashback", "musica/dreamy-flashback.mp3"],
+  ];
+  const VIDEO = "xAR6N9N8e6U";                        // "Music for Work — Deep Focus Mix", Chill Music Lab
+  const FUENTES = ["libre", "compuesta", "youtube"];
+  const caja = document.getElementById("musica-caja"), lista = document.getElementById("musica-cual");
+  const credito = document.getElementById("musica-credito"), video = document.getElementById("musica-yt");
+  let fuente = "libre", libre = null, numero = Math.floor(Math.random() * PISTAS.length);
+  let cambiando = false, aviso = "";
+  try { fuente = localStorage.getItem("cuantica-musica") || fuente; } catch (e) {}
+  if (!FUENTES.includes(fuente)) fuente = "libre";
+  if (lista) lista.value = fuente;
 
   function nota(c, midi, cuando, dura, volumen, onda, ataque, destino) {
     const osc = c.createOscillator(), gan = c.createGain();
@@ -96,9 +115,75 @@
   }
 
   function pintar() {
-    window.rotular(boton, "nota", preparando ? "Preparando…" : "Música");
+    window.rotular(boton, "nota", preparando && fuente === "compuesta" ? "Preparando…" : "Música");
     boton.setAttribute("aria-pressed", activo);
     boton.classList.toggle("elegido", activo);
+    if (!caja) return;
+    caja.hidden = !activo && !aviso;
+    if (aviso) credito.textContent = aviso;
+    else if (fuente === "libre")
+      credito.innerHTML = "Suena: «" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
+        '<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.';
+    else if (fuente === "youtube")
+      credito.textContent = "Video de Chill Music Lab en YouTube. Necesita internet y se corta al bloquear la pantalla.";
+    else credito.textContent = "Música generada por la página. Funciona sin internet.";
+  }
+
+  // Pistas libres: un <audio> que pasa de una pista a la siguiente.
+  function ponerPista() {
+    cambiando = true;
+    libre.src = PISTAS[numero][1];
+    if ("mediaSession" in navigator && window.MediaMetadata)
+      navigator.mediaSession.metadata = new MediaMetadata({ title: PISTAS[numero][0], artist: "Kevin MacLeod (incompetech.com)" });
+  }
+  function tocarLibre() {
+    if (!libre) {
+      libre = document.createElement("audio");
+      libre.preload = "none";
+      libre.volume = 0.6;
+      libre.addEventListener("ended", () => {
+        numero = (numero + 1) % PISTAS.length;
+        ponerPista();
+        libre.play().catch(() => {});
+        pintar();
+      });
+      libre.addEventListener("playing", () => { cambiando = false; });
+      libre.addEventListener("error", () => {
+        if (fuente !== "libre" || !activo) return;
+        apagar();
+        aviso = "No se pudo cargar la pista. Elige otra música o revisa la conexión.";
+        pintar();
+      });
+      libre.addEventListener("pause", () => {          // pausada desde fuera
+        if (activo && fuente === "libre" && !libre.ended && !cambiando) { activo = false; pintar(); }
+      });
+      libre.addEventListener("play", () => { if (!activo && fuente === "libre") { activo = true; pintar(); } });
+      document.body.append(libre);
+      ponerPista();
+    }
+    libre.play().catch(() => {});
+  }
+
+  // YouTube: el reproductor oficial, a la vista (no se descarga nada del video).
+  function tocarVideo() {
+    if (location.protocol === "file:" || navigator.onLine === false)
+      aviso = location.protocol === "file:"
+        ? "YouTube solo funciona en el sitio publicado, no al abrir el archivo desde el disco."
+        : "Sin internet: YouTube no está disponible. Elige otra música.";
+    video.hidden = false;
+    video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + "?autoplay=1&loop=1&playlist=" + VIDEO +
+      '" title="Música para concentrarse (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
+      'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+  }
+
+  // Calla la fuente que esté sonando, sin cambiar si la música está activada.
+  function callar() {
+    clearInterval(subida);
+    clearInterval(reloj);
+    enVivo = false;
+    if (pista) pista.pause();
+    if (libre) { cambiando = true; libre.pause(); }
+    if (video) { video.innerHTML = ""; video.hidden = true; }
   }
 
   // Respaldo (navegadores sin grabación fuera de línea): toca en directo, como antes.
@@ -117,6 +202,8 @@
   }
 
   function sonar() {
+    if ("mediaSession" in navigator && window.MediaMetadata)
+      navigator.mediaSession.metadata = new MediaMetadata({ title: "Música ambiental", artist: "Aprender computación cuántica" });
     clearInterval(subida);
     pista.volume = 0;
     subida = setInterval(() => {                       // entrada suave
@@ -135,6 +222,9 @@
       eco = partes.ent;
     }
     ctx.resume();
+    aviso = "";
+    if (fuente === "libre") return tocarLibre();
+    if (fuente === "youtube") return tocarVideo();
     if (grabada) { sonar().catch(() => {}); return; }
     if (!Fuera) { if (!enVivo) tocarEnVivo(); return; }
     if (preparando) return;
@@ -149,28 +239,34 @@
       preparando = false;
       grabada = true;
       pista.src = url;
-      pista.addEventListener("pause", () => { if (activo) { activo = false; pintar(); } });   // pausada desde fuera
-      pista.addEventListener("play", () => { if (!activo) { activo = true; pintar(); } });
-      if ("mediaSession" in navigator && window.MediaMetadata)
-        navigator.mediaSession.metadata = new MediaMetadata({ title: "Música ambiental", artist: "Aprender computación cuántica" });
-      if (activo) return sonar();
+      pista.addEventListener("pause", () => { if (activo && fuente === "compuesta") { activo = false; pintar(); } });   // pausada desde fuera
+      pista.addEventListener("play", () => { if (!activo && fuente === "compuesta") { activo = true; pintar(); } });
+      if (activo && fuente === "compuesta") return sonar();
     }).catch(() => {                                   // no se pudo grabar o reproducir: en directo
       preparando = false;
-      if (!grabada && activo && !enVivo) tocarEnVivo();
+      if (!grabada && activo && fuente === "compuesta" && !enVivo) tocarEnVivo();
     }).then(pintar);
   }
 
   function apagar() {
     activo = false;
-    clearInterval(subida);
-    clearInterval(reloj);
-    enVivo = false;
-    if (pista) pista.pause();
+    aviso = "";
+    callar();
     setTimeout(() => { if (!activo && ctx) ctx.suspend(); }, 1600);
   }
 
   boton.addEventListener("click", () => {
     activo ? apagar() : encender();
+    pintar();
+  });
+  // Cambiar de música: se recuerda y, si estaba sonando, sigue con la nueva.
+  if (lista) lista.addEventListener("change", () => {
+    const sonaba = activo;
+    callar();
+    fuente = FUENTES.includes(lista.value) ? lista.value : "libre";
+    try { localStorage.setItem("cuantica-musica", fuente); } catch (e) {}
+    aviso = "";
+    if (sonaba) encender();
     pintar();
   });
   // Al volver a la página, reactiva el sonido del laboratorio si el navegador lo había dormido.
