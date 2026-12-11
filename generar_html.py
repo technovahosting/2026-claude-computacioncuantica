@@ -149,6 +149,10 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 #musica-credito { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
 #musica-yt iframe { display: block; width: 100%; height: 200px; margin-top: 8px; border: 0; border-radius: 8px; }
+#musica-vol { display: flex; align-items: center; gap: 6px; margin: 0 8px 18px; padding-bottom: 18px;
+  border-bottom: 1px solid var(--borde); }
+#musica-vol button { padding: 7px 12px; }
+#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); }
 #voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
@@ -202,6 +206,15 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
   #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
   #musica-yt iframe { height: 120px; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+  /* Con música: el volumen va en una franja fija, debajo de los botones de narración. */
+  #musica-vol { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: var(--papel);
+    border-top: 1px solid var(--borde); border-bottom: 0; }
+  #musica-vol button { min-width: 56px; min-height: 40px; }
+  #musica-vol .ico { width: 22px; height: 22px; }
+  .con-musica .narra { bottom: calc(53px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
+  .con-musica #musica-yt { bottom: calc(121px + env(safe-area-inset-bottom)); }
+  .con-musica main { padding-bottom: 150px; }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -229,6 +242,8 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></symbol>
   <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
   <symbol id="i-nota" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
   <symbol id="i-voz" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
 </svg>
 <div class="marco">
@@ -257,6 +272,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="narra-pausa" type="button" aria-pressed="false" aria-label="Pausa" title="Pausar y continuar desde el mismo párrafo">__I_pausa__<span class="txt largo">Pausa</span></button>
       <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante">__I_adelante__</button>
     </div>
+  </div>
+  <div id="musica-vol" hidden>
+    <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música">__I_menos__</button>
+    <span id="musica-nivel" aria-live="polite">Volumen 60%</span>
+    <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música">__I_mas__</button>
   </div>
   <div class="enlaces">
   __MENU__

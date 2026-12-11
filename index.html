@@ -66,6 +66,10 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 #musica-credito { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
 #musica-yt iframe { display: block; width: 100%; height: 200px; margin-top: 8px; border: 0; border-radius: 8px; }
+#musica-vol { display: flex; align-items: center; gap: 6px; margin: 0 8px 18px; padding-bottom: 18px;
+  border-bottom: 1px solid var(--borde); }
+#musica-vol button { padding: 7px 12px; }
+#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); }
 #voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
@@ -119,6 +123,15 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
   #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
   #musica-yt iframe { height: 120px; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+  /* Con música: el volumen va en una franja fija, debajo de los botones de narración. */
+  #musica-vol { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: var(--papel);
+    border-top: 1px solid var(--borde); border-bottom: 0; }
+  #musica-vol button { min-width: 56px; min-height: 40px; }
+  #musica-vol .ico { width: 22px; height: 22px; }
+  .con-musica .narra { bottom: calc(53px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
+  .con-musica #musica-yt { bottom: calc(121px + env(safe-area-inset-bottom)); }
+  .con-musica main { padding-bottom: 150px; }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -146,6 +159,8 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <symbol id="i-atras" viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></symbol>
   <symbol id="i-adelante" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
   <symbol id="i-nota" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
   <symbol id="i-voz" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></symbol>
 </svg>
 <div class="marco">
@@ -174,6 +189,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="narra-pausa" type="button" aria-pressed="false" aria-label="Pausa" title="Pausar y continuar desde el mismo párrafo"><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg><span class="txt largo">Pausa</span></button>
       <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante"><svg class="ico" aria-hidden="true"><use href="#i-adelante"/></svg></button>
     </div>
+  </div>
+  <div id="musica-vol" hidden>
+    <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-menos"/></svg></button>
+    <span id="musica-nivel" aria-live="polite">Volumen 60%</span>
+    <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
   </div>
   <div class="enlaces">
   <a href="#inicio">Inicio</a>
@@ -1718,6 +1738,35 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   if (!FUENTES.includes(fuente)) fuente = "libre";
   if (lista) lista.value = fuente;
 
+  // Volumen de la música (0 a 100), igual para las tres fuentes; se recuerda.
+  const barra = document.getElementById("musica-vol"), nivel = document.getElementById("musica-nivel");
+  const menos = document.getElementById("musica-menos"), mas = document.getElementById("musica-mas");
+  let volumen = 60;
+  try { const v = parseInt(localStorage.getItem("cuantica-volumen"), 10); if (v >= 0 && v <= 100) volumen = v; } catch (e) {}
+  // Al video de YouTube se le habla con mensajes: es la forma oficial de mandar su reproductor.
+  // Sin "id" y "channel" el reproductor no hace caso a la orden (comprobado con setVolume).
+  function alVideo(orden, datos) {
+    const marco = video && video.querySelector("iframe");
+    if (!marco || !marco.contentWindow) return;
+    try { marco.contentWindow.postMessage(JSON.stringify(Object.assign({ event: orden, id: 1, channel: "widget" }, datos)), "https://www.youtube-nocookie.com"); } catch (e) {}
+  }
+  function aplicarVolumen() {
+    if (libre) libre.volume = volumen / 100;
+    if (pista && grabada) { clearInterval(subida); pista.volume = volumen / 100; }
+    alVideo("command", { func: "setVolume", args: [volumen] });
+    if (!nivel) return;
+    nivel.textContent = "Volumen " + volumen + "%";
+    menos.disabled = volumen <= 0;
+    mas.disabled = volumen >= 100;
+  }
+  function cambiarVolumen(paso) {
+    volumen = Math.max(0, Math.min(100, volumen + paso));
+    try { localStorage.setItem("cuantica-volumen", volumen); } catch (e) {}
+    aplicarVolumen();
+  }
+  if (menos) menos.addEventListener("click", () => cambiarVolumen(-10));
+  if (mas) mas.addEventListener("click", () => cambiarVolumen(10));
+
   function nota(c, midi, cuando, dura, volumen, onda, ataque, destino) {
     const osc = c.createOscillator(), gan = c.createGain();
     osc.type = onda;
@@ -1797,6 +1846,8 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     window.rotular(boton, "nota", preparando && fuente === "compuesta" ? "Preparando…" : "Música");
     boton.setAttribute("aria-pressed", activo);
     boton.classList.toggle("elegido", activo);
+    if (barra) barra.hidden = !activo;
+    document.documentElement.classList.toggle("con-musica", activo);
     if (!caja) return;
     caja.hidden = !activo && !aviso;
     if (aviso) credito.textContent = aviso;
@@ -1819,7 +1870,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     if (!libre) {
       libre = document.createElement("audio");
       libre.preload = "none";
-      libre.volume = 0.6;
+      libre.volume = volumen / 100;
       libre.addEventListener("ended", () => {
         numero = (numero + 1) % PISTAS.length;
         ponerPista();
@@ -1851,8 +1902,12 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
         : "Sin internet: YouTube no está disponible. Elige otra música.";
     video.hidden = false;
     video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + "?autoplay=1&loop=1&playlist=" + VIDEO +
+      "&enablejsapi=1" + (location.origin && location.origin !== "null" ? "&origin=" + encodeURIComponent(location.origin) : "") +
       '" title="Música para concentrarse (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
       'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    // El reproductor tarda en estar listo: se le dice el volumen al cargar y un poco después.
+    const marco = video.querySelector("iframe"), decir = () => { if (marco.isConnected) { alVideo("listening"); aplicarVolumen(); } };
+    marco.addEventListener("load", () => [0, 1500, 4000].forEach(ms => setTimeout(decir, ms)));
   }
 
   // Calla la fuente que esté sonando, sin cambiar si la música está activada.
@@ -1885,9 +1940,10 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
       navigator.mediaSession.metadata = new MediaMetadata({ title: "Música ambiental", artist: "Aprender computación cuántica" });
     clearInterval(subida);
     pista.volume = 0;
+    const tope = volumen / 100;
     subida = setInterval(() => {                       // entrada suave
-      pista.volume = Math.min(1, pista.volume + 0.05);
-      if (pista.volume >= 1) clearInterval(subida);
+      pista.volume = Math.min(tope, pista.volume + 0.05);
+      if (pista.volume >= tope) clearInterval(subida);
     }, 75);
     return pista.play();
   }
@@ -1952,6 +2008,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   document.addEventListener("visibilitychange", () => {
     if (ctx && activo && !document.hidden) ctx.resume();
   });
+  aplicarVolumen();
   pintar();
 
   // Sonido del laboratorio: una nota por resultado posible; más probable = más fuerte;

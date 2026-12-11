@@ -42,6 +42,35 @@
   if (!FUENTES.includes(fuente)) fuente = "libre";
   if (lista) lista.value = fuente;
 
+  // Volumen de la música (0 a 100), igual para las tres fuentes; se recuerda.
+  const barra = document.getElementById("musica-vol"), nivel = document.getElementById("musica-nivel");
+  const menos = document.getElementById("musica-menos"), mas = document.getElementById("musica-mas");
+  let volumen = 60;
+  try { const v = parseInt(localStorage.getItem("cuantica-volumen"), 10); if (v >= 0 && v <= 100) volumen = v; } catch (e) {}
+  // Al video de YouTube se le habla con mensajes: es la forma oficial de mandar su reproductor.
+  // Sin "id" y "channel" el reproductor no hace caso a la orden (comprobado con setVolume).
+  function alVideo(orden, datos) {
+    const marco = video && video.querySelector("iframe");
+    if (!marco || !marco.contentWindow) return;
+    try { marco.contentWindow.postMessage(JSON.stringify(Object.assign({ event: orden, id: 1, channel: "widget" }, datos)), "https://www.youtube-nocookie.com"); } catch (e) {}
+  }
+  function aplicarVolumen() {
+    if (libre) libre.volume = volumen / 100;
+    if (pista && grabada) { clearInterval(subida); pista.volume = volumen / 100; }
+    alVideo("command", { func: "setVolume", args: [volumen] });
+    if (!nivel) return;
+    nivel.textContent = "Volumen " + volumen + "%";
+    menos.disabled = volumen <= 0;
+    mas.disabled = volumen >= 100;
+  }
+  function cambiarVolumen(paso) {
+    volumen = Math.max(0, Math.min(100, volumen + paso));
+    try { localStorage.setItem("cuantica-volumen", volumen); } catch (e) {}
+    aplicarVolumen();
+  }
+  if (menos) menos.addEventListener("click", () => cambiarVolumen(-10));
+  if (mas) mas.addEventListener("click", () => cambiarVolumen(10));
+
   function nota(c, midi, cuando, dura, volumen, onda, ataque, destino) {
     const osc = c.createOscillator(), gan = c.createGain();
     osc.type = onda;
@@ -121,6 +150,8 @@
     window.rotular(boton, "nota", preparando && fuente === "compuesta" ? "Preparando…" : "Música");
     boton.setAttribute("aria-pressed", activo);
     boton.classList.toggle("elegido", activo);
+    if (barra) barra.hidden = !activo;
+    document.documentElement.classList.toggle("con-musica", activo);
     if (!caja) return;
     caja.hidden = !activo && !aviso;
     if (aviso) credito.textContent = aviso;
@@ -143,7 +174,7 @@
     if (!libre) {
       libre = document.createElement("audio");
       libre.preload = "none";
-      libre.volume = 0.6;
+      libre.volume = volumen / 100;
       libre.addEventListener("ended", () => {
         numero = (numero + 1) % PISTAS.length;
         ponerPista();
@@ -175,8 +206,12 @@
         : "Sin internet: YouTube no está disponible. Elige otra música.";
     video.hidden = false;
     video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + "?autoplay=1&loop=1&playlist=" + VIDEO +
+      "&enablejsapi=1" + (location.origin && location.origin !== "null" ? "&origin=" + encodeURIComponent(location.origin) : "") +
       '" title="Música para concentrarse (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
       'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    // El reproductor tarda en estar listo: se le dice el volumen al cargar y un poco después.
+    const marco = video.querySelector("iframe"), decir = () => { if (marco.isConnected) { alVideo("listening"); aplicarVolumen(); } };
+    marco.addEventListener("load", () => [0, 1500, 4000].forEach(ms => setTimeout(decir, ms)));
   }
 
   // Calla la fuente que esté sonando, sin cambiar si la música está activada.
@@ -209,9 +244,10 @@
       navigator.mediaSession.metadata = new MediaMetadata({ title: "Música ambiental", artist: "Aprender computación cuántica" });
     clearInterval(subida);
     pista.volume = 0;
+    const tope = volumen / 100;
     subida = setInterval(() => {                       // entrada suave
-      pista.volume = Math.min(1, pista.volume + 0.05);
-      if (pista.volume >= 1) clearInterval(subida);
+      pista.volume = Math.min(tope, pista.volume + 0.05);
+      if (pista.volume >= tope) clearInterval(subida);
     }, 75);
     return pista.play();
   }
@@ -276,6 +312,7 @@
   document.addEventListener("visibilitychange", () => {
     if (ctx && activo && !document.hidden) ctx.resume();
   });
+  aplicarVolumen();
   pintar();
 
   // Sonido del laboratorio: una nota por resultado posible; más probable = más fuerte;
