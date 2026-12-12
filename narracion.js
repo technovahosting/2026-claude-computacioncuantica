@@ -26,6 +26,9 @@
     return el.textContent.replace(/\s+/g, " ").trim();
   }
 
+  // En el laboratorio "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
+  const conBits = el => !!el.closest("#laboratorio");
+
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
       if (el.closest("details,.lab-guia")) return false;
@@ -61,7 +64,7 @@
     document.querySelectorAll("main > section").forEach(seccion => {
       const bs = bloques(seccion);
       todo[seccion.id] = { h: huella(bs), clips: bs.map(el => {
-        if (!el.matches(".lab")) return decir(textoDe(el));
+        if (!el.matches(".lab")) return decir(textoDe(el), conBits(el));
         el.guia.reiniciar();
         const pasos = el.guia.pasos.map((p, k) => {
           if (p.di) return decir(p.di, true);
@@ -269,7 +272,7 @@
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.classList.add("leyendo");
         const texto = textoDe(el);
-        trabajo = Promise.all([N() ? N().leer(texto) : Promise.resolve(),
+        trabajo = Promise.all([N() ? N().leer(texto, conBits(el)) : Promise.resolve(),
           pausa(N() && N().activa() ? 350 : Math.max(1500, texto.length * 55))]);
       }
       await Promise.race([trabajo, corte]);

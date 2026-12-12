@@ -106,10 +106,10 @@ nav { background: var(--papel); border-right: 1px solid var(--borde); padding: 2
   position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 nav .marca { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 8px 20px; }
 nav .marca small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; margin-top: 4px; }
-nav a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
+.enlaces a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
   color: var(--texto); text-decoration: none; font-size: 15.5px; }
-nav a:hover { background: var(--acento-suave); }
-nav a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.enlaces a:hover { background: var(--acento-suave); }
+.enlaces a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
 .barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
 .barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
 .barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
@@ -159,10 +159,10 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 #musica-credito { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
 #musica-yt iframe { display: block; width: 100%; height: 200px; margin-top: 8px; border: 0; border-radius: 8px; }
-#musica-vol { display: flex; align-items: center; gap: 6px; margin: 0 8px 18px; padding-bottom: 18px;
-  border-bottom: 1px solid var(--borde); }
+#musica-vol { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 #musica-vol button { padding: 7px 12px; }
-#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); }
+#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); font-variant-numeric: tabular-nums; }
+#musica-nivel::before { content: "Volumen "; }
 #voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
@@ -197,9 +197,9 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .enlaces { display: flex; gap: 6px; overflow-x: auto; margin: 8px -12px 0; padding: 0 12px 4px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .enlaces::-webkit-scrollbar { display: none; }
-  nav a { flex: none; margin: 0; padding: 6px 12px; font-size: 14.5px; white-space: nowrap;
+  .enlaces a { flex: none; margin: 0; padding: 6px 12px; font-size: 14.5px; white-space: nowrap;
     border: 1px solid var(--borde); border-radius: 999px; }
-  nav a.activo { border-color: var(--acento); }
+  .enlaces a.activo { border-color: var(--acento); }
   .barra { margin: 4px 0 0; font-size: 0; }
   .barra span { display: none; }
   .barra div { height: 4px; margin-top: 0; }
@@ -210,8 +210,14 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra > div { margin-top: 0; flex-wrap: nowrap; }
   .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
   .narra .ico { width: 22px; height: 22px; }
-  #voz-cual { width: 100%; margin: 6px 0 0; }
-  #musica-caja { margin: 6px 0 0; }
+  /* Música en una sola fila: lista, menos, porcentaje, más. El crédito va debajo, en pequeño. */
+  #musica-caja { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 6px 0 0; }
+  #musica-cual { flex: 1; width: auto; min-width: 0; height: 36px; padding: 4px 6px; }
+  #musica-vol { flex: none; gap: 2px; margin: 0; }
+  #musica-vol button { min-width: 36px; min-height: 36px; padding: 4px; }
+  #musica-nivel { flex: none; min-width: 40px; font-size: 13px; }
+  #musica-nivel::before { content: none; }
+  #voz-cual { width: 100%; height: 36px; margin: 6px 0 0; padding: 4px 6px; }
   nav .marca { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #estudio-caja { margin: 6px 0 0; padding: 8px; }
   #estudio-meta, #estudio-largo { font-size: 16px; }
@@ -219,19 +225,10 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   #estudio-consejo { margin-top: 6px; }
   .estudio-fila { margin-top: 6px; }
   .estudio-fila button { min-height: 36px; }
-  #musica-credito { margin-top: 4px; font-size: 12px; }
+  #musica-credito { flex-basis: 100%; margin: 0; font-size: 11.5px; line-height: 1.3; }
   /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
   #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
   #musica-yt iframe { height: 120px; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
-  /* Con música: el volumen va en una franja fija, debajo de los botones de narración. */
-  #musica-vol { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
-    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: var(--papel);
-    border-top: 1px solid var(--borde); border-bottom: 0; }
-  #musica-vol button { min-width: 56px; min-height: 40px; }
-  #musica-vol .ico { width: 22px; height: 22px; }
-  .con-musica .narra { bottom: calc(53px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
-  .con-musica #musica-yt { bottom: calc(121px + env(safe-area-inset-bottom)); }
-  .con-musica main { padding-bottom: 150px; }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -298,6 +295,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <option value="compuesta">Música generada por la página</option>
       <option value="youtube">YouTube: mezcla para concentrarse</option>
     </select>
+    <div id="musica-vol" hidden>
+      <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música">__I_menos__</button>
+      <span id="musica-nivel" aria-live="polite" title="Volumen de la música">60%</span>
+      <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música">__I_mas__</button>
+    </div>
     <p id="musica-credito"></p>
     <div id="musica-yt" hidden></div>
   </div>
@@ -309,11 +311,6 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="narra-pausa" type="button" aria-pressed="false" aria-label="Pausa" title="Pausar y continuar desde el mismo párrafo">__I_pausa__<span class="txt largo">Pausa</span></button>
       <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante">__I_adelante__</button>
     </div>
-  </div>
-  <div id="musica-vol" hidden>
-    <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música">__I_menos__</button>
-    <span id="musica-nivel" aria-live="polite">Volumen 60%</span>
-    <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música">__I_mas__</button>
   </div>
   <div class="enlaces">
   __MENU__
@@ -332,7 +329,7 @@ window.rotular = (boton, icono, texto) => {
   boton.querySelector(".txt").textContent = texto;
 };
 const secciones = [...document.querySelectorAll("section")];
-const enlaces = [...document.querySelectorAll("nav a")];
+const enlaces = [...document.querySelectorAll(".enlaces a")];
 function mostrar() {
   const id = location.hash.slice(1);
   const actual = secciones.find(s => s.id === id) || secciones[0];

@@ -59,7 +59,7 @@
     if (pista && grabada) { clearInterval(subida); pista.volume = volumen / 100; }
     alVideo("command", { func: "setVolume", args: [volumen] });
     if (!nivel) return;
-    nivel.textContent = "Volumen " + volumen + "%";
+    nivel.textContent = volumen + "%";
     menos.disabled = volumen <= 0;
     mas.disabled = volumen >= 100;
   }
@@ -151,12 +151,11 @@
     boton.setAttribute("aria-pressed", activo);
     boton.classList.toggle("elegido", activo);
     if (barra) barra.hidden = !activo;
-    document.documentElement.classList.toggle("con-musica", activo);
     if (!caja) return;
     caja.hidden = !activo && !aviso;
     if (aviso) credito.textContent = aviso;
     else if (fuente === "libre")
-      credito.innerHTML = "Suena: «" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
+      credito.innerHTML = "«" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
         '<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.';
     else if (fuente === "youtube")
       credito.textContent = "Video de Chill Music Lab en YouTube. Necesita internet y se corta al bloquear la pantalla.";

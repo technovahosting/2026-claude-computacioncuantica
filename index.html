@@ -23,10 +23,10 @@ nav { background: var(--papel); border-right: 1px solid var(--borde); padding: 2
   position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 nav .marca { font-weight: 700; font-size: 18px; line-height: 1.3; margin: 0 8px 20px; }
 nav .marca small { display: block; font-weight: 400; color: var(--suave); font-size: 13px; margin-top: 4px; }
-nav a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
+.enlaces a { display: block; padding: 9px 12px; margin-bottom: 2px; border-radius: 8px;
   color: var(--texto); text-decoration: none; font-size: 15.5px; }
-nav a:hover { background: var(--acento-suave); }
-nav a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.enlaces a:hover { background: var(--acento-suave); }
+.enlaces a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
 .barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
 .barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
 .barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
@@ -76,10 +76,10 @@ li.tarea input:checked + span { color: var(--suave); text-decoration: line-throu
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 #musica-credito { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--suave); }
 #musica-yt iframe { display: block; width: 100%; height: 200px; margin-top: 8px; border: 0; border-radius: 8px; }
-#musica-vol { display: flex; align-items: center; gap: 6px; margin: 0 8px 18px; padding-bottom: 18px;
-  border-bottom: 1px solid var(--borde); }
+#musica-vol { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
 #musica-vol button { padding: 7px 12px; }
-#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); }
+#musica-nivel { flex: 1; text-align: center; font-size: 13.5px; color: var(--suave); font-variant-numeric: tabular-nums; }
+#musica-nivel::before { content: "Volumen "; }
 #voz-cual { width: calc(100% - 16px); margin: 0 8px 8px; padding: 6px 8px; font: inherit; font-size: 14px;
   border: 1px solid var(--borde); border-radius: 7px; background: var(--papel); color: var(--texto); }
 .ico { width: 18px; height: 18px; flex: none; fill: currentColor; }
@@ -114,9 +114,9 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .enlaces { display: flex; gap: 6px; overflow-x: auto; margin: 8px -12px 0; padding: 0 12px 4px;
     scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .enlaces::-webkit-scrollbar { display: none; }
-  nav a { flex: none; margin: 0; padding: 6px 12px; font-size: 14.5px; white-space: nowrap;
+  .enlaces a { flex: none; margin: 0; padding: 6px 12px; font-size: 14.5px; white-space: nowrap;
     border: 1px solid var(--borde); border-radius: 999px; }
-  nav a.activo { border-color: var(--acento); }
+  .enlaces a.activo { border-color: var(--acento); }
   .barra { margin: 4px 0 0; font-size: 0; }
   .barra span { display: none; }
   .barra div { height: 4px; margin-top: 0; }
@@ -127,8 +127,14 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   .narra > div { margin-top: 0; flex-wrap: nowrap; }
   .narra > div button { flex: none; min-width: 46px; min-height: 44px; padding: 9px 10px; }
   .narra .ico { width: 22px; height: 22px; }
-  #voz-cual { width: 100%; margin: 6px 0 0; }
-  #musica-caja { margin: 6px 0 0; }
+  /* Música en una sola fila: lista, menos, porcentaje, más. El crédito va debajo, en pequeño. */
+  #musica-caja { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 6px 0 0; }
+  #musica-cual { flex: 1; width: auto; min-width: 0; height: 36px; padding: 4px 6px; }
+  #musica-vol { flex: none; gap: 2px; margin: 0; }
+  #musica-vol button { min-width: 36px; min-height: 36px; padding: 4px; }
+  #musica-nivel { flex: none; min-width: 40px; font-size: 13px; }
+  #musica-nivel::before { content: none; }
+  #voz-cual { width: 100%; height: 36px; margin: 6px 0 0; padding: 4px 6px; }
   nav .marca { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #estudio-caja { margin: 6px 0 0; padding: 8px; }
   #estudio-meta, #estudio-largo { font-size: 16px; }
@@ -136,19 +142,10 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   #estudio-consejo { margin-top: 6px; }
   .estudio-fila { margin-top: 6px; }
   .estudio-fila button { min-height: 36px; }
-  #musica-credito { margin-top: 4px; font-size: 12px; }
+  #musica-credito { flex-basis: 100%; margin: 0; font-size: 11.5px; line-height: 1.3; }
   /* El video queda flotando sobre la barra de narración, sin tapar el texto. */
   #musica-yt { position: fixed; right: 10px; bottom: calc(68px + env(safe-area-inset-bottom)); width: 200px; z-index: 6; }
   #musica-yt iframe { height: 120px; margin: 0; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
-  /* Con música: el volumen va en una franja fija, debajo de los botones de narración. */
-  #musica-vol { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
-    padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); background: var(--papel);
-    border-top: 1px solid var(--borde); border-bottom: 0; }
-  #musica-vol button { min-width: 56px; min-height: 40px; }
-  #musica-vol .ico { width: 22px; height: 22px; }
-  .con-musica .narra { bottom: calc(53px + env(safe-area-inset-bottom)); padding-bottom: 8px; }
-  .con-musica #musica-yt { bottom: calc(121px + env(safe-area-inset-bottom)); }
-  .con-musica main { padding-bottom: 150px; }
   .opciones button { min-height: 36px; }
   .narra .largo { display: none; }
   main { padding: 20px 14px 90px; }
@@ -215,6 +212,11 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <option value="compuesta">Música generada por la página</option>
       <option value="youtube">YouTube: mezcla para concentrarse</option>
     </select>
+    <div id="musica-vol" hidden>
+      <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-menos"/></svg></button>
+      <span id="musica-nivel" aria-live="polite" title="Volumen de la música">60%</span>
+      <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
+    </div>
     <p id="musica-credito"></p>
     <div id="musica-yt" hidden></div>
   </div>
@@ -226,11 +228,6 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <button id="narra-pausa" type="button" aria-pressed="false" aria-label="Pausa" title="Pausar y continuar desde el mismo párrafo"><svg class="ico" aria-hidden="true"><use href="#i-pausa"/></svg><span class="txt largo">Pausa</span></button>
       <button id="narra-adelante" type="button" title="Saltar al párrafo siguiente" aria-label="Adelante"><svg class="ico" aria-hidden="true"><use href="#i-adelante"/></svg></button>
     </div>
-  </div>
-  <div id="musica-vol" hidden>
-    <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-menos"/></svg></button>
-    <span id="musica-nivel" aria-live="polite">Volumen 60%</span>
-    <button id="musica-mas" type="button" title="Subir el volumen de la música" aria-label="Subir el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-mas"/></svg></button>
   </div>
   <div class="enlaces">
   <a href="#inicio">Inicio</a>
@@ -474,8 +471,62 @@ la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resu
 <p><strong>Predice:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
 
 <h2>2. Dos qubits y entrelazamiento</h2>
-<p>Con dos qubits hay cuatro resultados posibles y, por lo tanto, cuatro amplitudes.
-El CNOT niega q1 solo si q0 es 1.</p>
+<p>Hasta aquí había un solo qubit: dos resultados posibles y dos amplitudes.
+Ahora hay dos qubits. Se llaman <strong>q0</strong> y <strong>q1</strong>. Lo demás funciona igual.</p>
+
+<h3>Cuatro resultados, cuatro amplitudes</h3>
+<ul>
+<li>Al medir dos qubits ves dos cifras. Hay cuatro resultados posibles: 00, 01, 10 y 11.</li>
+<li>La primera cifra es q0 y la segunda es q1. Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
+<li>Cada resultado tiene su propia amplitud. Por eso la tabla ahora tiene cuatro filas en vez de dos.</li>
+<li>La regla no cambia: la probabilidad de un resultado es su amplitud al cuadrado.</li>
+<li>Al inicio toda la amplitud está en 00: los dos qubits son 0 con seguridad.</li>
+</ul>
+
+<h3>Una puerta toca un solo qubit</h3>
+<p>Cada botón dice sobre qué qubit actúa. <strong>X en q0</strong> niega solo la primera cifra: 00 pasa a 10.
+<strong>X en q1</strong> niega solo la segunda: 00 pasa a 01.</p>
+<p><strong>H en q0</strong> hace lo que ya conoces, pero solo con la primera cifra: reparte la amplitud de 00 entre 00 y 10.
+La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue siendo 0 con seguridad.</p>
+
+<h3>El CNOT: mira un qubit y toca el otro</h3>
+<p>El CNOT es la única puerta de esta página que usa los dos qubits. Su regla es:
+<strong>si q0 es 1, niega q1. Si q0 es 0, no hace nada.</strong></p>
+<ul>
+<li>00 se queda en 00, porque q0 es 0.</li>
+<li>01 se queda en 01, porque q0 es 0.</li>
+<li>10 pasa a 11, porque q0 es 1 y entonces se niega q1.</li>
+<li>11 pasa a 10, por lo mismo.</li>
+</ul>
+<p>En la tabla eso se ve así: el CNOT intercambia las amplitudes de las filas 10 y 11, y deja las otras dos como están.</p>
+
+<h3>El estado de Bell, paso a paso</h3>
+<ol>
+<li>Empiezas en 00.</li>
+<li><strong>H en q0</strong>: la amplitud se reparte entre 00 y 10, mitad y mitad.</li>
+<li><strong>CNOT</strong>: la fila 00 no cambia, porque ahí q0 es 0. La fila 10 pasa a 11, porque ahí q0 es 1.</li>
+<li>Resultado: 50 % para 00 y 50 % para 11. Las filas 01 y 10 quedan vacías.</li>
+</ol>
+<p>A ese estado se le llama <strong>estado de Bell</strong>.</p>
+
+<h3>Qué quiere decir «entrelazados»</h3>
+<p>En el estado de Bell, al medir sale 00 o sale 11. Nunca sale 01 ni 10.
+Es decir: <strong>los dos qubits siempre coinciden</strong>.</p>
+<ul>
+<li>Cada qubit, mirado solo, es puro azar: la mitad de las veces sale 0 y la otra mitad sale 1.</li>
+<li>Pero si sabes cuánto salió uno, ya sabes cuánto salió el otro.</li>
+<li>Ya no se puede describir cada qubit por separado. Solo se puede describir a los dos juntos.
+Eso es estar <strong>entrelazados</strong>.</li>
+</ul>
+<p>Una comparación: dos monedas que siempre caen igual, las dos cara o las dos cruz, aunque ninguna tiene truco.</p>
+<p class="nota">Esto no sirve para mandar mensajes. Quien mira un solo qubit solo ve azar.
+La coincidencia aparece al comparar los dos resultados.</p>
+
+<h3>Superposición sin entrelazamiento</h3>
+<p>No toda superposición de dos qubits está entrelazada. Con <strong>H en q0</strong> y <strong>H en q1</strong>
+salen los cuatro resultados, cada uno con 25 %. Ahí cada qubit es una moneda aparte: saber q0 no te dice nada de q1.</p>
+<p>La señal más fácil: <strong>si al saber una cifra puedes adivinar la otra, hay entrelazamiento.</strong>
+El simulador también te lo dice, debajo de las barras.</p>
 <div class="lab" id="lab2"></div>
 <p><strong>Prueba esto:</strong></p>
 <ul>
@@ -1300,7 +1351,7 @@ window.rotular = (boton, icono, texto) => {
   boton.querySelector(".txt").textContent = texto;
 };
 const secciones = [...document.querySelectorAll("section")];
-const enlaces = [...document.querySelectorAll("nav a")];
+const enlaces = [...document.querySelectorAll(".enlaces a")];
 function mostrar() {
   const id = location.hash.slice(1);
   const actual = secciones.find(s => s.id === id) || secciones[0];
@@ -1337,7 +1388,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   });
 }));
 </script>
-<script>window.GRABADO = {"inicio":{"h":"1t4l0sg","a":"audio/inicio.mp3","d":203.4,"b":[0.0,4.82,18.41,23.04,30.82,37.58,40.75,45.86,65.5,67.37,70.54,80.81,89.62,97.85,108.46,113.18,120.0,124.8,127.92,132.53,136.97,140.69,145.46,147.84,153.94,160.2,166.25,168.65,186.46,189.62]},"tema1":{"h":"8r7l9t","a":"audio/tema1.mp3","d":398.71,"b":[0.0,2.57,21.89,24.14,41.69,50.9,52.9,55.32,64.15,72.53,77.26,79.46,86.54,95.93,105.38,123.38,136.61,[144.98,153.07,160.54,166.18,173.71,183.86,193.1,204.48],220.51,223.42,232.2,235.1,241.2,257.59,261.48,[273.91,278.18,287.42,294.12,303.89,311.23,314.9,320.93,330.17,346.2,355.9],362.16,376.87,385.18,387.05]},"laboratorio":{"h":"cx79vf","a":"audio/laboratorio.mp3","d":557.21,"b":[0.0,2.59,8.98,20.21,44.14,52.75,69.19,71.28,[84.53,92.95,102.19,109.99,118.25,126.07,142.1,147.5,157.2,167.35,172.66,178.68,187.92,197.69,206.04,215.28],223.08,225.0,233.52,242.78,251.16,256.73,263.59,266.78,[276.5,283.75,298.61,303.46,318.91,328.18,336.43,342.07,348.96,363.82,383.33],392.71,394.63,403.94,413.3,420.36,426.24,429.98,[450.29,458.04,467.09,475.66,483.84,497.59,505.7,514.58,523.15,531.34,545.06],552.6]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
+<script>window.GRABADO = {"inicio":{"h":"1t4l0sg","a":"audio/inicio.mp3","d":203.4,"b":[0.0,4.82,18.41,23.04,30.82,37.58,40.75,45.86,65.5,67.37,70.54,80.81,89.62,97.85,108.46,113.18,120.0,124.8,127.92,132.53,136.97,140.69,145.46,147.84,153.94,160.2,166.25,168.65,186.46,189.62]},"tema1":{"h":"8r7l9t","a":"audio/tema1.mp3","d":398.71,"b":[0.0,2.57,21.89,24.14,41.69,50.9,52.9,55.32,64.15,72.53,77.26,79.46,86.54,95.93,105.38,123.38,136.61,[144.98,153.07,160.54,166.18,173.71,183.86,193.1,204.48],220.51,223.42,232.2,235.1,241.2,257.59,261.48,[273.91,278.18,287.42,294.12,303.89,311.23,314.9,320.93,330.17,346.2,355.9],362.16,376.87,385.18,387.05]},"laboratorio":{"h":"1xbdxra","a":"audio/laboratorio.mp3","d":797.3,"b":[0.0,2.59,8.98,20.21,44.14,52.75,69.19,72.24,[85.49,93.91,103.15,110.95,119.21,127.03,143.06,148.46,158.16,168.31,173.62,179.64,188.88,198.65,207.0,216.24],224.04,225.96,234.48,243.74,252.12,257.69,264.55,267.74,280.51,283.99,293.4,302.78,309.91,315.26,321.07,323.88,337.73,355.03,358.85,371.42,375.89,380.28,385.99,389.64,398.28,401.38,403.9,409.9,420.24,429.62,432.86,435.6,447.19,454.58,459.14,468.65,476.28,486.58,489.6,505.99,[516.31,523.56,538.42,543.26,558.72,567.98,576.24,581.88,588.77,603.62,623.14],632.52,634.44,644.04,653.4,660.46,666.34,670.08,[690.38,698.14,707.18,715.75,723.94,737.69,745.8,754.68,763.25,771.43,785.16],792.7]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
 <script>// Simulador mínimo para la sección Laboratorio. Amplitudes reales: alcanza para H, X, Z y CNOT.
 (function () {
   const R = Math.SQRT1_2;
@@ -1792,7 +1843,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     if (pista && grabada) { clearInterval(subida); pista.volume = volumen / 100; }
     alVideo("command", { func: "setVolume", args: [volumen] });
     if (!nivel) return;
-    nivel.textContent = "Volumen " + volumen + "%";
+    nivel.textContent = volumen + "%";
     menos.disabled = volumen <= 0;
     mas.disabled = volumen >= 100;
   }
@@ -1884,12 +1935,11 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     boton.setAttribute("aria-pressed", activo);
     boton.classList.toggle("elegido", activo);
     if (barra) barra.hidden = !activo;
-    document.documentElement.classList.toggle("con-musica", activo);
     if (!caja) return;
     caja.hidden = !activo && !aviso;
     if (aviso) credito.textContent = aviso;
     else if (fuente === "libre")
-      credito.innerHTML = "Suena: «" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
+      credito.innerHTML = "«" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
         '<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.';
     else if (fuente === "youtube")
       credito.textContent = "Video de Chill Music Lab en YouTube. Necesita internet y se corta al bloquear la pantalla.";
@@ -2209,6 +2259,9 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     return el.textContent.replace(/\s+/g, " ").trim();
   }
 
+  // En el laboratorio "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
+  const conBits = el => !!el.closest("#laboratorio");
+
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
       if (el.closest("details,.lab-guia")) return false;
@@ -2244,7 +2297,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     document.querySelectorAll("main > section").forEach(seccion => {
       const bs = bloques(seccion);
       todo[seccion.id] = { h: huella(bs), clips: bs.map(el => {
-        if (!el.matches(".lab")) return decir(textoDe(el));
+        if (!el.matches(".lab")) return decir(textoDe(el), conBits(el));
         el.guia.reiniciar();
         const pasos = el.guia.pasos.map((p, k) => {
           if (p.di) return decir(p.di, true);
@@ -2452,7 +2505,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
         el.scrollIntoView({ behavior: "smooth", block: "center" });
         el.classList.add("leyendo");
         const texto = textoDe(el);
-        trabajo = Promise.all([N() ? N().leer(texto) : Promise.resolve(),
+        trabajo = Promise.all([N() ? N().leer(texto, conBits(el)) : Promise.resolve(),
           pausa(N() && N().activa() ? 350 : Math.max(1500, texto.length * 55))]);
       }
       await Promise.race([trabajo, corte]);

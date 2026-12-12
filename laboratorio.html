@@ -77,8 +77,62 @@ la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resu
 <p><strong>Predice:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
 
 <h2>2. Dos qubits y entrelazamiento</h2>
-<p>Con dos qubits hay cuatro resultados posibles y, por lo tanto, cuatro amplitudes.
-El CNOT niega q1 solo si q0 es 1.</p>
+<p>Hasta aquí había un solo qubit: dos resultados posibles y dos amplitudes.
+Ahora hay dos qubits. Se llaman <strong>q0</strong> y <strong>q1</strong>. Lo demás funciona igual.</p>
+
+<h3>Cuatro resultados, cuatro amplitudes</h3>
+<ul>
+<li>Al medir dos qubits ves dos cifras. Hay cuatro resultados posibles: 00, 01, 10 y 11.</li>
+<li>La primera cifra es q0 y la segunda es q1. Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
+<li>Cada resultado tiene su propia amplitud. Por eso la tabla ahora tiene cuatro filas en vez de dos.</li>
+<li>La regla no cambia: la probabilidad de un resultado es su amplitud al cuadrado.</li>
+<li>Al inicio toda la amplitud está en 00: los dos qubits son 0 con seguridad.</li>
+</ul>
+
+<h3>Una puerta toca un solo qubit</h3>
+<p>Cada botón dice sobre qué qubit actúa. <strong>X en q0</strong> niega solo la primera cifra: 00 pasa a 10.
+<strong>X en q1</strong> niega solo la segunda: 00 pasa a 01.</p>
+<p><strong>H en q0</strong> hace lo que ya conoces, pero solo con la primera cifra: reparte la amplitud de 00 entre 00 y 10.
+La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue siendo 0 con seguridad.</p>
+
+<h3>El CNOT: mira un qubit y toca el otro</h3>
+<p>El CNOT es la única puerta de esta página que usa los dos qubits. Su regla es:
+<strong>si q0 es 1, niega q1. Si q0 es 0, no hace nada.</strong></p>
+<ul>
+<li>00 se queda en 00, porque q0 es 0.</li>
+<li>01 se queda en 01, porque q0 es 0.</li>
+<li>10 pasa a 11, porque q0 es 1 y entonces se niega q1.</li>
+<li>11 pasa a 10, por lo mismo.</li>
+</ul>
+<p>En la tabla eso se ve así: el CNOT intercambia las amplitudes de las filas 10 y 11, y deja las otras dos como están.</p>
+
+<h3>El estado de Bell, paso a paso</h3>
+<ol>
+<li>Empiezas en 00.</li>
+<li><strong>H en q0</strong>: la amplitud se reparte entre 00 y 10, mitad y mitad.</li>
+<li><strong>CNOT</strong>: la fila 00 no cambia, porque ahí q0 es 0. La fila 10 pasa a 11, porque ahí q0 es 1.</li>
+<li>Resultado: 50 % para 00 y 50 % para 11. Las filas 01 y 10 quedan vacías.</li>
+</ol>
+<p>A ese estado se le llama <strong>estado de Bell</strong>.</p>
+
+<h3>Qué quiere decir «entrelazados»</h3>
+<p>En el estado de Bell, al medir sale 00 o sale 11. Nunca sale 01 ni 10.
+Es decir: <strong>los dos qubits siempre coinciden</strong>.</p>
+<ul>
+<li>Cada qubit, mirado solo, es puro azar: la mitad de las veces sale 0 y la otra mitad sale 1.</li>
+<li>Pero si sabes cuánto salió uno, ya sabes cuánto salió el otro.</li>
+<li>Ya no se puede describir cada qubit por separado. Solo se puede describir a los dos juntos.
+Eso es estar <strong>entrelazados</strong>.</li>
+</ul>
+<p>Una comparación: dos monedas que siempre caen igual, las dos cara o las dos cruz, aunque ninguna tiene truco.</p>
+<p class="nota">Esto no sirve para mandar mensajes. Quien mira un solo qubit solo ve azar.
+La coincidencia aparece al comparar los dos resultados.</p>
+
+<h3>Superposición sin entrelazamiento</h3>
+<p>No toda superposición de dos qubits está entrelazada. Con <strong>H en q0</strong> y <strong>H en q1</strong>
+salen los cuatro resultados, cada uno con 25 %. Ahí cada qubit es una moneda aparte: saber q0 no te dice nada de q1.</p>
+<p>La señal más fácil: <strong>si al saber una cifra puedes adivinar la otra, hay entrelazamiento.</strong>
+El simulador también te lo dice, debajo de las barras.</p>
 <div class="lab" id="lab2"></div>
 <p><strong>Prueba esto:</strong></p>
 <ul>
