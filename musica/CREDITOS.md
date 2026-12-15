@@ -13,5 +13,9 @@ Se pueden usar y compartir si se nombra al autor. No se modificaron.
 | `ether-vox.mp3` | «Ether Vox» |
 | `dream-culture.mp3` | «Dream Culture» |
 
-La opción «YouTube» del botón Música no guarda ningún audio aquí: muestra el reproductor oficial
-de YouTube con el video «Music for Work — Deep Focus Mix for Programming, Coding», del canal Chill Music Lab.
+Las opciones «YouTube» del botón Música no guardan ningún audio aquí: muestran el reproductor oficial
+de YouTube con un video subido por su autor:
+
+- «Music for Work — Deep Focus Mix for Programming, Coding», del canal Chill Music Lab.
+- «Bad Apple!! feat. nomico», del canal de Masayoshi Minoshima / Alstroemeria Records.
+- «100. MEGALOVANIA (UNDERTALE Soundtrack)», del canal de Toby Fox.

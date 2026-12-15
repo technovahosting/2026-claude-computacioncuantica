@@ -81,13 +81,43 @@ la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resu
 Ahora hay dos qubits. Se llaman <strong>q0</strong> y <strong>q1</strong>. Lo demás funciona igual.</p>
 
 <h3>Cuatro resultados, cuatro amplitudes</h3>
+<p>Empieza por algo conocido: dos bits normales. Con dos bits se pueden escribir cuatro cosas: 00, 01, 10 y 11.
+Dos bits normales están siempre en una sola de esas cuatro.</p>
+<p>Al <strong>medir</strong> dos qubits pasa lo mismo: ves dos cifras, y son una de esas cuatro combinaciones.</p>
 <ul>
-<li>Al medir dos qubits ves dos cifras. Hay cuatro resultados posibles: 00, 01, 10 y 11.</li>
-<li>La primera cifra es q0 y la segunda es q1. Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
-<li>Cada resultado tiene su propia amplitud. Por eso la tabla ahora tiene cuatro filas en vez de dos.</li>
-<li>La regla no cambia: la probabilidad de un resultado es su amplitud al cuadrado.</li>
-<li>Al inicio toda la amplitud está en 00: los dos qubits son 0 con seguridad.</li>
+<li>La primera cifra es q0 y la segunda es q1.</li>
+<li>Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
+<li>Y 01 es al revés: q0 salió 0 y q1 salió 1.</li>
 </ul>
+<p><strong>Ahora lo nuevo.</strong> Con un qubit había dos resultados posibles, el 0 y el 1, y por eso había dos amplitudes:
+una para cada resultado. Con dos qubits hay cuatro resultados posibles. Entonces hay
+<strong>cuatro amplitudes: una para 00, una para 01, una para 10 y una para 11</strong>.</p>
+<p>Lo que más confunde: no son dos amplitudes para q0 y otras dos para q1.
+<strong>Las amplitudes no son de cada qubit. Son de la pareja:</strong> hay un número por cada combinación.</p>
+<p>Lo demás no cambia:</p>
+<ul>
+<li>La probabilidad de un resultado es su amplitud al cuadrado.</li>
+<li>Las cuatro probabilidades juntas suman 100 %.</li>
+<li>Al inicio toda la amplitud está en 00. Las otras tres son cero: los dos qubits son 0 con seguridad.</li>
+</ul>
+
+<h3>Cómo leer la tabla de cuatro filas</h3>
+<p>Un ejemplo. Supón que la tabla dice esto:</p>
+<div class="tabla"><table>
+<tr><th>Sale</th><th>Amplitud</th><th>Probabilidad</th></tr>
+<tr><td>00</td><td>0.707</td><td>50 %</td></tr>
+<tr><td>01</td><td>0</td><td>0 %</td></tr>
+<tr><td>10</td><td>0.707</td><td>50 %</td></tr>
+<tr><td>11</td><td>0</td><td>0 %</td></tr>
+</table></div>
+<ol>
+<li>Mira qué filas no están vacías: 00 y 10. Solo puede salir una de esas dos, mitad y mitad.</li>
+<li>Mira la primera cifra de esas filas: en una es 0 y en la otra es 1. Entonces q0 es puro azar.</li>
+<li>Mira la segunda cifra: en las dos es 0. Entonces q1 es 0 con seguridad.</li>
+</ol>
+<p>En palabras: q0 está en superposición y q1 está quieto en 0.
+Así se lee cualquier tabla: primero qué filas tienen algo, y después qué dice cada cifra en esas filas.</p>
+<p>Ese ejemplo no es inventado. Es lo que queda al pulsar <strong>H en q0</strong> en el simulador de abajo.</p>
 
 <h3>Una puerta toca un solo qubit</h3>
 <p>Cada botón dice sobre qué qubit actúa. <strong>X en q0</strong> niega solo la primera cifra: 00 pasa a 10.
@@ -154,3 +184,7 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
   data-bien="Correcto: una sola. No probó «todo a la vez para leerlo»: escribió la respuesta en los signos y los hizo interferir."
   data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
 <p><strong>Pregunta:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>
+
+<h2>Qué sigue</h2>
+<p>Comprueba lo aprendido en la <a href="#practica2">Práctica 2</a>: ocho retos con dos qubits.
+El último es armar tú el algoritmo de Deutsch.</p>

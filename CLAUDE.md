@@ -17,6 +17,8 @@ a mano: se cambia la fuente y se vuelve a generar.
 | `README.md`, `01-…md` a `04-…md`, `progreso.md` | Páginas de texto (Markdown) |
 | `tema1.html`, `laboratorio.html` | Tema 1 y Tema 2 (fragmentos HTML con simuladores) |
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
+| `practica1.html`, `practica2.html` | Prácticas 1 y 2: páginas con el banco de retos de cada tema |
+| `practica.js` | Retos de las prácticas (`MODULOS`: objetivo, puertas permitidas, máximo, solución; probables con Node). Usa el simulador (`window.labCuantico`). Lo resuelto se guarda en el navegador. `REQUISITOS` en `generar_html.py` dice qué página queda cerrada hasta completar qué práctica (hay botón «Abrir sin practicar») |
 | `musica.js` | Música opcional, con lista para elegir (se recuerda): pistas libres de `musica/`, música compuesta por la página (un `<audio>` en bucle) o un video de YouTube incrustado. Las dos primeras siguen con la pantalla bloqueada |
 | `musica/` | Pistas mp3 con licencia libre (CC BY 4.0) y `CREDITOS.md`. Solo música con licencia libre: no subir audio descargado de YouTube |
 | `estudio.js` | Temporizador de estudio (botón «Estudiar»): bloques de 10, 20 o 25 min con meta, descanso de 5 min, consejos y cuenta de bloques del día. Se guarda en el navegador |
@@ -41,6 +43,7 @@ python generar_audio.py       # si cambió algún texto o recorrido: vuelve a gr
   Solo pide al servicio los párrafos nuevos (caché en `.cache-voz/`, que no se sube). Sin regrabar, esa página
   cae sola a la voz del navegador. En la grabación los resultados al azar no se dicen (`sinAzar` en `narracion.js`).
 - Añadir una página: agregarla a `PAGINAS` en `generar_html.py`.
+- Añadir o cambiar un reto: editar `MODULOS` en `practica.js` y comprobar con Node que su `solucion` llega al objetivo con el mínimo de puertas (`max`).
 - Los botones del menú llevan icono (`<symbol id="i-…">` en la plantilla) y se cambian con `window.rotular(boton, icono, texto)`.
 - No nombrar una variable global igual que un `id` de la página (ya falló con `window.voz`).
 - El diseño debe verse bien en celular (menú arriba, narración fija abajo) y en modo claro y oscuro.

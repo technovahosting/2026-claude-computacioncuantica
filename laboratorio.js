@@ -59,7 +59,7 @@
     CNOT: () => (a, d) => "CNOT niega q1 solo en los casos donde q0 es 1." + efecto(a, d),
   };
 
-  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado, describir, EXPLICA };
+  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, etiqueta, entrelazado, describir, EXPLICA };
   if (typeof document === "undefined") return;
 
   const crear = (tipo, clase, texto) => {
@@ -110,6 +110,9 @@
     caja.append(b);
     return b;
   }
+
+  // Lo que usa practica.js (los retos) de este simulador.
+  window.labCuantico = { G, puerta, cnot, oraculo, base, etiqueta, describir, crear, boton, tabla };
 
   // Laboratorio libre: puertas a elección, medir y reiniciar.
   function libre(id, n, puertas) {

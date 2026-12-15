@@ -27,7 +27,7 @@
   }
 
   // En el laboratorio "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
-  const conBits = el => !!el.closest("#laboratorio");
+  const conBits = el => !!el.closest("#laboratorio,#practica2");
 
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {

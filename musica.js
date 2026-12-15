@@ -1,7 +1,7 @@
-// Música de fondo opcional. Tres fuentes, que se eligen en una lista y se recuerdan:
+// Música de fondo opcional. Varias fuentes, que se eligen en una lista y se recuerdan:
 //   - "libre": pistas con licencia libre guardadas en musica/ (funcionan sin internet);
 //   - "compuesta": música generada en el navegador (Web Audio), sin archivos;
-//   - "youtube": un video incrustado de YouTube (necesita internet).
+//   - "youtube", "yt-…": un video incrustado de YouTube (necesita internet). Ver VIDEOS.
 // La pieza compuesta se compone una vez, se guarda en memoria como audio y la reproduce un <audio> en bucle:
 // así sigue sonando al cambiar de ventana o con el celular bloqueado, cosa que el navegador no
 // permite a un programa que va tocando nota por nota.
@@ -32,8 +32,13 @@
     ["Ether Vox", "musica/ether-vox.mp3"],
     ["Dream Culture", "musica/dream-culture.mp3"],
   ];
-  const VIDEO = "xAR6N9N8e6U";                        // "Music for Work — Deep Focus Mix", Chill Music Lab
-  const FUENTES = ["libre", "compuesta", "youtube"];
+  // Videos de YouTube (subidos por sus autores): opción de la lista → [video, título, canal].
+  const VIDEOS = {
+    "youtube": ["xAR6N9N8e6U", "Music for Work — Deep Focus Mix", "Chill Music Lab"],
+    "yt-badapple": ["i41KoE0iMYU", "Bad Apple!! feat. nomico", "Alstroemeria Records"],
+    "yt-megalovania": ["KK3KXAECte4", "MEGALOVANIA (UNDERTALE Soundtrack)", "Toby Fox"],
+  };
+  const FUENTES = ["libre", "compuesta"].concat(Object.keys(VIDEOS));
   const caja = document.getElementById("musica-caja"), lista = document.getElementById("musica-cual");
   const credito = document.getElementById("musica-credito"), video = document.getElementById("musica-yt");
   let fuente = "libre", libre = null, numero = Math.floor(Math.random() * PISTAS.length);
@@ -42,7 +47,7 @@
   if (!FUENTES.includes(fuente)) fuente = "libre";
   if (lista) lista.value = fuente;
 
-  // Volumen de la música (0 a 100), igual para las tres fuentes; se recuerda.
+  // Volumen de la música (0 a 100), igual para todas las fuentes; se recuerda.
   const barra = document.getElementById("musica-vol"), nivel = document.getElementById("musica-nivel");
   const menos = document.getElementById("musica-menos"), mas = document.getElementById("musica-mas");
   let volumen = 60;
@@ -157,8 +162,8 @@
     else if (fuente === "libre")
       credito.innerHTML = "«" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
         '<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.';
-    else if (fuente === "youtube")
-      credito.textContent = "Video de Chill Music Lab en YouTube. Necesita internet y se corta al bloquear la pantalla.";
+    else if (VIDEOS[fuente])
+      credito.textContent = "«" + VIDEOS[fuente][1] + "», de " + VIDEOS[fuente][2] + ", en YouTube. Se repite sola. Necesita internet y se corta al bloquear la pantalla.";
     else credito.textContent = "Música generada por la página. Funciona sin internet.";
   }
 
@@ -203,10 +208,11 @@
       aviso = location.protocol === "file:"
         ? "YouTube solo funciona en el sitio publicado, no al abrir el archivo desde el disco."
         : "Sin internet: YouTube no está disponible. Elige otra música.";
+    const VIDEO = VIDEOS[fuente][0];
     video.hidden = false;
     video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + "?autoplay=1&loop=1&playlist=" + VIDEO +
       "&enablejsapi=1" + (location.origin && location.origin !== "null" ? "&origin=" + encodeURIComponent(location.origin) : "") +
-      '" title="Música para concentrarse (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
+      '" title="' + VIDEOS[fuente][1] + ' (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
       'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
     // El reproductor tarda en estar listo: se le dice el volumen al cargar y un poco después.
     const marco = video.querySelector("iframe"), decir = () => { if (marco.isConnected) { alVideo("listening"); aplicarVolumen(); } };
@@ -262,7 +268,7 @@
     ctx.resume();
     aviso = "";
     if (fuente === "libre") return tocarLibre();
-    if (fuente === "youtube") return tocarVideo();
+    if (VIDEOS[fuente]) return tocarVideo();
     if (grabada) { sonar().catch(() => {}); return; }
     if (!Fuera) { if (!enVivo) tocarEnVivo(); return; }
     if (preparando) return;

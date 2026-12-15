@@ -27,6 +27,9 @@ nav .marca small { display: block; font-weight: 400; color: var(--suave); font-s
   color: var(--texto); text-decoration: none; font-size: 15.5px; }
 .enlaces a:hover { background: var(--acento-suave); }
 .enlaces a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.enlaces a.cerrado { color: var(--suave); }
+.enlaces a.cerrado::after { content: " 🔒"; font-size: 12px; }
+.enlaces a.hecho::after { content: " ✓"; font-weight: 700; }
 .barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
 .barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
 .barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
@@ -211,6 +214,8 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <option value="libre">Pistas tranquilas (sin internet)</option>
       <option value="compuesta">Música generada por la página</option>
       <option value="youtube">YouTube: mezcla para concentrarse</option>
+      <option value="yt-badapple">YouTube: Bad Apple!!</option>
+      <option value="yt-megalovania">YouTube: MEGALOVANIA (Undertale)</option>
     </select>
     <div id="musica-vol" hidden>
       <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música"><svg class="ico" aria-hidden="true"><use href="#i-menos"/></svg></button>
@@ -232,7 +237,9 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <div class="enlaces">
   <a href="#inicio">Inicio</a>
   <a href="#tema1">Tema 1 · Desde cero</a>
+  <a href="#practica1">Práctica 1 · Un qubit</a>
   <a href="#laboratorio">Tema 2 · Laboratorio</a>
+  <a href="#practica2">Práctica 2 · Dos qubits</a>
   <a href="#diagnostico">Por qué te atascas</a>
   <a href="#ruta">Ruta de 8 semanas</a>
   <a href="#recursos">Recursos</a>
@@ -387,8 +394,54 @@ se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las 
 <p><strong>Comprueba que lo entendiste:</strong> empiezas en 0 y aplicas H dos veces. ¿Qué probabilidad hay de que salga 1?</p></div>
 
 <h2>Qué sigue</h2>
-<p>Con esto ya puedes usar el <a href="#laboratorio">Tema 2 · Laboratorio</a>: los mismos botones,
-más qubits y tu primer algoritmo. Después, la <a href="#ruta">ruta de 8 semanas</a> te lleva paso a paso.</p>
+<p>Antes de seguir, comprueba que lo dominas en la <a href="#practica1">Práctica 1</a>: seis retos cortos con estos mismos botones.
+Al resolverlos se abre el <a href="#laboratorio">Tema 2 · Laboratorio</a>: más qubits y tu primer algoritmo.
+Después, la <a href="#ruta">ruta de 8 semanas</a> te lleva paso a paso.</p>
+
+</section>
+<section id="practica1">
+<style>
+.lab.reto { --bien: #1f8a4c; }
+@media (prefers-color-scheme: dark) { .lab.reto { --bien: #5fd08f; } }
+.reto-estado { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14.5px; color: var(--suave); }
+.reto-estado .reto-saltar { font-size: 13px; padding: 4px 10px; }
+.reto-niveles { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.reto-niveles button { min-width: 46px; min-height: 36px; font-weight: 600; }
+.reto-niveles button.hecho { border-color: var(--bien); color: var(--bien); }
+.reto-niveles button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+.lab.reto .reto-titulo { margin: 14px 0 4px; }
+.reto-mision { margin: 0 0 10px; }
+.reto-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 14.5px; color: var(--suave); }
+.reto-meta b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px dashed var(--suave);
+  border-radius: 6px; padding: 2px 8px; }
+.reto-meta b.ok { border-style: solid; border-color: var(--bien); color: var(--bien); }
+.reto-cuenta { margin-top: 10px; font-size: 14px; color: var(--suave); }
+.reto-pie { margin-top: 12px; }
+.reto-pie:empty { display: none; }
+.lab.reto .lab-msg.logrado { color: var(--bien); font-weight: 600; }
+.reto-fin { margin: 14px 0 0; padding: 10px 16px; border-left: 4px solid var(--bien);
+  background: var(--acento-suave); border-radius: 0 10px 10px 0; }
+</style>
+
+<h1>Práctica 1 · Un qubit</h1>
+<p>Aquí no hay nada nuevo que leer. Es un banco de pruebas para comprobar que el <a href="#tema1">Tema 1</a> quedó claro:
+seis retos cortos con el mismo qubit y las mismas puertas H, X y Z.</p>
+<p><strong>Al resolver los seis se abre el Tema 2.</strong></p>
+
+<h2>Cómo se juega</h2>
+<ul>
+<li>Cada reto tiene un <strong>objetivo</strong>: las amplitudes que debes conseguir.</li>
+<li>Pulsa las puertas para armar el circuito. Tienes un número máximo de puertas.</li>
+<li>Antes de pulsar, <strong>predice</strong> cómo van a quedar las barras. Después comprueba.</li>
+<li>Si te equivocas no pasa nada: usa <strong>Deshacer</strong> o <strong>Reiniciar</strong>.</li>
+<li>Si te atascas, pulsa <strong>Pista</strong>. Si aun así no sale, vuelve al Tema 1 y regresa.</li>
+<li>Lo que resuelves se guarda en este navegador.</li>
+</ul>
+<div class="lab reto" id="reto1"></div>
+
+<h2>Qué sigue</h2>
+<p>Con los seis retos resueltos ya puedes entrar al <a href="#laboratorio">Tema 2 · Laboratorio</a>:
+los mismos botones, más qubits y tu primer algoritmo.</p>
 
 </section>
 <section id="laboratorio">
@@ -475,13 +528,43 @@ la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resu
 Ahora hay dos qubits. Se llaman <strong>q0</strong> y <strong>q1</strong>. Lo demás funciona igual.</p>
 
 <h3>Cuatro resultados, cuatro amplitudes</h3>
+<p>Empieza por algo conocido: dos bits normales. Con dos bits se pueden escribir cuatro cosas: 00, 01, 10 y 11.
+Dos bits normales están siempre en una sola de esas cuatro.</p>
+<p>Al <strong>medir</strong> dos qubits pasa lo mismo: ves dos cifras, y son una de esas cuatro combinaciones.</p>
 <ul>
-<li>Al medir dos qubits ves dos cifras. Hay cuatro resultados posibles: 00, 01, 10 y 11.</li>
-<li>La primera cifra es q0 y la segunda es q1. Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
-<li>Cada resultado tiene su propia amplitud. Por eso la tabla ahora tiene cuatro filas en vez de dos.</li>
-<li>La regla no cambia: la probabilidad de un resultado es su amplitud al cuadrado.</li>
-<li>Al inicio toda la amplitud está en 00: los dos qubits son 0 con seguridad.</li>
+<li>La primera cifra es q0 y la segunda es q1.</li>
+<li>Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
+<li>Y 01 es al revés: q0 salió 0 y q1 salió 1.</li>
 </ul>
+<p><strong>Ahora lo nuevo.</strong> Con un qubit había dos resultados posibles, el 0 y el 1, y por eso había dos amplitudes:
+una para cada resultado. Con dos qubits hay cuatro resultados posibles. Entonces hay
+<strong>cuatro amplitudes: una para 00, una para 01, una para 10 y una para 11</strong>.</p>
+<p>Lo que más confunde: no son dos amplitudes para q0 y otras dos para q1.
+<strong>Las amplitudes no son de cada qubit. Son de la pareja:</strong> hay un número por cada combinación.</p>
+<p>Lo demás no cambia:</p>
+<ul>
+<li>La probabilidad de un resultado es su amplitud al cuadrado.</li>
+<li>Las cuatro probabilidades juntas suman 100 %.</li>
+<li>Al inicio toda la amplitud está en 00. Las otras tres son cero: los dos qubits son 0 con seguridad.</li>
+</ul>
+
+<h3>Cómo leer la tabla de cuatro filas</h3>
+<p>Un ejemplo. Supón que la tabla dice esto:</p>
+<div class="tabla"><table>
+<tr><th>Sale</th><th>Amplitud</th><th>Probabilidad</th></tr>
+<tr><td>00</td><td>0.707</td><td>50 %</td></tr>
+<tr><td>01</td><td>0</td><td>0 %</td></tr>
+<tr><td>10</td><td>0.707</td><td>50 %</td></tr>
+<tr><td>11</td><td>0</td><td>0 %</td></tr>
+</table></div>
+<ol>
+<li>Mira qué filas no están vacías: 00 y 10. Solo puede salir una de esas dos, mitad y mitad.</li>
+<li>Mira la primera cifra de esas filas: en una es 0 y en la otra es 1. Entonces q0 es puro azar.</li>
+<li>Mira la segunda cifra: en las dos es 0. Entonces q1 es 0 con seguridad.</li>
+</ol>
+<p>En palabras: q0 está en superposición y q1 está quieto en 0.
+Así se lee cualquier tabla: primero qué filas tienen algo, y después qué dice cada cifra en esas filas.</p>
+<p>Ese ejemplo no es inventado. Es lo que queda al pulsar <strong>H en q0</strong> en el simulador de abajo.</p>
 
 <h3>Una puerta toca un solo qubit</h3>
 <p>Cada botón dice sobre qué qubit actúa. <strong>X en q0</strong> niega solo la primera cifra: 00 pasa a 10.
@@ -548,6 +631,26 @@ Este circuito la consulta una sola vez. Elige una función y avanza mirando los 
   data-bien="Correcto: una sola. No probó «todo a la vez para leerlo»: escribió la respuesta en los signos y los hizo interferir."
   data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
 <p><strong>Pregunta:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>
+
+<h2>Qué sigue</h2>
+<p>Comprueba lo aprendido en la <a href="#practica2">Práctica 2</a>: ocho retos con dos qubits.
+El último es armar tú el algoritmo de Deutsch.</p>
+
+</section>
+<section id="practica2">
+<h1>Práctica 2 · Dos qubits</h1>
+<p>Banco de pruebas del <a href="#laboratorio">Tema 2</a>: ocho retos con dos qubits, el CNOT y el entrelazamiento.
+Las reglas son las mismas que en la <a href="#practica1">Práctica 1</a>.</p>
+<ul>
+<li>Recuerda: la primera cifra es q0 y la segunda es q1.</li>
+<li>Los siete primeros retos piden armar un estado, con las amplitudes a la vista.</li>
+<li>El último es un <strong>examen</strong>: el algoritmo de Deutsch armado por ti, sin ver las amplitudes.</li>
+</ul>
+<div class="lab reto" id="reto2"></div>
+
+<h2>Qué sigue</h2>
+<p>Si resolviste los ocho, ya sabes usar todo lo de los Temas 1 y 2.
+Sigue con la <a href="#ruta">ruta de 8 semanas</a> y con los <a href="#ejercicios">ejercicios</a> en Python.</p>
 
 </section>
 <section id="diagnostico">
@@ -1352,8 +1455,26 @@ window.rotular = (boton, icono, texto) => {
 };
 const secciones = [...document.querySelectorAll("section")];
 const enlaces = [...document.querySelectorAll(".enlaces a")];
+// Prácticas: una página con requisito no se abre hasta completar su práctica (o saltarla a propósito).
+const REQUISITOS = {"laboratorio": "practica1"};
+function practica() {
+  try { return JSON.parse(localStorage.getItem("cuantica-practica") || "{}") || {}; } catch (e) { return {}; }
+}
+// Devuelve la práctica que falta para abrir esa página, o null si está abierta.
+window.cerrado = id => {
+  const falta = REQUISITOS[id], p = practica();
+  return falta && !(p.completas || {})[falta] && !(p.libre || {})[id] ? falta : null;
+};
+window.candados = () => enlaces.forEach(a => {
+  const id = a.getAttribute("href").slice(1);
+  a.classList.toggle("cerrado", !!window.cerrado(id));
+  a.classList.toggle("hecho", !!(practica().completas || {})[id]);
+  a.title = window.cerrado(id) ? "Se abre al completar la práctica anterior" : "";
+});
 function mostrar() {
   const id = location.hash.slice(1);
+  const falta = window.cerrado(id);
+  if (falta && !/[?&]guion/.test(location.search)) { location.replace("#" + falta); return; }
   const actual = secciones.find(s => s.id === id) || secciones[0];
   secciones.forEach(s => s.classList.toggle("visible", s === actual));
   enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual.id));
@@ -1363,6 +1484,7 @@ function mostrar() {
     marcado.parentElement.scrollLeft = marcado.offsetLeft - marcado.parentElement.clientWidth / 2 + marcado.offsetWidth / 2;
 }
 addEventListener("hashchange", mostrar);
+window.candados();
 mostrar();
 
 let datos = {};
@@ -1388,7 +1510,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   });
 }));
 </script>
-<script>window.GRABADO = {"inicio":{"h":"1t4l0sg","a":"audio/inicio.mp3","d":203.4,"b":[0.0,4.82,18.41,23.04,30.82,37.58,40.75,45.86,65.5,67.37,70.54,80.81,89.62,97.85,108.46,113.18,120.0,124.8,127.92,132.53,136.97,140.69,145.46,147.84,153.94,160.2,166.25,168.65,186.46,189.62]},"tema1":{"h":"8r7l9t","a":"audio/tema1.mp3","d":398.71,"b":[0.0,2.57,21.89,24.14,41.69,50.9,52.9,55.32,64.15,72.53,77.26,79.46,86.54,95.93,105.38,123.38,136.61,[144.98,153.07,160.54,166.18,173.71,183.86,193.1,204.48],220.51,223.42,232.2,235.1,241.2,257.59,261.48,[273.91,278.18,287.42,294.12,303.89,311.23,314.9,320.93,330.17,346.2,355.9],362.16,376.87,385.18,387.05]},"laboratorio":{"h":"1xbdxra","a":"audio/laboratorio.mp3","d":797.3,"b":[0.0,2.59,8.98,20.21,44.14,52.75,69.19,72.24,[85.49,93.91,103.15,110.95,119.21,127.03,143.06,148.46,158.16,168.31,173.62,179.64,188.88,198.65,207.0,216.24],224.04,225.96,234.48,243.74,252.12,257.69,264.55,267.74,280.51,283.99,293.4,302.78,309.91,315.26,321.07,323.88,337.73,355.03,358.85,371.42,375.89,380.28,385.99,389.64,398.28,401.38,403.9,409.9,420.24,429.62,432.86,435.6,447.19,454.58,459.14,468.65,476.28,486.58,489.6,505.99,[516.31,523.56,538.42,543.26,558.72,567.98,576.24,581.88,588.77,603.62,623.14],632.52,634.44,644.04,653.4,660.46,666.34,670.08,[690.38,698.14,707.18,715.75,723.94,737.69,745.8,754.68,763.25,771.43,785.16],792.7]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
+<script>window.GRABADO = {"inicio":{"h":"1t4l0sg","a":"audio/inicio.mp3","d":203.4,"b":[0.0,4.82,18.41,23.04,30.82,37.58,40.75,45.86,65.5,67.37,70.54,80.81,89.62,97.85,108.46,113.18,120.0,124.8,127.92,132.53,136.97,140.69,145.46,147.84,153.94,160.2,166.25,168.65,186.46,189.62]},"tema1":{"h":"10gne5b","a":"audio/tema1.mp3","d":404.35,"b":[0.0,2.57,21.89,24.14,41.69,50.9,52.9,55.32,64.15,72.53,77.26,79.46,86.54,95.93,105.38,123.38,136.61,[144.98,153.07,160.54,166.18,173.71,183.86,193.1,204.48],220.51,223.42,232.2,235.1,241.2,257.59,261.48,[273.91,278.18,287.42,294.12,303.89,311.23,314.9,320.93,330.17,346.2,355.9],362.16,376.87,385.18,387.05]},"practica1":{"h":"j5k1hc","a":"audio/practica1.mp3","d":61.56,"b":[0.0,2.66,14.35,17.57,19.44,24.14,30.12,36.34,40.73,47.9,51.38,53.26]},"laboratorio":{"h":"1o8mu8u","a":"audio/laboratorio.mp3","d":936.65,"b":[0.0,2.59,8.98,20.21,44.14,52.75,69.19,72.24,[85.49,93.91,103.15,110.95,119.21,127.03,143.06,148.46,158.16,168.31,173.62,179.64,188.88,198.65,207.0,216.24],224.04,225.96,234.48,243.74,252.12,257.69,264.55,267.74,280.51,283.99,299.09,305.71,309.58,315.19,320.5,342.12,354.7,356.88,360.84,364.78,373.01,376.1,380.54,385.49,391.25,396.46,402.12,407.21,415.82,424.08,430.87,443.23,450.12,452.93,466.78,484.08,487.9,500.47,504.94,509.33,515.04,518.69,527.33,530.42,532.94,538.94,549.29,558.67,561.91,564.65,576.24,583.63,588.19,597.7,605.33,615.62,618.65,635.04,[645.36,652.61,667.46,672.31,687.77,697.03,705.29,710.93,717.82,732.67,752.18],761.57,763.49,773.09,782.45,789.5,795.38,799.13,[819.43,827.18,836.23,844.8,852.98,866.74,874.85,883.73,892.3,900.48,914.21],921.74,926.35,928.22]},"practica2":{"h":"l61iho","a":"audio/practica2.mp3","d":40.78,"b":[0.0,2.98,13.08,17.81,22.99,29.28,31.15]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
 <script>// Simulador mínimo para la sección Laboratorio. Amplitudes reales: alcanza para H, X, Z y CNOT.
 (function () {
   const R = Math.SQRT1_2;
@@ -1450,7 +1572,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     CNOT: () => (a, d) => "CNOT niega q1 solo en los casos donde q0 es 1." + efecto(a, d),
   };
 
-  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, entrelazado, describir, EXPLICA };
+  if (typeof module !== "undefined") module.exports = { G, puerta, cnot, oraculo, base, etiqueta, entrelazado, describir, EXPLICA };
   if (typeof document === "undefined") return;
 
   const crear = (tipo, clase, texto) => {
@@ -1501,6 +1623,9 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     caja.append(b);
     return b;
   }
+
+  // Lo que usa practica.js (los retos) de este simulador.
+  window.labCuantico = { G, puerta, cnot, oraculo, base, etiqueta, describir, crear, boton, tabla };
 
   // Laboratorio libre: puertas a elección, medir y reiniciar.
   function libre(id, n, puertas) {
@@ -1782,10 +1907,295 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   ]);
 })();
 </script>
-<script>// Música de fondo opcional. Tres fuentes, que se eligen en una lista y se recuerdan:
+<script>// Práctica: retos para comprobar lo aprendido antes de pasar al tema siguiente.
+// En cada reto hay un estado objetivo y pocas puertas: hay que armar el circuito que llega a él.
+// Lo resuelto se guarda en el navegador ("cuantica-practica"); al completar una práctica se abre
+// el tema que depende de ella (ver REQUISITOS en generar_html.py).
+(function () {
+  const S = typeof module !== "undefined" ? require("./laboratorio.js") : window.labCuantico;
+  if (!S) return;
+  const { G, puerta, cnot, oraculo, base, etiqueta, describir } = S;
+  const r = Math.SQRT1_2;
+
+  // Puertas disponibles, por nombre del botón. La del oráculo recibe además la función escondida.
+  const PUERTAS = {
+    1: { H: e => puerta(e, G.H, 0, 1), X: e => puerta(e, G.X, 0, 1), Z: e => puerta(e, G.Z, 0, 1) },
+    2: {
+      "H en q0": e => puerta(e, G.H, 0, 2), "H en q1": e => puerta(e, G.H, 1, 2),
+      "X en q0": e => puerta(e, G.X, 0, 2), "X en q1": e => puerta(e, G.X, 1, 2),
+      "Z en q0": e => puerta(e, G.Z, 0, 2), "Z en q1": e => puerta(e, G.Z, 1, 2),
+      "CNOT": cnot, "Oráculo": (e, f) => oraculo(e, f),
+    },
+  };
+  const FUNCIONES = [
+    { texto: "f(x) = 0", f: x => 0, tipo: "constante" },
+    { texto: "f(x) = 1", f: x => 1, tipo: "constante" },
+    { texto: "f(x) = x", f: x => x, tipo: "balanceada" },
+    { texto: "f(x) = NOT x", f: x => 1 - x, tipo: "balanceada" },
+  ];
+  const RACHA = 3;                                    // aciertos seguidos que pide el examen
+
+  const MODULOS = [
+    { id: "practica1", raiz: "reto1", n: 1, abre: "laboratorio", abreTitulo: "Tema 2 · Laboratorio", retos: [
+      { id: "p1-1", titulo: "Enciende el 1", mision: "Deja el qubit en 1 seguro.",
+        meta: [0, 1], puertas: ["X", "H", "Z"], max: 1, solucion: ["X"],
+        pista: "Una de las tres puertas es el NOT de siempre.",
+        bien: "X intercambia los dos números: (1, 0) pasó a (0, 1)." },
+      { id: "p1-2", titulo: "Mitad y mitad", mision: "Consigue 50 % para el 0 y 50 % para el 1, con las dos amplitudes positivas.",
+        meta: [r, r], puertas: ["X", "H", "Z"], max: 1, solucion: ["H"],
+        pista: "Es la puerta que reparte.",
+        bien: "H repartió el 0 seguro en dos partes iguales: 0.707 al cuadrado es 0.5." },
+      { id: "p1-3", titulo: "El signo escondido", mision: "Mitad y mitad otra vez, pero con la amplitud del 1 negativa.",
+        meta: [r, -r], puertas: ["X", "H", "Z"], max: 2, solucion: ["H", "Z"],
+        pista: "Primero reparte. Después cambia el signo del segundo número.",
+        bien: "Las probabilidades son las mismas que en el reto anterior. Solo cambió un signo, y ese signo decide qué se cancela después." },
+      { id: "p1-4", titulo: "Sin la puerta X", mision: "Llega a 1 seguro. Esta vez no tienes X: solo H y Z.",
+        meta: [0, 1], puertas: ["H", "Z"], max: 3, solucion: ["H", "Z", "H"],
+        pista: "Recuerda el segundo simulador del Tema 1: una H, algo en medio y otra H.",
+        bien: "Eso es interferencia: la Z cambió un signo y la segunda H canceló la parte del 0 en lugar de la del 1." },
+      { id: "p1-5", titulo: "Deshacer", inicio: [r, -r],
+        mision: "El qubit empieza en mitad y mitad, con la amplitud del 1 negativa. Devuélvelo a 0 seguro.",
+        meta: [1, 0], puertas: ["H", "Z"], max: 2, solucion: ["Z", "H"],
+        pista: "Si aplicas H ahora, queda en 1. Arregla antes el signo.",
+        bien: "Z quitó el signo y H juntó todo en el 0. Las puertas se pueden deshacer; medir, no." },
+      { id: "p1-6", titulo: "Empezando en 1", inicio: [0, 1],
+        mision: "El qubit empieza en 1 seguro. Consigue mitad y mitad con las dos amplitudes positivas. No tienes X.",
+        meta: [r, r], puertas: ["H", "Z"], max: 2, solucion: ["H", "Z"],
+        pista: "H sobre un 1 seguro deja un signo negativo. Después quítalo.",
+        bien: "H sobre el 1 da (0.707, −0.707): la resta deja el signo. Z lo quitó." },
+    ] },
+    { id: "practica2", raiz: "reto2", n: 2, abre: "ruta", abreTitulo: "la ruta de 8 semanas", retos: [
+      { id: "p2-1", titulo: "La segunda cifra", mision: "Consigue 01 seguro: q0 en 0 y q1 en 1.",
+        meta: [0, 1, 0, 0], puertas: ["X en q0", "X en q1", "CNOT"], max: 1, solucion: ["X en q1"],
+        pista: "La segunda cifra es q1.",
+        bien: "X en q1 niega solo la segunda cifra: 00 pasó a 01." },
+      { id: "p2-2", titulo: "Dos unos", mision: "Consigue 11 seguro. No tienes X en q1.",
+        meta: [0, 0, 0, 1], puertas: ["X en q0", "CNOT"], max: 2, solucion: ["X en q0", "CNOT"],
+        pista: "El CNOT niega q1, pero solo si q0 es 1.",
+        bien: "Sin superposición, el CNOT es una puerta clásica normal: vio que q0 era 1 y negó q1." },
+      { id: "p2-3", titulo: "Cuatro por igual", mision: "Consigue 25 % para cada uno de los cuatro resultados.",
+        meta: [0.5, 0.5, 0.5, 0.5], puertas: ["H en q0", "H en q1", "CNOT"], max: 2, solucion: ["H en q0", "H en q1"],
+        pista: "Cada qubit tiene que ser una moneda aparte.",
+        bien: "Hay superposición, pero no entrelazamiento: saber q0 no dice nada de q1." },
+      { id: "p2-4", titulo: "Estado de Bell", mision: "Consigue 50 % para 00 y 50 % para 11: que los dos qubits siempre coincidan.",
+        meta: [r, 0, 0, r], puertas: ["H en q0", "H en q1", "X en q0", "X en q1", "CNOT"], max: 2, solucion: ["H en q0", "CNOT"],
+        pista: "Primero reparte q0. Después haz que q1 copie lo que tenga q0.",
+        bien: "Es el estado de Bell. Cada qubit solo es puro azar, pero siempre coinciden: están entrelazados." },
+      { id: "p2-5", titulo: "Siempre distintos", mision: "Consigue 50 % para 01 y 50 % para 10: que los dos qubits nunca coincidan.",
+        meta: [0, r, r, 0], puertas: ["H en q0", "X en q0", "X en q1", "CNOT"], max: 3, solucion: ["H en q0", "CNOT", "X en q1"],
+        pista: "Arma el estado de Bell y después niega uno de los dos qubits.",
+        bien: "También están entrelazados: si sabes cuánto salió uno, sabes que el otro salió lo contrario." },
+      { id: "p2-6", titulo: "Bell con signo", mision: "Consigue 50 % para 00 y 50 % para 11, pero con la amplitud de 11 negativa.",
+        meta: [r, 0, 0, -r], puertas: ["H en q0", "Z en q0", "Z en q1", "CNOT"], max: 3, solucion: ["H en q0", "Z en q0", "CNOT"],
+        pista: "Z cambia el signo donde su qubit es 1. Puedes ponerla antes o después del CNOT.",
+        bien: "Al medir se ve igual que el estado de Bell. La diferencia está en un signo, como en el reto «El signo escondido»." },
+      { id: "p2-7", titulo: "Desenredar", inicio: [r, 0, 0, r],
+        mision: "Los qubits empiezan en el estado de Bell. Devuélvelos a 00 seguro.",
+        meta: [1, 0, 0, 0], puertas: ["H en q0", "H en q1", "CNOT"], max: 2, solucion: ["CNOT", "H en q0"],
+        pista: "Deshaz los pasos en orden inverso: lo último que se puso es lo primero que se quita.",
+        bien: "El CNOT deshizo el entrelazamiento y la H deshizo la superposición. El circuito de Bell, al revés." },
+      { id: "p2-8", titulo: "Examen: ¿constante o balanceada?", examen: true,
+        mision: "Hay una función f escondida. Puedes consultarla una sola vez, con el botón «Oráculo». " +
+          "Aquí no se ven las amplitudes, como en una máquina de verdad: solo puedes medir. " +
+          "Arma el circuito, mide y di si f es constante o balanceada. Hay que acertar " + RACHA + " veces seguidas.",
+        puertas: ["X en q1", "H en q0", "H en q1", "Oráculo"], max: 8,
+        solucion: ["X en q1", "H en q0", "H en q1", "Oráculo", "H en q0"],
+        pista: "Es el algoritmo de Deutsch del Tema 2: q1 tiene que empezar en 1, luego H en los dos, el oráculo y H en q0. Mira cuánto sale q0.",
+        bien: "Con una sola consulta distinguiste los dos tipos de función, sin ver las amplitudes: es el algoritmo de Deutsch, hecho por ti." },
+    ] },
+  ];
+
+  const inicioDe = (reto, n) => (reto.inicio ? reto.inicio.slice() : base(0, n));
+  const logrado = (est, meta) => [1, -1].some(s => est.every((x, i) => Math.abs(x - s * meta[i]) < 1e-6));
+  const aplicar = (n, est, nombre, f) => PUERTAS[n][nombre](est, f);
+
+  if (typeof module !== "undefined") module.exports = { MODULOS, FUNCIONES, PUERTAS, inicioDe, logrado, aplicar };
+  if (typeof document === "undefined") return;
+
+  const { crear, boton, tabla } = S;
+  const numero = a => (a === 0 ? "0" : (a > 0 ? "+" : "−") + Math.abs(a).toFixed(3));
+  const esBase = e => e.filter(a => a * a > 1e-9).length === 1;
+  function sortear(est) {
+    let azar = Math.random(), suma = 0;
+    for (let i = 0; i < est.length; i++) { suma += est[i] * est[i]; if (azar < suma) return i; }
+    return est.length - 1;
+  }
+
+  function leer() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem("cuantica-practica") || "{}") || {}; } catch (e) {}
+    d.hechos = d.hechos || {}; d.completas = d.completas || {}; d.libre = d.libre || {};
+    return d;
+  }
+  function guardar(d) {
+    try { localStorage.setItem("cuantica-practica", JSON.stringify(d)); } catch (e) {}
+    if (window.candados) window.candados();
+  }
+
+  function modulo(M) {
+    const raiz = document.getElementById(M.raiz);
+    if (!raiz) return;
+    const n = M.n, total = M.retos.length;
+    const estado = crear("div", "reto-estado"), niveles = crear("div", "reto-niveles");
+    const titulo = crear("h3", "reto-titulo"), mision = crear("p", "reto-mision"), meta = crear("div", "reto-meta");
+    const botones = crear("div", "lab-botones"), cuenta = crear("div", "reto-cuenta");
+    const circuito = crear("div", "lab-circuito"), zona = crear("div"), msg = crear("div", "lab-msg");
+    const respuestas = crear("div", "lab-botones reto-pie"), pie = crear("div", "lab-botones reto-pie");
+    const fin = crear("p", "reto-fin");
+    msg.setAttribute("aria-live", "polite");
+    raiz.append(estado, niveles, titulo, mision, meta, botones, cuenta, circuito, zona, msg, respuestas, pie, fin);
+    const pintarTabla = tabla(zona, n);
+
+    let datos = leer(), actual = 0, reto, est, pasos, historia, resuelto, texto = "";
+    let f, medido, respondido, racha = 0;             // solo para el examen
+
+    const hechos = () => M.retos.filter(x => datos.hechos[x.id]).length;
+    const pendiente = () => { const k = M.retos.findIndex(x => !datos.hechos[x.id]); return k < 0 ? total - 1 : k; };
+
+    function decir(t, bien) {
+      texto = t;
+      msg.textContent = t;
+      msg.classList.toggle("logrado", !!bien);
+      if (window.narrador) window.narrador.decir(t, true);
+    }
+
+    function pintar() {
+      const completa = hechos() === total;
+      // Avance de la práctica y lo que abre.
+      estado.replaceChildren(crear("span", "", "Llevas " + hechos() + " de " + total + " retos." +
+        (completa ? "" : " Al completarlos se abre " + M.abreTitulo + ".")));
+      if (!completa && window.cerrado && window.cerrado(M.abre))
+        boton(estado, "Abrir sin practicar", "reto-saltar", () => {
+          datos = leer(); datos.libre[M.abre] = true; guardar(datos);
+          location.hash = "#" + M.abre;
+        }, "Si ya dominas esto, puedes pasar sin resolver los retos");
+      // Un botón por reto: los que siguen al primero sin resolver están cerrados.
+      niveles.replaceChildren();
+      M.retos.forEach((x, k) => {
+        const b = boton(niveles, (k + 1) + (datos.hechos[x.id] ? " ✓" : ""), "", () => abrir(k), x.titulo);
+        b.disabled = k > pendiente();
+        b.classList.toggle("elegido", k === actual);
+        b.classList.toggle("hecho", !!datos.hechos[x.id]);
+        b.setAttribute("aria-label", "Reto " + (k + 1) + ": " + x.titulo + (datos.hechos[x.id] ? " (resuelto)" : ""));
+      });
+      titulo.textContent = "Reto " + (actual + 1) + " de " + total + " · " + reto.titulo;
+      mision.textContent = reto.mision;
+      // Objetivo: una ficha por resultado; se marca cuando tu amplitud ya coincide.
+      meta.replaceChildren();
+      if (reto.examen) meta.append("Aciertos seguidos: ", crear("b", racha >= RACHA ? "ok" : "", racha + " de " + RACHA));
+      else {
+        meta.append("Objetivo:");
+        reto.meta.forEach((a, i) => meta.append(crear("b", Math.abs(est[i] - a) < 1e-6 ? "ok" : "",
+          etiqueta(i, n) + " → " + numero(a) + " (" + Math.round(a * a * 100) + " %)")));
+      }
+      const tope = pasos.length >= reto.max, cerrado = resuelto || medido != null;
+      [...botones.children].forEach(b => {
+        if (b.dataset.puerta) b.disabled = cerrado || tope || (b.dataset.puerta === "Oráculo" && pasos.includes("Oráculo"));
+        if (b.dataset.medir) b.disabled = cerrado || !pasos.includes("Oráculo");
+      });
+      cuenta.textContent = reto.examen ? "Consultas a f: " + (pasos.includes("Oráculo") ? 1 : 0) + " de 1"
+        : "Puertas usadas: " + pasos.length + " de " + reto.max + " como máximo";
+      const ini = inicioDe(reto, n);
+      circuito.replaceChildren(crear("b", "ini", esBase(ini) ? etiqueta(ini.findIndex(a => a * a > 1e-9), n) : "inicio"));
+      pasos.forEach(p => circuito.append("→", crear("b", "", p)));
+      if (medido != null) circuito.append("→", crear("b", "med", "medir"));
+      zona.hidden = !!reto.examen;
+      if (!reto.examen) pintarTabla(est);
+      // Examen: después de medir se responde; después de responder se pide otra función.
+      respuestas.replaceChildren();
+      if (reto.examen && medido != null && !respondido)
+        ["constante", "balanceada"].forEach(t => boton(respuestas, "Es " + t, "puerta", () => responder(t)));
+      if (reto.examen && respondido && !resuelto) boton(respuestas, "Otra función", "puerta", () => empezar());
+      pie.replaceChildren();
+      boton(pie, "Deshacer", "", deshacer, "Quita la última puerta").disabled = !pasos.length || cerrado;
+      boton(pie, "Reiniciar", "", () => empezar(reto.examen && !respondido), "Vuelve al estado inicial del reto");
+      boton(pie, "Pista", "", () => decir("Pista: " + reto.pista));
+      if (resuelto && actual < total - 1) boton(pie, "Siguiente reto →", "puerta", () => abrir(actual + 1));
+      fin.hidden = !completa;
+      if (completa) {
+        fin.replaceChildren("Práctica completa. Ya puedes seguir con ");
+        const a = crear("a", "", M.abreTitulo);
+        a.href = "#" + M.abre;
+        fin.append(a, ".");
+      }
+    }
+
+    // mismaFuncion: en el examen, reiniciar el circuito no cambia la función escondida.
+    function empezar(mismaFuncion) {
+      est = inicioDe(reto, n); pasos = []; historia = []; resuelto = false; medido = null; respondido = false;
+      if (reto.examen && !mismaFuncion) f = FUNCIONES[Math.floor(Math.random() * FUNCIONES.length)];
+      decir(reto.examen ? "Los dos qubits empiezan en 00. Arma el circuito y pulsa «Medir»."
+        : "Estado inicial. " + describir(est, n));
+      pintar();
+    }
+
+    function abrir(k) {
+      actual = k; reto = M.retos[k]; racha = 0;
+      botones.replaceChildren();
+      reto.puertas.forEach(p => { boton(botones, p, "puerta", () => poner(p)).dataset.puerta = p; });
+      if (reto.examen) {
+        botones.append(crear("span", "sep"));
+        boton(botones, "Medir", "", medir, "Mide los dos qubits una sola vez").dataset.medir = "1";
+      }
+      empezar();
+    }
+
+    function marcar() {
+      resuelto = true;
+      datos = leer();
+      datos.hechos[reto.id] = true;
+      if (M.retos.every(x => datos.hechos[x.id])) datos.completas[M.id] = true;
+      guardar(datos);
+    }
+
+    function poner(nombre) {
+      historia.push(est);
+      est = aplicar(n, est, nombre, f && f.f); pasos.push(nombre);
+      if (reto.examen) decir(nombre === "Oráculo" ? "Consultaste a f. Ya no puedes consultarla otra vez." : "Añadiste " + nombre + ".");
+      else if (logrado(est, reto.meta)) { marcar(); decir("¡Logrado! " + reto.bien, true); }
+      else decir(describir(est, n) + (pasos.length >= reto.max ? " Se acabaron las puertas y no es el objetivo: pulsa «Deshacer» o «Reiniciar»." : ""));
+      if (window.sonido && !reto.examen) window.sonido.estado(est);
+      pintar();
+    }
+
+    function deshacer() {
+      if (!pasos.length) return;
+      est = historia.pop(); pasos.pop();
+      decir(reto.examen ? "Quitaste la última puerta." : describir(est, n));
+      pintar();
+    }
+
+    function medir() {
+      medido = sortear(est);
+      const e = etiqueta(medido, n);
+      decir("Salió " + e + ": q0 midió " + e[0] + " y q1 midió " + e[1] + ". ¿Qué tipo de función es f?");
+      if (window.sonido) window.sonido.medida(medido, est.length);
+      pintar();
+    }
+
+    function responder(tipo) {
+      respondido = true;
+      const era = "La función era " + f.texto + ", que es " + f.tipo + ".";
+      if (tipo !== f.tipo) {
+        racha = 0;
+        decir("No. " + era + " La cuenta de aciertos vuelve a cero. Si adivinaste, usa la pista.");
+      } else if (++racha >= RACHA) { marcar(); decir("¡Logrado! " + reto.bien, true); }
+      else decir("Correcto. " + era + " Llevas " + racha + " de " + RACHA + " aciertos seguidos.");
+      pintar();
+    }
+
+    abrir(pendiente());
+    // Si otra pestaña o el botón «Abrir sin practicar» cambian lo guardado, se pone al día.
+    addEventListener("hashchange", () => { datos = leer(); pintar(); });
+  }
+
+  MODULOS.forEach(modulo);
+})();
+</script>
+<script>// Música de fondo opcional. Varias fuentes, que se eligen en una lista y se recuerdan:
 //   - "libre": pistas con licencia libre guardadas en musica/ (funcionan sin internet);
 //   - "compuesta": música generada en el navegador (Web Audio), sin archivos;
-//   - "youtube": un video incrustado de YouTube (necesita internet).
+//   - "youtube", "yt-…": un video incrustado de YouTube (necesita internet). Ver VIDEOS.
 // La pieza compuesta se compone una vez, se guarda en memoria como audio y la reproduce un <audio> en bucle:
 // así sigue sonando al cambiar de ventana o con el celular bloqueado, cosa que el navegador no
 // permite a un programa que va tocando nota por nota.
@@ -1816,8 +2226,13 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     ["Ether Vox", "musica/ether-vox.mp3"],
     ["Dream Culture", "musica/dream-culture.mp3"],
   ];
-  const VIDEO = "xAR6N9N8e6U";                        // "Music for Work — Deep Focus Mix", Chill Music Lab
-  const FUENTES = ["libre", "compuesta", "youtube"];
+  // Videos de YouTube (subidos por sus autores): opción de la lista → [video, título, canal].
+  const VIDEOS = {
+    "youtube": ["xAR6N9N8e6U", "Music for Work — Deep Focus Mix", "Chill Music Lab"],
+    "yt-badapple": ["i41KoE0iMYU", "Bad Apple!! feat. nomico", "Alstroemeria Records"],
+    "yt-megalovania": ["KK3KXAECte4", "MEGALOVANIA (UNDERTALE Soundtrack)", "Toby Fox"],
+  };
+  const FUENTES = ["libre", "compuesta"].concat(Object.keys(VIDEOS));
   const caja = document.getElementById("musica-caja"), lista = document.getElementById("musica-cual");
   const credito = document.getElementById("musica-credito"), video = document.getElementById("musica-yt");
   let fuente = "libre", libre = null, numero = Math.floor(Math.random() * PISTAS.length);
@@ -1826,7 +2241,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   if (!FUENTES.includes(fuente)) fuente = "libre";
   if (lista) lista.value = fuente;
 
-  // Volumen de la música (0 a 100), igual para las tres fuentes; se recuerda.
+  // Volumen de la música (0 a 100), igual para todas las fuentes; se recuerda.
   const barra = document.getElementById("musica-vol"), nivel = document.getElementById("musica-nivel");
   const menos = document.getElementById("musica-menos"), mas = document.getElementById("musica-mas");
   let volumen = 60;
@@ -1941,8 +2356,8 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     else if (fuente === "libre")
       credito.innerHTML = "«" + PISTAS[numero][0] + "», de Kevin MacLeod (incompetech.com). Licencia " +
         '<a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>.';
-    else if (fuente === "youtube")
-      credito.textContent = "Video de Chill Music Lab en YouTube. Necesita internet y se corta al bloquear la pantalla.";
+    else if (VIDEOS[fuente])
+      credito.textContent = "«" + VIDEOS[fuente][1] + "», de " + VIDEOS[fuente][2] + ", en YouTube. Se repite sola. Necesita internet y se corta al bloquear la pantalla.";
     else credito.textContent = "Música generada por la página. Funciona sin internet.";
   }
 
@@ -1987,10 +2402,11 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
       aviso = location.protocol === "file:"
         ? "YouTube solo funciona en el sitio publicado, no al abrir el archivo desde el disco."
         : "Sin internet: YouTube no está disponible. Elige otra música.";
+    const VIDEO = VIDEOS[fuente][0];
     video.hidden = false;
     video.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + "?autoplay=1&loop=1&playlist=" + VIDEO +
       "&enablejsapi=1" + (location.origin && location.origin !== "null" ? "&origin=" + encodeURIComponent(location.origin) : "") +
-      '" title="Música para concentrarse (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
+      '" title="' + VIDEOS[fuente][1] + ' (YouTube)" allow="autoplay; encrypted-media; picture-in-picture" ' +
       'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
     // El reproductor tarda en estar listo: se le dice el volumen al cargar y un poco después.
     const marco = video.querySelector("iframe"), decir = () => { if (marco.isConnected) { alVideo("listening"); aplicarVolumen(); } };
@@ -2046,7 +2462,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     ctx.resume();
     aviso = "";
     if (fuente === "libre") return tocarLibre();
-    if (fuente === "youtube") return tocarVideo();
+    if (VIDEOS[fuente]) return tocarVideo();
     if (grabada) { sonar().catch(() => {}); return; }
     if (!Fuera) { if (!enVivo) tocarEnVivo(); return; }
     if (preparando) return;
@@ -2260,7 +2676,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   }
 
   // En el laboratorio "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
-  const conBits = el => !!el.closest("#laboratorio");
+  const conBits = el => !!el.closest("#laboratorio,#practica2");
 
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {

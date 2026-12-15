@@ -1,0 +1,42 @@
+<style>
+.lab.reto { --bien: #1f8a4c; }
+@media (prefers-color-scheme: dark) { .lab.reto { --bien: #5fd08f; } }
+.reto-estado { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14.5px; color: var(--suave); }
+.reto-estado .reto-saltar { font-size: 13px; padding: 4px 10px; }
+.reto-niveles { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+.reto-niveles button { min-width: 46px; min-height: 36px; font-weight: 600; }
+.reto-niveles button.hecho { border-color: var(--bien); color: var(--bien); }
+.reto-niveles button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+.lab.reto .reto-titulo { margin: 14px 0 4px; }
+.reto-mision { margin: 0 0 10px; }
+.reto-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 14px; font-size: 14.5px; color: var(--suave); }
+.reto-meta b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px dashed var(--suave);
+  border-radius: 6px; padding: 2px 8px; }
+.reto-meta b.ok { border-style: solid; border-color: var(--bien); color: var(--bien); }
+.reto-cuenta { margin-top: 10px; font-size: 14px; color: var(--suave); }
+.reto-pie { margin-top: 12px; }
+.reto-pie:empty { display: none; }
+.lab.reto .lab-msg.logrado { color: var(--bien); font-weight: 600; }
+.reto-fin { margin: 14px 0 0; padding: 10px 16px; border-left: 4px solid var(--bien);
+  background: var(--acento-suave); border-radius: 0 10px 10px 0; }
+</style>
+
+<h1>Práctica 1 · Un qubit</h1>
+<p>Aquí no hay nada nuevo que leer. Es un banco de pruebas para comprobar que el <a href="#tema1">Tema 1</a> quedó claro:
+seis retos cortos con el mismo qubit y las mismas puertas H, X y Z.</p>
+<p><strong>Al resolver los seis se abre el Tema 2.</strong></p>
+
+<h2>Cómo se juega</h2>
+<ul>
+<li>Cada reto tiene un <strong>objetivo</strong>: las amplitudes que debes conseguir.</li>
+<li>Pulsa las puertas para armar el circuito. Tienes un número máximo de puertas.</li>
+<li>Antes de pulsar, <strong>predice</strong> cómo van a quedar las barras. Después comprueba.</li>
+<li>Si te equivocas no pasa nada: usa <strong>Deshacer</strong> o <strong>Reiniciar</strong>.</li>
+<li>Si te atascas, pulsa <strong>Pista</strong>. Si aun así no sale, vuelve al Tema 1 y regresa.</li>
+<li>Lo que resuelves se guarda en este navegador.</li>
+</ul>
+<div class="lab reto" id="reto1"></div>
+
+<h2>Qué sigue</h2>
+<p>Con los seis retos resueltos ya puedes entrar al <a href="#laboratorio">Tema 2 · Laboratorio</a>:
+los mismos botones, más qubits y tu primer algoritmo.</p>

@@ -4,6 +4,7 @@ Uso:  python generar_html.py
 Vuelve a ejecutarlo cada vez que cambies un .md o un ejercicio.
 """
 import html
+import json
 import re
 from pathlib import Path
 
@@ -14,7 +15,9 @@ AQUI = Path(__file__).parent
 PAGINAS = [
     ("inicio", "Inicio", "README.md"),
     ("tema1", "Tema 1 · Desde cero", "tema1.html"),
+    ("practica1", "Práctica 1 · Un qubit", "practica1.html"),
     ("laboratorio", "Tema 2 · Laboratorio", "laboratorio.html"),
+    ("practica2", "Práctica 2 · Dos qubits", "practica2.html"),
     ("diagnostico", "Por qué te atascas", "01-por-que-te-atascas.md"),
     ("ruta", "Ruta de 8 semanas", "02-ruta-8-semanas.md"),
     ("recursos", "Recursos", "03-recursos.md"),
@@ -22,6 +25,8 @@ PAGINAS = [
     ("ejercicios", "Ejercicios", None),
     ("progreso", "Progreso", "progreso.md"),
 ]
+# Página que no se abre hasta completar una práctica (los retos están en practica.js).
+REQUISITOS = {"laboratorio": "practica1"}
 ANCLA_POR_ARCHIVO = {archivo: ancla for ancla, _, archivo in PAGINAS if archivo}
 
 
@@ -110,6 +115,9 @@ nav .marca small { display: block; font-weight: 400; color: var(--suave); font-s
   color: var(--texto); text-decoration: none; font-size: 15.5px; }
 .enlaces a:hover { background: var(--acento-suave); }
 .enlaces a.activo { background: var(--acento-suave); color: var(--acento); font-weight: 600; }
+.enlaces a.cerrado { color: var(--suave); }
+.enlaces a.cerrado::after { content: " 🔒"; font-size: 12px; }
+.enlaces a.hecho::after { content: " ✓"; font-weight: 700; }
 .barra { margin: 22px 8px 0; font-size: 13px; color: var(--suave); }
 .barra div { height: 8px; background: var(--borde); border-radius: 4px; overflow: hidden; margin-top: 6px; }
 .barra i { display: block; height: 100%; width: 0; background: var(--acento); transition: width .3s; }
@@ -294,6 +302,8 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
       <option value="libre">Pistas tranquilas (sin internet)</option>
       <option value="compuesta">Música generada por la página</option>
       <option value="youtube">YouTube: mezcla para concentrarse</option>
+      <option value="yt-badapple">YouTube: Bad Apple!!</option>
+      <option value="yt-megalovania">YouTube: MEGALOVANIA (Undertale)</option>
     </select>
     <div id="musica-vol" hidden>
       <button id="musica-menos" type="button" title="Bajar el volumen de la música" aria-label="Bajar el volumen de la música">__I_menos__</button>
@@ -330,8 +340,26 @@ window.rotular = (boton, icono, texto) => {
 };
 const secciones = [...document.querySelectorAll("section")];
 const enlaces = [...document.querySelectorAll(".enlaces a")];
+// Prácticas: una página con requisito no se abre hasta completar su práctica (o saltarla a propósito).
+const REQUISITOS = __REQUISITOS__;
+function practica() {
+  try { return JSON.parse(localStorage.getItem("cuantica-practica") || "{}") || {}; } catch (e) { return {}; }
+}
+// Devuelve la práctica que falta para abrir esa página, o null si está abierta.
+window.cerrado = id => {
+  const falta = REQUISITOS[id], p = practica();
+  return falta && !(p.completas || {})[falta] && !(p.libre || {})[id] ? falta : null;
+};
+window.candados = () => enlaces.forEach(a => {
+  const id = a.getAttribute("href").slice(1);
+  a.classList.toggle("cerrado", !!window.cerrado(id));
+  a.classList.toggle("hecho", !!(practica().completas || {})[id]);
+  a.title = window.cerrado(id) ? "Se abre al completar la práctica anterior" : "";
+});
 function mostrar() {
   const id = location.hash.slice(1);
+  const falta = window.cerrado(id);
+  if (falta && !/[?&]guion\b/.test(location.search)) { location.replace("#" + falta); return; }
   const actual = secciones.find(s => s.id === id) || secciones[0];
   secciones.forEach(s => s.classList.toggle("visible", s === actual));
   enlaces.forEach(a => a.classList.toggle("activo", a.getAttribute("href") === "#" + actual.id));
@@ -341,6 +369,7 @@ function mostrar() {
     marcado.parentElement.scrollLeft = marcado.offsetLeft - marcado.parentElement.clientWidth / 2 + marcado.offsetWidth / 2;
 }
 addEventListener("hashchange", mostrar);
+window.candados();
 mostrar();
 
 let datos = {};
@@ -374,9 +403,10 @@ INDICE_AUDIO = AQUI / "audio" / "indice.json"     # lo crea generar_audio.py (na
 GRABADO = INDICE_AUDIO.read_text(encoding="utf-8") if INDICE_AUDIO.exists() else "{}"
 GUIONES = "<script>window.GRABADO = " + GRABADO.strip() + ";</script>\n"
 GUIONES += "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
-                   for nombre in ("laboratorio.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
+                   for nombre in ("laboratorio.js", "practica.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
+PLANTILLA = PLANTILLA.replace("__REQUISITOS__", json.dumps(REQUISITOS))
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
 (AQUI / "index.html").write_text(salida, encoding="utf-8")
 print(f"index.html generado ({len(salida) // 1024} KB, {len(PAGINAS)} secciones)")
