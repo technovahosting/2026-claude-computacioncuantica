@@ -6,9 +6,9 @@ cuatro ideas básicas, después volver al libro**.
 
 **Versión web, más cómoda de leer:** <https://technovahosting.github.io/2026-claude-computacioncuantica/>
 
-**Tema 1 · Desde cero** (qué es un qubit y qué hacen H, X y Z, con narración guiada): <https://technovahosting.github.io/2026-claude-computacioncuantica/#tema1>
-
-**Tema 2 · Laboratorio interactivo** (aplica puertas y mira cambiar las amplitudes): <https://technovahosting.github.io/2026-claude-computacioncuantica/#laboratorio>
+**Siete capítulos de unos 4 minutos** (con narración grabada, música de fondo y simuladores que se
+mueven solos): cada uno termina con un examen de tres preguntas, y el siguiente no se abre hasta
+aprobarlo. Empieza por el capítulo 1: <https://technovahosting.github.io/2026-claude-computacioncuantica/#cap1>
 
 ![Las ocho semanas de la ruta](graficos/05-ruta.svg)
 

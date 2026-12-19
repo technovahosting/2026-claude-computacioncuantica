@@ -1,0 +1,33 @@
+<h1>Capítulo 6 · Entrelazamiento en el simulador</h1>
+<p class="cap-info">Capítulo 6 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 7.</p>
+<div class="cap-escuchar"></div>
+<p>Ya sabes qué hace el CNOT y qué es el estado de Bell. Ahora lo comparas con algo que se le parece
+pero no es lo mismo, y después lo pruebas tú en el simulador de dos qubits.</p>
+<h2>Superposición sin entrelazamiento</h2>
+<p>No toda superposición de dos qubits está entrelazada. Con <strong>H en q0</strong> y <strong>H en q1</strong>
+salen los cuatro resultados, cada uno con 25 %. Ahí cada qubit es una moneda aparte: saber q0 no te dice nada de q1.</p>
+<p>La señal más fácil: <strong>si al saber una cifra puedes adivinar la otra, hay entrelazamiento.</strong>
+El simulador también te lo dice, debajo de las barras.</p>
+<div class="lab" id="lab2"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H en q0</strong> y luego <strong>CNOT</strong>: es el estado de Bell. Mide varias veces (reiniciando): solo sale 00 o 11.</li>
+<li><strong>H en q0</strong> y <strong>H en q1</strong>: los cuatro resultados con 25 %. Hay superposición, pero <em>no</em> entrelazamiento.</li>
+<li><strong>X en q0</strong> y luego <strong>CNOT</strong>: sin superposición, el CNOT es una puerta clásica normal.</li>
+</ul>
+
+<h2>Examen del capítulo 6</h2>
+<div class="examen" data-cap="cap6" data-sigue="cap7" data-titulo="Capítulo 7 · El algoritmo de Deutsch">
+<div class="pregunta" data-correcta="No" data-opciones="Sí|No"
+  data-bien="Correcto. La amplitud de 01 es cero: los dos qubits siempre coinciden, aunque cada uno por separado sea puro azar."
+  data-mal="No puede. Arma el circuito arriba y mira la amplitud de 01: es cero.">
+<p><strong>Pregunta 1:</strong> después de H en q0 y CNOT, ¿puede salir 01 al medir?</p></div>
+<div class="pregunta" data-correcta="25 %" data-opciones="25 %|50 %|0 %"
+  data-bien="Correcto. Salen los cuatro resultados por igual."
+  data-mal="No. Pruébalo arriba: H en q0 y H en q1 reparten la amplitud entre las cuatro filas.">
+<p><strong>Pregunta 2:</strong> con H en q0 y H en q1, ¿qué probabilidad tiene cada resultado?</p></div>
+<div class="pregunta" data-correcta="No" data-opciones="Sí|No"
+  data-bien="Correcto. Hay superposición, pero saber q0 no dice nada de q1."
+  data-mal="No. Con H en cada qubit, saber uno no te dice nada del otro: no hay entrelazamiento.">
+<p><strong>Pregunta 3:</strong> con H en q0 y H en q1, ¿quedan entrelazados?</p></div>
+</div>

@@ -1,0 +1,38 @@
+<h1>Capítulo 3 · Signos y medición</h1>
+<p class="cap-info">Capítulo 3 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 1.</p>
+<div class="cap-escuchar"></div>
+<p>Ahora tocas tú. La regla es la misma que en los ejercicios:
+<strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+<p class="nota">Con <strong>Voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
+quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
+<p class="nota">Con <strong>Música</strong> (en el menú) el simulador también suena: cada resultado
+posible es una nota, más fuerte cuanto más probable, y una amplitud negativa suena una octava más grave.
+Una superposición se oye como un acorde; al medir queda una sola nota.</p>
+
+<h2>Un qubit, con medición</h2>
+<p>El estado son dos <strong>amplitudes</strong> (pueden ser negativas). La probabilidad de cada resultado es
+la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resultado al azar.</p>
+<div class="lab" id="lab1"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H</strong> una vez: mitad y mitad. Pulsa <em>Medir 100 veces</em>: sale cerca de 50 y 50, nunca exacto.</li>
+<li><strong>H</strong> y luego <strong>Z</strong>: las probabilidades no cambian, pero una barra de amplitud cambia de lado. Ese signo es la clave de todo.</li>
+<li><strong>H</strong> dos veces: vuelve a 0. Una moneda lanzada dos veces no hace eso: esto es <strong>interferencia</strong>.</li>
+<li><strong>H</strong> y luego <strong>Medir</strong>: la superposición se pierde y el qubit queda en lo que salió.</li>
+</ul>
+
+<h2>Examen del capítulo 3</h2>
+<div class="examen" data-cap="cap3" data-sigue="practica1" data-titulo="Práctica 1 · Un qubit">
+<div class="pregunta" data-correcta="100 %" data-opciones="0 %|50 %|100 %"
+  data-bien="Correcto. La Z cambió el signo y la segunda H lo convirtió en un resultado distinto."
+  data-mal="No. Hazlo arriba (Reiniciar, H, Z, H) y fíjate en qué hace la Z con el signo antes de la segunda H.">
+<p><strong>Pregunta 1:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
+<div class="pregunta" data-correcta="Cerca de 50 y 50" data-opciones="Exactamente 50 y 50|Cerca de 50 y 50|Siempre 0"
+  data-bien="Correcto. Cada medición es azar: el reparto se acerca a mitad y mitad, pero casi nunca es exacto."
+  data-mal="No. Pruébalo arriba: H y luego «Medir 100 veces», varias veces seguidas.">
+<p><strong>Pregunta 2:</strong> después de una H mides 100 veces. ¿Qué sale?</p></div>
+<div class="pregunta" data-correcta="1 seguro" data-opciones="Mitad y mitad otra vez|1 seguro|0 seguro"
+  data-bien="Correcto. Medir rompe la superposición: el qubit se queda en lo que salió."
+  data-mal="No. Después de medir, el qubit queda en el resultado que salió.">
+<p><strong>Pregunta 3:</strong> aplicas H, mides y sale 1. ¿Cómo queda el qubit?</p></div>
+</div>

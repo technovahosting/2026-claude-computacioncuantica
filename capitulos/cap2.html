@@ -1,0 +1,34 @@
+<h1>Capítulo 2 · Interferencia</h1>
+<p class="cap-info">Capítulo 2 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 3.</p>
+<div class="cap-escuchar"></div>
+<h2>Por qué no es simplemente una moneda</h2>
+<p>Porque los números pueden ser negativos, y un negativo puede cancelar a un positivo.
+Mira qué pasa al aplicar H dos veces:</p>
+<ul>
+<li>Empiezas en (1, 0).</li>
+<li>Primera H: queda (0.707, 0.707).</li>
+<li>Segunda H: el primer número es 0.707 más 0.707, por 0.707, que da 1.
+El segundo es 0.707 menos 0.707, por 0.707, que da 0.</li>
+<li>Vuelves a (1, 0): otra vez 0 seguro.</li>
+</ul>
+<p>Una moneda lanzada dos veces sigue siendo azar. Aquí el azar desapareció, porque en esa resta una parte se canceló.
+Eso se llama <strong>interferencia</strong>, y es todo el truco.</p>
+<div class="lab" id="t1b"></div>
+<p><strong>Un algoritmo cuántico ordena las operaciones para que las respuestas equivocadas se cancelen y la correcta
+se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las probabilidades, pero decide qué se cancela después.</p>
+
+<h2>Examen del capítulo 2</h2>
+<div class="examen" data-cap="cap2" data-sigue="cap3" data-titulo="Capítulo 3 · Signos y medición">
+<div class="pregunta" data-correcta="0 %" data-opciones="0 %|50 %|100 %"
+  data-bien="Correcto. H dos veces devuelve el estado inicial: 0 seguro, así que nunca sale 1."
+  data-mal="No. Mira el simulador de arriba: después de dos H la barra del 1 queda vacía.">
+<p><strong>Pregunta 1:</strong> empiezas en 0 y aplicas H dos veces. ¿Qué probabilidad hay de que salga 1?</p></div>
+<div class="pregunta" data-correcta="No las cambia" data-opciones="Las intercambia|No las cambia|Las deja en 50 %"
+  data-bien="Correcto. Z solo cambia un signo, y un número negativo al cuadrado da lo mismo que el positivo."
+  data-mal="No. Z cambia el signo del segundo número, y al elevar al cuadrado el signo desaparece.">
+<p><strong>Pregunta 2:</strong> ¿qué hace Z con las probabilidades?</p></div>
+<div class="pregunta" data-correcta="Interferencia" data-opciones="Medición|Interferencia|Entrelazamiento"
+  data-bien="Correcto. Que una parte cancele a otra es la interferencia, y es todo el truco."
+  data-mal="No. Cuando un positivo y un negativo se cancelan, eso se llama interferencia.">
+<p><strong>Pregunta 3:</strong> ¿cómo se llama que una parte de la amplitud cancele a otra?</p></div>
+</div>

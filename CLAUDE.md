@@ -15,10 +15,12 @@ a mano: se cambia la fuente y se vuelve a generar.
 | Fuente | Qué es |
 |---|---|
 | `README.md`, `01-…md` a `04-…md`, `progreso.md` | Páginas de texto (Markdown) |
-| `tema1.html`, `laboratorio.html` | Tema 1 y Tema 2 (fragmentos HTML con simuladores) |
+| `capitulos/cap1.html` … `cap7.html` | Siete capítulos de 3 a 4,5 min de narración (fragmentos HTML con simuladores). Cada uno termina en un `.examen` de tres `.pregunta`s |
+| `capitulos.js` | Exámenes de los capítulos: al acertar todas se guarda el capítulo como aprobado y se abre el siguiente (`REQUISITOS`). Botones «Escuchar el capítulo» y «Música de fondo» arriba de cada capítulo |
+| `estilos.html` | Estilos de los simuladores, preguntas y capítulos (va una vez al principio de `index.html`) |
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
 | `practica1.html`, `practica2.html` | Prácticas 1 y 2: páginas con el banco de retos de cada tema |
-| `practica.js` | Retos de las prácticas (`MODULOS`: objetivo, puertas permitidas, máximo, solución; probables con Node). Usa el simulador (`window.labCuantico`). Lo resuelto se guarda en el navegador. `REQUISITOS` en `generar_html.py` dice qué página queda cerrada hasta completar qué práctica (hay botón «Abrir sin practicar») |
+| `practica.js` | Retos de las prácticas (`MODULOS`: objetivo, puertas permitidas, máximo, solución; probables con Node). Usa el simulador (`window.labCuantico`). Lo resuelto se guarda en el navegador. `REQUISITOS` en `generar_html.py` dice qué página queda cerrada hasta aprobar qué capítulo o práctica (las prácticas tienen botón «Abrir sin practicar»; los capítulos no). `ALIAS` redirige las direcciones viejas `#tema1` y `#laboratorio` |
 | `musica.js` | Música opcional, con lista para elegir (se recuerda): pistas libres de `musica/`, música compuesta por la página (un `<audio>` en bucle) o un video de YouTube incrustado. Las dos primeras siguen con la pantalla bloqueada |
 | `musica/` | Pistas mp3 con licencia libre (CC BY 4.0) y `CREDITOS.md`. Solo música con licencia libre: no subir audio descargado de YouTube |
 | `estudio.js` | Temporizador de estudio (botón «Estudiar»): bloques de 10, 20 o 25 min con meta, descanso de 5 min, consejos y cuenta de bloques del día. Se guarda en el navegador |
@@ -43,6 +45,7 @@ python generar_audio.py       # si cambió algún texto o recorrido: vuelve a gr
   Solo pide al servicio los párrafos nuevos (caché en `.cache-voz/`, que no se sube). Sin regrabar, esa página
   cae sola a la voz del navegador. En la grabación los resultados al azar no se dicen (`sinAzar` en `narracion.js`).
 - Añadir una página: agregarla a `PAGINAS` en `generar_html.py`.
+- Un capítulo debe durar unos 4 minutos narrado (lo dice `generar_audio.py`). Si pasa de 5, partirlo en dos y actualizar `REQUISITOS`, los «Capítulo N de 7» y `conBits` en `narracion.js`.
 - Añadir o cambiar un reto: editar `MODULOS` en `practica.js` y comprobar con Node que su `solucion` llega al objetivo con el mínimo de puertas (`max`).
 - Los botones del menú llevan icono (`<symbol id="i-…">` en la plantilla) y se cambian con `window.rotular(boton, icono, texto)`.
 - No nombrar una variable global igual que un `id` de la página (ya falló con `window.voz`).

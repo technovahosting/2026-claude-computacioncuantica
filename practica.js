@@ -27,7 +27,7 @@
   const RACHA = 3;                                    // aciertos seguidos que pide el examen
 
   const MODULOS = [
-    { id: "practica1", raiz: "reto1", n: 1, abre: "laboratorio", abreTitulo: "Tema 2 · Laboratorio", retos: [
+    { id: "practica1", raiz: "reto1", n: 1, abre: "cap4", abreTitulo: "el capítulo 4", retos: [
       { id: "p1-1", titulo: "Enciende el 1", mision: "Deja el qubit en 1 seguro.",
         meta: [0, 1], puertas: ["X", "H", "Z"], max: 1, solucion: ["X"],
         pista: "Una de las tres puertas es el NOT de siempre.",

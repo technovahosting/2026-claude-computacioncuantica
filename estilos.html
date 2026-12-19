@@ -1,0 +1,58 @@
+<style>
+.lab { --pos: #257de0; --neg: #f47230; background: var(--papel); border: 1px solid var(--borde);
+  border-radius: 14px; padding: 20px 22px; margin: 18px 0 10px; }
+@media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
+.lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab-botones button { min-width: 46px; font-weight: 600; }
+.lab-guia { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
+.lab-guia button { font-weight: 600; border-color: var(--pos); }
+.lab-guia-texto { flex: 1; min-width: 220px; font-size: 15.5px; }
+.lab button.pulsando { outline: 3px solid var(--acento); outline-offset: 2px; background: var(--acento-suave); }
+.lab-botones button:disabled { opacity: .45; cursor: default; }
+.lab-botones button.puerta { border-color: var(--pos); }
+.lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+.lab-botones .sep { width: 1px; height: 26px; background: var(--borde); margin: 0 4px; }
+.lab-circuito { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 6px;
+  font-size: 14.5px; color: var(--suave); min-height: 32px; }
+.lab-circuito b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px solid var(--pos);
+  border-radius: 6px; padding: 2px 8px; }
+.lab-circuito b.ini { border-color: var(--borde); }
+.lab-circuito b.med { border-color: var(--suave); }
+.lab-filas { margin-top: 10px; }
+.lab-fila { display: grid; grid-template-columns: 48px minmax(70px, 1fr) 62px minmax(60px, 1fr) 50px;
+  gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background .3s; }
+.lab-fila.cab { color: var(--suave); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+.lab-fila.salio { background: var(--acento-suave); }
+.lab-fila .etq { font: 600 16px Consolas, monospace; }
+.lab-fila .num { font: 14px Consolas, monospace; text-align: right; white-space: nowrap; }
+.pista { position: relative; height: 20px; background: var(--codigo); border-radius: 4px; overflow: hidden; }
+.pista.amp::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--suave); }
+.pista i { position: absolute; top: 2px; bottom: 2px; width: 0; transition: width .45s ease; }
+.pista i.pos { left: 50%; background: var(--pos); border-radius: 0 4px 4px 0; }
+.pista i.neg { right: 50%; background: var(--neg); border-radius: 4px 0 0 4px; }
+.pista i.prob { left: 0; background: var(--pos); border-radius: 0 4px 4px 0; }
+.lab-msg { margin-top: 12px; min-height: 28px; font-size: 15.5px; }
+.lab-leyenda { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; font-size: 13.5px; color: var(--suave); }
+.lab-leyenda span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px;
+  margin-right: 6px; background: var(--pos); }
+.lab-leyenda span.n::before { background: var(--neg); }
+.pregunta { border-left: 4px solid var(--acento); background: var(--acento-suave); border-radius: 0 10px 10px 0;
+  padding: 12px 18px; margin: 14px 0; }
+.pregunta p { margin: 0 0 10px; }
+.pregunta .resp { margin: 10px 0 0; min-height: 0; }
+@media (max-width: 560px) {
+  .lab { padding: 14px 12px; }
+  .lab-fila { grid-template-columns: 34px minmax(50px, 1fr) 56px minmax(40px, 1fr) 42px; gap: 6px; }
+}
+.cap-info { color: var(--suave); font-size: 15px; margin: -8px 0 6px; }
+.cap-escuchar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.cap-escuchar button { font-weight: 600; }
+.cap-escuchar button.principal { border-color: var(--acento); color: var(--acento); }
+.examen { border: 1px solid var(--borde); border-radius: 14px; padding: 6px 18px 14px; background: var(--papel); }
+.examen-estado { margin: 12px 0 0; font-size: 15px; color: var(--suave); }
+.examen-fin { margin: 14px 0 4px; padding: 12px 16px; border-left: 4px solid #1f8a4c; background: var(--acento-suave);
+  border-radius: 0 10px 10px 0; }
+.pregunta.ok { border-left-color: #1f8a4c; }
+@media (prefers-color-scheme: dark) { .examen-fin, .pregunta.ok { border-left-color: #5fd08f; } }
+</style>

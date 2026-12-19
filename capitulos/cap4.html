@@ -1,0 +1,67 @@
+<h1>Capítulo 4 · Dos qubits</h1>
+<p class="cap-info">Capítulo 4 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 5.</p>
+<div class="cap-escuchar"></div>
+<h2>De uno a dos qubits</h2>
+<p>Hasta aquí había un solo qubit: dos resultados posibles y dos amplitudes.
+Ahora hay dos qubits. Se llaman <strong>q0</strong> y <strong>q1</strong>. Lo demás funciona igual.</p>
+
+<h2>Cuatro resultados, cuatro amplitudes</h2>
+<p>Empieza por algo conocido: dos bits normales. Con dos bits se pueden escribir cuatro cosas: 00, 01, 10 y 11.
+Dos bits normales están siempre en una sola de esas cuatro.</p>
+<p>Al <strong>medir</strong> dos qubits pasa lo mismo: ves dos cifras, y son una de esas cuatro combinaciones.</p>
+<ul>
+<li>La primera cifra es q0 y la segunda es q1.</li>
+<li>Por ejemplo, 10 quiere decir que q0 salió 1 y q1 salió 0.</li>
+<li>Y 01 es al revés: q0 salió 0 y q1 salió 1.</li>
+</ul>
+<p><strong>Ahora lo nuevo.</strong> Con un qubit había dos resultados posibles, el 0 y el 1, y por eso había dos amplitudes:
+una para cada resultado. Con dos qubits hay cuatro resultados posibles. Entonces hay
+<strong>cuatro amplitudes: una para 00, una para 01, una para 10 y una para 11</strong>.</p>
+<p>Lo que más confunde: no son dos amplitudes para q0 y otras dos para q1.
+<strong>Las amplitudes no son de cada qubit. Son de la pareja:</strong> hay un número por cada combinación.</p>
+<p>Lo demás no cambia:</p>
+<ul>
+<li>La probabilidad de un resultado es su amplitud al cuadrado.</li>
+<li>Las cuatro probabilidades juntas suman 100 %.</li>
+<li>Al inicio toda la amplitud está en 00. Las otras tres son cero: los dos qubits son 0 con seguridad.</li>
+</ul>
+
+<h2>Cómo leer la tabla de cuatro filas</h2>
+<p>Un ejemplo. Supón que la tabla dice esto:</p>
+<div class="tabla"><table>
+<tr><th>Sale</th><th>Amplitud</th><th>Probabilidad</th></tr>
+<tr><td>00</td><td>0.707</td><td>50 %</td></tr>
+<tr><td>01</td><td>0</td><td>0 %</td></tr>
+<tr><td>10</td><td>0.707</td><td>50 %</td></tr>
+<tr><td>11</td><td>0</td><td>0 %</td></tr>
+</table></div>
+<ol>
+<li>Mira qué filas no están vacías: 00 y 10. Solo puede salir una de esas dos, mitad y mitad.</li>
+<li>Mira la primera cifra de esas filas: en una es 0 y en la otra es 1. Entonces q0 es puro azar.</li>
+<li>Mira la segunda cifra: en las dos es 0. Entonces q1 es 0 con seguridad.</li>
+</ol>
+<p>En palabras: q0 está en superposición y q1 está quieto en 0.
+Así se lee cualquier tabla: primero qué filas tienen algo, y después qué dice cada cifra en esas filas.</p>
+<p>Ese ejemplo no es inventado. Es lo que queda al pulsar <strong>H en q0</strong> en el simulador de abajo.</p>
+
+<h2>Una puerta toca un solo qubit</h2>
+<p>Cada botón dice sobre qué qubit actúa. <strong>X en q0</strong> niega solo la primera cifra: 00 pasa a 10.
+<strong>X en q1</strong> niega solo la segunda: 00 pasa a 01.</p>
+<p><strong>H en q0</strong> hace lo que ya conoces, pero solo con la primera cifra: reparte la amplitud de 00 entre 00 y 10.
+La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue siendo 0 con seguridad.</p>
+
+<h2>Examen del capítulo 4</h2>
+<div class="examen" data-cap="cap4" data-sigue="cap5" data-titulo="Capítulo 5 · El CNOT y el estado de Bell">
+<div class="pregunta" data-correcta="4" data-opciones="2|4|8"
+  data-bien="Correcto. Una amplitud por cada combinación: 00, 01, 10 y 11."
+  data-mal="No. Hay un número por cada resultado posible, y con dos qubits hay cuatro: 00, 01, 10 y 11.">
+<p><strong>Pregunta 1:</strong> ¿cuántas amplitudes tiene un estado de dos qubits?</p></div>
+<div class="pregunta" data-correcta="1" data-opciones="0|1"
+  data-bien="Correcto. La primera cifra es q0: en 10, q0 salió 1 y q1 salió 0."
+  data-mal="No. La primera cifra es q0 y la segunda es q1.">
+<p><strong>Pregunta 2:</strong> al medir sale 10. ¿Cuánto salió en q0?</p></div>
+<div class="pregunta" data-correcta="01" data-opciones="10|01|11"
+  data-bien="Correcto. X en q1 niega solo la segunda cifra: 00 pasa a 01."
+  data-mal="No. X en q1 toca solo la segunda cifra, la de q1.">
+<p><strong>Pregunta 3:</strong> empiezas en 00 y aplicas X en q1. ¿En qué fila queda toda la amplitud?</p></div>
+</div>

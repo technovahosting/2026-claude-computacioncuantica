@@ -294,6 +294,7 @@
       [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
       resp.textContent = op === caja.dataset.correcta ? caja.dataset.bien : caja.dataset.mal;
       if (window.narrador) window.narrador.decir(resp.textContent, true);
+      caja.dispatchEvent(new CustomEvent("respuesta", { bubbles: true, detail: { bien: op === caja.dataset.correcta } }));
     }));
     caja.append(fila, resp);
   });

@@ -14,9 +14,14 @@ AQUI = Path(__file__).parent
 
 PAGINAS = [
     ("inicio", "Inicio", "README.md"),
-    ("tema1", "Tema 1 · Desde cero", "tema1.html"),
+    ("cap1", "Cap. 1 · Qué es un qubit", "capitulos/cap1.html"),
+    ("cap2", "Cap. 2 · Interferencia", "capitulos/cap2.html"),
+    ("cap3", "Cap. 3 · Signos y medición", "capitulos/cap3.html"),
     ("practica1", "Práctica 1 · Un qubit", "practica1.html"),
-    ("laboratorio", "Tema 2 · Laboratorio", "laboratorio.html"),
+    ("cap4", "Cap. 4 · Dos qubits", "capitulos/cap4.html"),
+    ("cap5", "Cap. 5 · CNOT y estado de Bell", "capitulos/cap5.html"),
+    ("cap6", "Cap. 6 · Entrelazamiento", "capitulos/cap6.html"),
+    ("cap7", "Cap. 7 · Algoritmo de Deutsch", "capitulos/cap7.html"),
     ("practica2", "Práctica 2 · Dos qubits", "practica2.html"),
     ("diagnostico", "Por qué te atascas", "01-por-que-te-atascas.md"),
     ("ruta", "Ruta de 8 semanas", "02-ruta-8-semanas.md"),
@@ -25,8 +30,12 @@ PAGINAS = [
     ("ejercicios", "Ejercicios", None),
     ("progreso", "Progreso", "progreso.md"),
 ]
-# Página que no se abre hasta completar una práctica (los retos están en practica.js).
-REQUISITOS = {"laboratorio": "practica1"}
+# Página que no se abre hasta completar otra: cada capítulo (unos 4 minutos de narración) termina
+# en un examen (capitulos.js) y cada práctica en sus retos (practica.js). Lo que exige cada página:
+REQUISITOS = {"cap2": "cap1", "cap3": "cap2", "practica1": "cap3", "cap4": "practica1",
+              "cap5": "cap4", "cap6": "cap5", "cap7": "cap6", "practica2": "cap7"}
+# Direcciones viejas (antes de los capítulos) que siguen funcionando.
+ALIAS = {"tema1": "cap1", "laboratorio": "cap3"}
 ANCLA_POR_ARCHIVO = {archivo: ancla for ancla, _, archivo in PAGINAS if archivo}
 
 
@@ -85,6 +94,8 @@ for ancla, titulo, archivo in PAGINAS:
                    '<textarea id="notas" rows="10" placeholder="Fecha, minutos, qué hice, qué no entendí..."></textarea>')
     secciones.append(f'<section id="{ancla}">\n{cuerpo}\n</section>')
     menu.append(f'<a href="#{ancla}">{titulo}</a>')
+
+secciones.insert(0, (AQUI / "estilos.html").read_text(encoding="utf-8"))   # estilos de simuladores y capítulos
 
 PLANTILLA = """<!DOCTYPE html>
 <html lang="es">
@@ -354,10 +365,12 @@ window.candados = () => enlaces.forEach(a => {
   const id = a.getAttribute("href").slice(1);
   a.classList.toggle("cerrado", !!window.cerrado(id));
   a.classList.toggle("hecho", !!(practica().completas || {})[id]);
-  a.title = window.cerrado(id) ? "Se abre al completar la práctica anterior" : "";
+  a.title = window.cerrado(id) ? "Se abre al aprobar la página anterior" : "";
 });
+const ALIAS = __ALIAS__;
 function mostrar() {
   const id = location.hash.slice(1);
+  if (ALIAS[id]) { location.replace("#" + ALIAS[id]); return; }
   const falta = window.cerrado(id);
   if (falta && !/[?&]guion\b/.test(location.search)) { location.replace("#" + falta); return; }
   const actual = secciones.find(s => s.id === id) || secciones[0];
@@ -403,10 +416,10 @@ INDICE_AUDIO = AQUI / "audio" / "indice.json"     # lo crea generar_audio.py (na
 GRABADO = INDICE_AUDIO.read_text(encoding="utf-8") if INDICE_AUDIO.exists() else "{}"
 GUIONES = "<script>window.GRABADO = " + GRABADO.strip() + ";</script>\n"
 GUIONES += "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
-                   for nombre in ("laboratorio.js", "practica.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
+                   for nombre in ("laboratorio.js", "practica.js", "capitulos.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
-PLANTILLA = PLANTILLA.replace("__REQUISITOS__", json.dumps(REQUISITOS))
+PLANTILLA = PLANTILLA.replace("__REQUISITOS__", json.dumps(REQUISITOS)).replace("__ALIAS__", json.dumps(ALIAS))
 salida = PLANTILLA.replace("__MENU__", "\n  ".join(menu)).replace("__SECCIONES__", "\n".join(secciones))
 (AQUI / "index.html").write_text(salida, encoding="utf-8")
 print(f"index.html generado ({len(salida) // 1024} KB, {len(PAGINAS)} secciones)")

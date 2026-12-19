@@ -236,9 +236,14 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   </div>
   <div class="enlaces">
   <a href="#inicio">Inicio</a>
-  <a href="#tema1">Tema 1 · Desde cero</a>
+  <a href="#cap1">Cap. 1 · Qué es un qubit</a>
+  <a href="#cap2">Cap. 2 · Interferencia</a>
+  <a href="#cap3">Cap. 3 · Signos y medición</a>
   <a href="#practica1">Práctica 1 · Un qubit</a>
-  <a href="#laboratorio">Tema 2 · Laboratorio</a>
+  <a href="#cap4">Cap. 4 · Dos qubits</a>
+  <a href="#cap5">Cap. 5 · CNOT y estado de Bell</a>
+  <a href="#cap6">Cap. 6 · Entrelazamiento</a>
+  <a href="#cap7">Cap. 7 · Algoritmo de Deutsch</a>
   <a href="#practica2">Práctica 2 · Dos qubits</a>
   <a href="#diagnostico">Por qué te atascas</a>
   <a href="#ruta">Ruta de 8 semanas</a>
@@ -250,14 +255,74 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <div class="barra">Avance: <span id="avance">0 de 8 semanas</span><div><i id="barra"></i></div></div>
 </nav>
 <main>
+<style>
+.lab { --pos: #257de0; --neg: #f47230; background: var(--papel); border: 1px solid var(--borde);
+  border-radius: 14px; padding: 20px 22px; margin: 18px 0 10px; }
+@media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
+.lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lab-botones button { min-width: 46px; font-weight: 600; }
+.lab-guia { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
+  padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
+.lab-guia button { font-weight: 600; border-color: var(--pos); }
+.lab-guia-texto { flex: 1; min-width: 220px; font-size: 15.5px; }
+.lab button.pulsando { outline: 3px solid var(--acento); outline-offset: 2px; background: var(--acento-suave); }
+.lab-botones button:disabled { opacity: .45; cursor: default; }
+.lab-botones button.puerta { border-color: var(--pos); }
+.lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
+.lab-botones .sep { width: 1px; height: 26px; background: var(--borde); margin: 0 4px; }
+.lab-circuito { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 6px;
+  font-size: 14.5px; color: var(--suave); min-height: 32px; }
+.lab-circuito b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px solid var(--pos);
+  border-radius: 6px; padding: 2px 8px; }
+.lab-circuito b.ini { border-color: var(--borde); }
+.lab-circuito b.med { border-color: var(--suave); }
+.lab-filas { margin-top: 10px; }
+.lab-fila { display: grid; grid-template-columns: 48px minmax(70px, 1fr) 62px minmax(60px, 1fr) 50px;
+  gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background .3s; }
+.lab-fila.cab { color: var(--suave); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
+.lab-fila.salio { background: var(--acento-suave); }
+.lab-fila .etq { font: 600 16px Consolas, monospace; }
+.lab-fila .num { font: 14px Consolas, monospace; text-align: right; white-space: nowrap; }
+.pista { position: relative; height: 20px; background: var(--codigo); border-radius: 4px; overflow: hidden; }
+.pista.amp::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--suave); }
+.pista i { position: absolute; top: 2px; bottom: 2px; width: 0; transition: width .45s ease; }
+.pista i.pos { left: 50%; background: var(--pos); border-radius: 0 4px 4px 0; }
+.pista i.neg { right: 50%; background: var(--neg); border-radius: 4px 0 0 4px; }
+.pista i.prob { left: 0; background: var(--pos); border-radius: 0 4px 4px 0; }
+.lab-msg { margin-top: 12px; min-height: 28px; font-size: 15.5px; }
+.lab-leyenda { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; font-size: 13.5px; color: var(--suave); }
+.lab-leyenda span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px;
+  margin-right: 6px; background: var(--pos); }
+.lab-leyenda span.n::before { background: var(--neg); }
+.pregunta { border-left: 4px solid var(--acento); background: var(--acento-suave); border-radius: 0 10px 10px 0;
+  padding: 12px 18px; margin: 14px 0; }
+.pregunta p { margin: 0 0 10px; }
+.pregunta .resp { margin: 10px 0 0; min-height: 0; }
+@media (max-width: 560px) {
+  .lab { padding: 14px 12px; }
+  .lab-fila { grid-template-columns: 34px minmax(50px, 1fr) 56px minmax(40px, 1fr) 42px; gap: 6px; }
+}
+.cap-info { color: var(--suave); font-size: 15px; margin: -8px 0 6px; }
+.cap-escuchar { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+.cap-escuchar button { font-weight: 600; }
+.cap-escuchar button.principal { border-color: var(--acento); color: var(--acento); }
+.examen { border: 1px solid var(--borde); border-radius: 14px; padding: 6px 18px 14px; background: var(--papel); }
+.examen-estado { margin: 12px 0 0; font-size: 15px; color: var(--suave); }
+.examen-fin { margin: 14px 0 4px; padding: 12px 16px; border-left: 4px solid #1f8a4c; background: var(--acento-suave);
+  border-radius: 0 10px 10px 0; }
+.pregunta.ok { border-left-color: #1f8a4c; }
+@media (prefers-color-scheme: dark) { .examen-fin, .pregunta.ok { border-left-color: #5fd08f; } }
+</style>
+
 <section id="inicio">
 <h1>Aprender computación cuántica sin quedarse en los capítulos 1 y 2</h1>
 <p>Una ruta de 8 semanas en español para quien lleva tiempo queriendo aprender computación
 cuántica y siempre se queda en el principio del libro. La idea: <strong>primero programar las
 cuatro ideas básicas, después volver al libro</strong>.</p>
 <p><strong>Versión web, más cómoda de leer:</strong> <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/">https://technovahosting.github.io/2026-claude-computacioncuantica/</a></p>
-<p><strong>Tema 1 · Desde cero</strong> (qué es un qubit y qué hacen H, X y Z, con narración guiada): <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/#tema1">https://technovahosting.github.io/2026-claude-computacioncuantica/#tema1</a></p>
-<p><strong>Tema 2 · Laboratorio interactivo</strong> (aplica puertas y mira cambiar las amplitudes): <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/#laboratorio">https://technovahosting.github.io/2026-claude-computacioncuantica/#laboratorio</a></p>
+<p><strong>Siete capítulos de unos 4 minutos</strong> (con narración grabada, música de fondo y simuladores que se
+mueven solos): cada uno termina con un examen de tres preguntas, y el siguiente no se abre hasta
+aprobarlo. Empieza por el capítulo 1: <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/#cap1">https://technovahosting.github.io/2026-claude-computacioncuantica/#cap1</a></p>
 <p><img alt="Las ocho semanas de la ruta" src="graficos/05-ruta.svg" /></p>
 <h2>Empieza aquí (20 minutos)</h2>
 <p>Necesitas Python 3.10 o superior y numpy (<code>pip install numpy</code>).</p>
@@ -336,8 +401,10 @@ grabes de nuevo:</p>
 python generar_audio.py
 </code></pre>
 </section>
-<section id="tema1">
-<h1>Tema 1 · Desde cero</h1>
+<section id="cap1">
+<h1>Capítulo 1 · Qué es un qubit</h1>
+<p class="cap-info">Capítulo 1 de 7. Unos 4 minutos. Al final hay un examen de tres preguntas que abre el capítulo 2.</p>
+<div class="cap-escuchar"></div>
 <p>Para empezar <strong>no hace falta saber física cuántica</strong>. La física explica cómo se fabrica un qubit,
 igual que la electrónica explica cómo se fabrica un transistor, y se puede programar sin saber electrónica.
 Lo único que necesitas ya lo tienes: porcentajes, números negativos y elevar al cuadrado.</p>
@@ -372,6 +439,27 @@ mitad de probabilidad para cada resultado, como una moneda girando.</p>
 <p>Míralo funcionar. En cada fila, la primera barra es el número (la amplitud) y la segunda es la probabilidad.</p>
 <div class="lab" id="t1a"></div>
 
+<h2>Examen del capítulo 1</h2>
+<div class="examen" data-cap="cap1" data-sigue="cap2" data-titulo="Capítulo 2 · Interferencia">
+<div class="pregunta" data-correcta="Solo 0 o 1" data-opciones="Solo 0 o 1|Un número entre 0 y 1|Los dos números a la vez"
+  data-bien="Correcto. Las amplitudes no se ven: al medir solo aparece 0 o 1."
+  data-mal="No. Medir siempre da un bit: 0 o 1. Las amplitudes solo dicen con qué probabilidad sale cada uno.">
+<p><strong>Pregunta 1:</strong> al medir un qubit, ¿qué ves?</p></div>
+<div class="pregunta" data-correcta="50 %" data-opciones="70.7 %|50 %|100 %"
+  data-bien="Correcto. 0.707 al cuadrado es 0.5, es decir, 50 %."
+  data-mal="No. La probabilidad es la amplitud al cuadrado: 0.707 por 0.707 da 0.5.">
+<p><strong>Pregunta 2:</strong> un qubit tiene amplitudes (0.707, 0.707). ¿Qué probabilidad hay de que salga 0?</p></div>
+<div class="pregunta" data-correcta="(0, 1)" data-opciones="(1, 0)|(0, 1)|(0.707, 0.707)"
+  data-bien="Correcto. X intercambia los dos números: queda 1 seguro."
+  data-mal="No. X es el NOT: intercambia los dos números.">
+<p><strong>Pregunta 3:</strong> empiezas en (1, 0) y aplicas X. ¿Cómo quedan los números?</p></div>
+</div>
+
+</section>
+<section id="cap2">
+<h1>Capítulo 2 · Interferencia</h1>
+<p class="cap-info">Capítulo 2 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 3.</p>
+<div class="cap-escuchar"></div>
 <h2>Por qué no es simplemente una moneda</h2>
 <p>Porque los números pueden ser negativos, y un negativo puede cancelar a un positivo.
 Mira qué pasa al aplicar H dos veces:</p>
@@ -388,15 +476,62 @@ Eso se llama <strong>interferencia</strong>, y es todo el truco.</p>
 <p><strong>Un algoritmo cuántico ordena las operaciones para que las respuestas equivocadas se cancelen y la correcta
 se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las probabilidades, pero decide qué se cancela después.</p>
 
+<h2>Examen del capítulo 2</h2>
+<div class="examen" data-cap="cap2" data-sigue="cap3" data-titulo="Capítulo 3 · Signos y medición">
 <div class="pregunta" data-correcta="0 %" data-opciones="0 %|50 %|100 %"
   data-bien="Correcto. H dos veces devuelve el estado inicial: 0 seguro, así que nunca sale 1."
   data-mal="No. Mira el simulador de arriba: después de dos H la barra del 1 queda vacía.">
-<p><strong>Comprueba que lo entendiste:</strong> empiezas en 0 y aplicas H dos veces. ¿Qué probabilidad hay de que salga 1?</p></div>
+<p><strong>Pregunta 1:</strong> empiezas en 0 y aplicas H dos veces. ¿Qué probabilidad hay de que salga 1?</p></div>
+<div class="pregunta" data-correcta="No las cambia" data-opciones="Las intercambia|No las cambia|Las deja en 50 %"
+  data-bien="Correcto. Z solo cambia un signo, y un número negativo al cuadrado da lo mismo que el positivo."
+  data-mal="No. Z cambia el signo del segundo número, y al elevar al cuadrado el signo desaparece.">
+<p><strong>Pregunta 2:</strong> ¿qué hace Z con las probabilidades?</p></div>
+<div class="pregunta" data-correcta="Interferencia" data-opciones="Medición|Interferencia|Entrelazamiento"
+  data-bien="Correcto. Que una parte cancele a otra es la interferencia, y es todo el truco."
+  data-mal="No. Cuando un positivo y un negativo se cancelan, eso se llama interferencia.">
+<p><strong>Pregunta 3:</strong> ¿cómo se llama que una parte de la amplitud cancele a otra?</p></div>
+</div>
 
-<h2>Qué sigue</h2>
-<p>Antes de seguir, comprueba que lo dominas en la <a href="#practica1">Práctica 1</a>: seis retos cortos con estos mismos botones.
-Al resolverlos se abre el <a href="#laboratorio">Tema 2 · Laboratorio</a>: más qubits y tu primer algoritmo.
-Después, la <a href="#ruta">ruta de 8 semanas</a> te lleva paso a paso.</p>
+</section>
+<section id="cap3">
+<h1>Capítulo 3 · Signos y medición</h1>
+<p class="cap-info">Capítulo 3 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 1.</p>
+<div class="cap-escuchar"></div>
+<p>Ahora tocas tú. La regla es la misma que en los ejercicios:
+<strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
+<p class="nota">Con <strong>Voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
+quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
+<p class="nota">Con <strong>Música</strong> (en el menú) el simulador también suena: cada resultado
+posible es una nota, más fuerte cuanto más probable, y una amplitud negativa suena una octava más grave.
+Una superposición se oye como un acorde; al medir queda una sola nota.</p>
+
+<h2>Un qubit, con medición</h2>
+<p>El estado son dos <strong>amplitudes</strong> (pueden ser negativas). La probabilidad de cada resultado es
+la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resultado al azar.</p>
+<div class="lab" id="lab1"></div>
+<p><strong>Prueba esto:</strong></p>
+<ul>
+<li><strong>H</strong> una vez: mitad y mitad. Pulsa <em>Medir 100 veces</em>: sale cerca de 50 y 50, nunca exacto.</li>
+<li><strong>H</strong> y luego <strong>Z</strong>: las probabilidades no cambian, pero una barra de amplitud cambia de lado. Ese signo es la clave de todo.</li>
+<li><strong>H</strong> dos veces: vuelve a 0. Una moneda lanzada dos veces no hace eso: esto es <strong>interferencia</strong>.</li>
+<li><strong>H</strong> y luego <strong>Medir</strong>: la superposición se pierde y el qubit queda en lo que salió.</li>
+</ul>
+
+<h2>Examen del capítulo 3</h2>
+<div class="examen" data-cap="cap3" data-sigue="practica1" data-titulo="Práctica 1 · Un qubit">
+<div class="pregunta" data-correcta="100 %" data-opciones="0 %|50 %|100 %"
+  data-bien="Correcto. La Z cambió el signo y la segunda H lo convirtió en un resultado distinto."
+  data-mal="No. Hazlo arriba (Reiniciar, H, Z, H) y fíjate en qué hace la Z con el signo antes de la segunda H.">
+<p><strong>Pregunta 1:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
+<div class="pregunta" data-correcta="Cerca de 50 y 50" data-opciones="Exactamente 50 y 50|Cerca de 50 y 50|Siempre 0"
+  data-bien="Correcto. Cada medición es azar: el reparto se acerca a mitad y mitad, pero casi nunca es exacto."
+  data-mal="No. Pruébalo arriba: H y luego «Medir 100 veces», varias veces seguidas.">
+<p><strong>Pregunta 2:</strong> después de una H mides 100 veces. ¿Qué sale?</p></div>
+<div class="pregunta" data-correcta="1 seguro" data-opciones="Mitad y mitad otra vez|1 seguro|0 seguro"
+  data-bien="Correcto. Medir rompe la superposición: el qubit se queda en lo que salió."
+  data-mal="No. Después de medir, el qubit queda en el resultado que salió.">
+<p><strong>Pregunta 3:</strong> aplicas H, mides y sale 1. ¿Cómo queda el qubit?</p></div>
+</div>
 
 </section>
 <section id="practica1">
@@ -424,9 +559,9 @@ Después, la <a href="#ruta">ruta de 8 semanas</a> te lleva paso a paso.</p>
 </style>
 
 <h1>Práctica 1 · Un qubit</h1>
-<p>Aquí no hay nada nuevo que leer. Es un banco de pruebas para comprobar que el <a href="#tema1">Tema 1</a> quedó claro:
+<p>Aquí no hay nada nuevo que leer. Es un banco de pruebas para comprobar que los <a href="#cap1">capítulos 1 a 3</a> quedaron claros:
 seis retos cortos con el mismo qubit y las mismas puertas H, X y Z.</p>
-<p><strong>Al resolver los seis se abre el Tema 2.</strong></p>
+<p><strong>Al resolver los seis se abre el capítulo 4.</strong></p>
 
 <h2>Cómo se juega</h2>
 <ul>
@@ -434,100 +569,25 @@ seis retos cortos con el mismo qubit y las mismas puertas H, X y Z.</p>
 <li>Pulsa las puertas para armar el circuito. Tienes un número máximo de puertas.</li>
 <li>Antes de pulsar, <strong>predice</strong> cómo van a quedar las barras. Después comprueba.</li>
 <li>Si te equivocas no pasa nada: usa <strong>Deshacer</strong> o <strong>Reiniciar</strong>.</li>
-<li>Si te atascas, pulsa <strong>Pista</strong>. Si aun así no sale, vuelve al Tema 1 y regresa.</li>
+<li>Si te atascas, pulsa <strong>Pista</strong>. Si aun así no sale, vuelve al capítulo 1 y regresa.</li>
 <li>Lo que resuelves se guarda en este navegador.</li>
 </ul>
 <div class="lab reto" id="reto1"></div>
 
 <h2>Qué sigue</h2>
-<p>Con los seis retos resueltos ya puedes entrar al <a href="#laboratorio">Tema 2 · Laboratorio</a>:
-los mismos botones, más qubits y tu primer algoritmo.</p>
+<p>Con los seis retos resueltos ya puedes entrar al <a href="#cap4">capítulo 4 · Dos qubits</a>:
+los mismos botones, más qubits y, en el capítulo 7, tu primer algoritmo.</p>
 
 </section>
-<section id="laboratorio">
-<style>
-.lab { --pos: #257de0; --neg: #f47230; background: var(--papel); border: 1px solid var(--borde);
-  border-radius: 14px; padding: 20px 22px; margin: 18px 0 10px; }
-@media (prefers-color-scheme: dark) { .lab { --pos: #338ced; --neg: #e76624; } }
-.lab-botones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.lab-botones button { min-width: 46px; font-weight: 600; }
-.lab-guia { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px;
-  padding-bottom: 14px; border-bottom: 1px solid var(--borde); }
-.lab-guia button { font-weight: 600; border-color: var(--pos); }
-.lab-guia-texto { flex: 1; min-width: 220px; font-size: 15.5px; }
-.lab button.pulsando { outline: 3px solid var(--acento); outline-offset: 2px; background: var(--acento-suave); }
-.lab-botones button:disabled { opacity: .45; cursor: default; }
-.lab-botones button.puerta { border-color: var(--pos); }
-.lab-botones button.elegido { background: var(--acento-suave); border-color: var(--acento); color: var(--acento); }
-.lab-botones .sep { width: 1px; height: 26px; background: var(--borde); margin: 0 4px; }
-.lab-circuito { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 16px 0 6px;
-  font-size: 14.5px; color: var(--suave); min-height: 32px; }
-.lab-circuito b { font: 600 14px Consolas, monospace; color: var(--texto); border: 1.5px solid var(--pos);
-  border-radius: 6px; padding: 2px 8px; }
-.lab-circuito b.ini { border-color: var(--borde); }
-.lab-circuito b.med { border-color: var(--suave); }
-.lab-filas { margin-top: 10px; }
-.lab-fila { display: grid; grid-template-columns: 48px minmax(70px, 1fr) 62px minmax(60px, 1fr) 50px;
-  gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; transition: background .3s; }
-.lab-fila.cab { color: var(--suave); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-bottom: 2px; }
-.lab-fila.salio { background: var(--acento-suave); }
-.lab-fila .etq { font: 600 16px Consolas, monospace; }
-.lab-fila .num { font: 14px Consolas, monospace; text-align: right; white-space: nowrap; }
-.pista { position: relative; height: 20px; background: var(--codigo); border-radius: 4px; overflow: hidden; }
-.pista.amp::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--suave); }
-.pista i { position: absolute; top: 2px; bottom: 2px; width: 0; transition: width .45s ease; }
-.pista i.pos { left: 50%; background: var(--pos); border-radius: 0 4px 4px 0; }
-.pista i.neg { right: 50%; background: var(--neg); border-radius: 4px 0 0 4px; }
-.pista i.prob { left: 0; background: var(--pos); border-radius: 0 4px 4px 0; }
-.lab-msg { margin-top: 12px; min-height: 28px; font-size: 15.5px; }
-.lab-leyenda { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; font-size: 13.5px; color: var(--suave); }
-.lab-leyenda span::before { content: ""; display: inline-block; width: 14px; height: 10px; border-radius: 2px;
-  margin-right: 6px; background: var(--pos); }
-.lab-leyenda span.n::before { background: var(--neg); }
-.pregunta { border-left: 4px solid var(--acento); background: var(--acento-suave); border-radius: 0 10px 10px 0;
-  padding: 12px 18px; margin: 14px 0; }
-.pregunta p { margin: 0 0 10px; }
-.pregunta .resp { margin: 10px 0 0; min-height: 0; }
-@media (max-width: 560px) {
-  .lab { padding: 14px 12px; }
-  .lab-fila { grid-template-columns: 34px minmax(50px, 1fr) 56px minmax(40px, 1fr) 42px; gap: 6px; }
-}
-</style>
-
-<h1>Tema 2 · Laboratorio</h1>
-<p class="nota">¿No sabes qué son H, X o Z? Empieza por el <a href="#tema1">Tema 1 · Desde cero</a>.</p>
-<p>Tres simuladores para tocar. La regla es la misma que en los ejercicios:
-<strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
-<p><strong>¿Primera vez?</strong> Pulsa <strong>▶ Narración guiada</strong> en el menú: una voz lee la página y, al llegar a
-cada simulador, pulsa los botones sola y cuenta qué pasa. Con <strong>Atrás</strong> y <strong>Adelante</strong> saltas
-de párrafo, y con <strong>Pausa</strong> la detienes para continuar luego en el mismo sitio. Cada simulador tiene además su propio <strong>▶ Recorrido guiado</strong>.</p>
-<p class="nota">Con <strong>Voz</strong> (en el menú) una voz te cuenta qué hizo cada puerta y cómo
-quedó el estado; el mismo texto aparece siempre debajo de las barras.</p>
-<p class="nota">Con <strong>Música</strong> (en el menú) el laboratorio también suena: cada resultado
-posible es una nota, más fuerte cuanto más probable, y una amplitud negativa suena una octava más grave.
-Una superposición se oye como un acorde; al medir queda una sola nota.</p>
-
-<h2>1. Un qubit</h2>
-<p>El estado son dos <strong>amplitudes</strong> (pueden ser negativas). La probabilidad de cada resultado es
-la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resultado al azar.</p>
-<div class="lab" id="lab1"></div>
-<p><strong>Prueba esto:</strong></p>
-<ul>
-<li><strong>H</strong> una vez: mitad y mitad. Pulsa <em>Medir 100 veces</em>: sale cerca de 50 y 50, nunca exacto.</li>
-<li><strong>H</strong> y luego <strong>Z</strong>: las probabilidades no cambian, pero una barra de amplitud cambia de lado. Ese signo es la clave de todo.</li>
-<li><strong>H</strong> dos veces: vuelve a 0. Una moneda lanzada dos veces no hace eso: esto es <strong>interferencia</strong>.</li>
-<li><strong>H</strong> y luego <strong>Medir</strong>: la superposición se pierde y el qubit queda en lo que salió.</li>
-</ul>
-<div class="pregunta" data-correcta="100 %" data-opciones="0 %|50 %|100 %"
-  data-bien="Correcto. La Z cambió el signo y la segunda H lo convirtió en un resultado distinto. Compruébalo arriba: Reiniciar, H, Z, H."
-  data-mal="No. Hazlo arriba (Reiniciar, H, Z, H) y fíjate en qué hace la Z con el signo antes de la segunda H.">
-<p><strong>Predice:</strong> empiezas en 0 y aplicas H, Z, H. ¿Qué probabilidad hay de que salga 1?</p></div>
-
-<h2>2. Dos qubits y entrelazamiento</h2>
+<section id="cap4">
+<h1>Capítulo 4 · Dos qubits</h1>
+<p class="cap-info">Capítulo 4 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 5.</p>
+<div class="cap-escuchar"></div>
+<h2>De uno a dos qubits</h2>
 <p>Hasta aquí había un solo qubit: dos resultados posibles y dos amplitudes.
 Ahora hay dos qubits. Se llaman <strong>q0</strong> y <strong>q1</strong>. Lo demás funciona igual.</p>
 
-<h3>Cuatro resultados, cuatro amplitudes</h3>
+<h2>Cuatro resultados, cuatro amplitudes</h2>
 <p>Empieza por algo conocido: dos bits normales. Con dos bits se pueden escribir cuatro cosas: 00, 01, 10 y 11.
 Dos bits normales están siempre en una sola de esas cuatro.</p>
 <p>Al <strong>medir</strong> dos qubits pasa lo mismo: ves dos cifras, y son una de esas cuatro combinaciones.</p>
@@ -548,7 +608,7 @@ una para cada resultado. Con dos qubits hay cuatro resultados posibles. Entonces
 <li>Al inicio toda la amplitud está en 00. Las otras tres son cero: los dos qubits son 0 con seguridad.</li>
 </ul>
 
-<h3>Cómo leer la tabla de cuatro filas</h3>
+<h2>Cómo leer la tabla de cuatro filas</h2>
 <p>Un ejemplo. Supón que la tabla dice esto:</p>
 <div class="tabla"><table>
 <tr><th>Sale</th><th>Amplitud</th><th>Probabilidad</th></tr>
@@ -566,13 +626,34 @@ una para cada resultado. Con dos qubits hay cuatro resultados posibles. Entonces
 Así se lee cualquier tabla: primero qué filas tienen algo, y después qué dice cada cifra en esas filas.</p>
 <p>Ese ejemplo no es inventado. Es lo que queda al pulsar <strong>H en q0</strong> en el simulador de abajo.</p>
 
-<h3>Una puerta toca un solo qubit</h3>
+<h2>Una puerta toca un solo qubit</h2>
 <p>Cada botón dice sobre qué qubit actúa. <strong>X en q0</strong> niega solo la primera cifra: 00 pasa a 10.
 <strong>X en q1</strong> niega solo la segunda: 00 pasa a 01.</p>
 <p><strong>H en q0</strong> hace lo que ya conoces, pero solo con la primera cifra: reparte la amplitud de 00 entre 00 y 10.
 La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue siendo 0 con seguridad.</p>
 
-<h3>El CNOT: mira un qubit y toca el otro</h3>
+<h2>Examen del capítulo 4</h2>
+<div class="examen" data-cap="cap4" data-sigue="cap5" data-titulo="Capítulo 5 · El CNOT y el estado de Bell">
+<div class="pregunta" data-correcta="4" data-opciones="2|4|8"
+  data-bien="Correcto. Una amplitud por cada combinación: 00, 01, 10 y 11."
+  data-mal="No. Hay un número por cada resultado posible, y con dos qubits hay cuatro: 00, 01, 10 y 11.">
+<p><strong>Pregunta 1:</strong> ¿cuántas amplitudes tiene un estado de dos qubits?</p></div>
+<div class="pregunta" data-correcta="1" data-opciones="0|1"
+  data-bien="Correcto. La primera cifra es q0: en 10, q0 salió 1 y q1 salió 0."
+  data-mal="No. La primera cifra es q0 y la segunda es q1.">
+<p><strong>Pregunta 2:</strong> al medir sale 10. ¿Cuánto salió en q0?</p></div>
+<div class="pregunta" data-correcta="01" data-opciones="10|01|11"
+  data-bien="Correcto. X en q1 niega solo la segunda cifra: 00 pasa a 01."
+  data-mal="No. X en q1 toca solo la segunda cifra, la de q1.">
+<p><strong>Pregunta 3:</strong> empiezas en 00 y aplicas X en q1. ¿En qué fila queda toda la amplitud?</p></div>
+</div>
+
+</section>
+<section id="cap5">
+<h1>Capítulo 5 · El CNOT y el estado de Bell</h1>
+<p class="cap-info">Capítulo 5 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 6.</p>
+<div class="cap-escuchar"></div>
+<h2>El CNOT: mira un qubit y toca el otro</h2>
 <p>El CNOT es la única puerta de esta página que usa los dos qubits. Su regla es:
 <strong>si q0 es 1, niega q1. Si q0 es 0, no hace nada.</strong></p>
 <ul>
@@ -583,7 +664,7 @@ La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue sie
 </ul>
 <p>En la tabla eso se ve así: el CNOT intercambia las amplitudes de las filas 10 y 11, y deja las otras dos como están.</p>
 
-<h3>El estado de Bell, paso a paso</h3>
+<h2>El estado de Bell, paso a paso</h2>
 <ol>
 <li>Empiezas en 00.</li>
 <li><strong>H en q0</strong>: la amplitud se reparte entre 00 y 10, mitad y mitad.</li>
@@ -592,7 +673,7 @@ La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue sie
 </ol>
 <p>A ese estado se le llama <strong>estado de Bell</strong>.</p>
 
-<h3>Qué quiere decir «entrelazados»</h3>
+<h2>Qué quiere decir «entrelazados»</h2>
 <p>En el estado de Bell, al medir sale 00 o sale 11. Nunca sale 01 ni 10.
 Es decir: <strong>los dos qubits siempre coinciden</strong>.</p>
 <ul>
@@ -605,7 +686,30 @@ Eso es estar <strong>entrelazados</strong>.</li>
 <p class="nota">Esto no sirve para mandar mensajes. Quien mira un solo qubit solo ve azar.
 La coincidencia aparece al comparar los dos resultados.</p>
 
-<h3>Superposición sin entrelazamiento</h3>
+<h2>Examen del capítulo 5</h2>
+<div class="examen" data-cap="cap5" data-sigue="cap6" data-titulo="Capítulo 6 · Entrelazamiento en el simulador">
+<div class="pregunta" data-correcta="10" data-opciones="11|10|01"
+  data-bien="Correcto. En 11 q0 es 1, así que el CNOT niega q1: queda 10."
+  data-mal="No. En 11 q0 vale 1, así que el CNOT niega la segunda cifra.">
+<p><strong>Pregunta 1:</strong> el estado es 11 y aplicas CNOT. ¿En qué queda?</p></div>
+<div class="pregunta" data-correcta="00 y 11" data-opciones="00 y 11|01 y 10|Los cuatro"
+  data-bien="Correcto. En el estado de Bell solo salen 00 y 11, mitad y mitad."
+  data-mal="No. Repasa los pasos: H en q0 reparte entre 00 y 10, y el CNOT pasa 10 a 11.">
+<p><strong>Pregunta 2:</strong> en el estado de Bell, ¿qué resultados pueden salir al medir?</p></div>
+<div class="pregunta" data-correcta="1" data-opciones="0|1|No se sabe"
+  data-bien="Correcto. Están entrelazados: siempre coinciden."
+  data-mal="No. En el estado de Bell los dos qubits siempre coinciden.">
+<p><strong>Pregunta 3:</strong> en el estado de Bell mides q0 y sale 1. ¿Qué va a salir en q1?</p></div>
+</div>
+
+</section>
+<section id="cap6">
+<h1>Capítulo 6 · Entrelazamiento en el simulador</h1>
+<p class="cap-info">Capítulo 6 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 7.</p>
+<div class="cap-escuchar"></div>
+<p>Ya sabes qué hace el CNOT y qué es el estado de Bell. Ahora lo comparas con algo que se le parece
+pero no es lo mismo, y después lo pruebas tú en el simulador de dos qubits.</p>
+<h2>Superposición sin entrelazamiento</h2>
 <p>No toda superposición de dos qubits está entrelazada. Con <strong>H en q0</strong> y <strong>H en q1</strong>
 salen los cuatro resultados, cada uno con 25 %. Ahí cada qubit es una moneda aparte: saber q0 no te dice nada de q1.</p>
 <p>La señal más fácil: <strong>si al saber una cifra puedes adivinar la otra, hay entrelazamiento.</strong>
@@ -617,29 +721,73 @@ El simulador también te lo dice, debajo de las barras.</p>
 <li><strong>H en q0</strong> y <strong>H en q1</strong>: los cuatro resultados con 25 %. Hay superposición, pero <em>no</em> entrelazamiento.</li>
 <li><strong>X en q0</strong> y luego <strong>CNOT</strong>: sin superposición, el CNOT es una puerta clásica normal.</li>
 </ul>
+
+<h2>Examen del capítulo 6</h2>
+<div class="examen" data-cap="cap6" data-sigue="cap7" data-titulo="Capítulo 7 · El algoritmo de Deutsch">
 <div class="pregunta" data-correcta="No" data-opciones="Sí|No"
   data-bien="Correcto. La amplitud de 01 es cero: los dos qubits siempre coinciden, aunque cada uno por separado sea puro azar."
   data-mal="No puede. Arma el circuito arriba y mira la amplitud de 01: es cero.">
-<p><strong>Predice:</strong> después de H en q0 y CNOT, ¿puede salir 01 al medir?</p></div>
+<p><strong>Pregunta 1:</strong> después de H en q0 y CNOT, ¿puede salir 01 al medir?</p></div>
+<div class="pregunta" data-correcta="25 %" data-opciones="25 %|50 %|0 %"
+  data-bien="Correcto. Salen los cuatro resultados por igual."
+  data-mal="No. Pruébalo arriba: H en q0 y H en q1 reparten la amplitud entre las cuatro filas.">
+<p><strong>Pregunta 2:</strong> con H en q0 y H en q1, ¿qué probabilidad tiene cada resultado?</p></div>
+<div class="pregunta" data-correcta="No" data-opciones="Sí|No"
+  data-bien="Correcto. Hay superposición, pero saber q0 no dice nada de q1."
+  data-mal="No. Con H en cada qubit, saber uno no te dice nada del otro: no hay entrelazamiento.">
+<p><strong>Pregunta 3:</strong> con H en q0 y H en q1, ¿quedan entrelazados?</p></div>
+</div>
 
-<h2>3. El algoritmo de Deutsch, paso a paso</h2>
-<p>Te dan una función <code>f</code> de un bit. ¿Es <strong>constante</strong> (siempre responde lo mismo) o
-<strong>balanceada</strong> (responde distinto para 0 y para 1)? Un programa normal tiene que consultarla dos veces.
-Este circuito la consulta una sola vez. Elige una función y avanza mirando los <strong>signos</strong>.</p>
+</section>
+<section id="cap7">
+<h1>Capítulo 7 · El algoritmo de Deutsch</h1>
+<p class="cap-info">Capítulo 7 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 2.</p>
+<div class="cap-escuchar"></div>
+<p>Este es tu primer algoritmo cuántico. Usa todo lo de los capítulos anteriores:
+superposición, signos e interferencia.</p>
+
+<h2>El problema</h2>
+<p>Te dan una función <code>f</code> de un bit: recibe 0 o 1 y responde 0 o 1. No puedes ver cómo está hecha,
+solo preguntarle. A esa caja cerrada se le llama <strong>oráculo</strong>.</p>
+<ul>
+<li><strong>Constante:</strong> responde siempre lo mismo. Por ejemplo, f(0) = 0 y f(1) = 0.</li>
+<li><strong>Balanceada:</strong> responde distinto para 0 y para 1. Por ejemplo, f(0) = 0 y f(1) = 1.</li>
+</ul>
+<p>La pregunta es: ¿es constante o balanceada? Un programa normal tiene que consultarla <strong>dos veces</strong>,
+una con 0 y otra con 1, y comparar. Este circuito la consulta <strong>una sola vez</strong>.</p>
+
+<h2>Los tres pasos</h2>
+<ol>
+<li>Se empieza en 01: q0 en 0 y q1 en 1. Se aplica H a los dos: las cuatro combinaciones quedan a la vez,
+y algunas con signo negativo porque q1 empezó en 1.</li>
+<li>El oráculo consulta a f una sola vez. Las probabilidades no cambian: lo que cambia, o no, son los signos.</li>
+<li>H en q0. Es la interferencia: los signos deciden qué se cancela. Si f es constante, q0 sale 0.
+Si f es balanceada, q0 sale 1.</li>
+</ol>
+<p>No probó «todo a la vez para leerlo». Escribió la respuesta en los signos y los hizo interferir.
+Elige una función y avanza mirando los <strong>signos</strong>.</p>
 <div class="lab" id="lab3"></div>
-<div class="pregunta" data-correcta="1" data-opciones="1|2|4"
-  data-bien="Correcto: una sola. No probó «todo a la vez para leerlo»: escribió la respuesta en los signos y los hizo interferir."
-  data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
-<p><strong>Pregunta:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>
 
-<h2>Qué sigue</h2>
-<p>Comprueba lo aprendido en la <a href="#practica2">Práctica 2</a>: ocho retos con dos qubits.
-El último es armar tú el algoritmo de Deutsch.</p>
+<h2>Examen del capítulo 7</h2>
+<div class="examen" data-cap="cap7" data-sigue="practica2" data-titulo="Práctica 2 · Dos qubits">
+<div class="pregunta" data-correcta="1" data-opciones="1|2|4"
+  data-bien="Correcto: una sola. La respuesta quedó escrita en los signos."
+  data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
+<p><strong>Pregunta 1:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>
+<div class="pregunta" data-correcta="Constante" data-opciones="Constante|Balanceada"
+  data-bien="Correcto. Responde lo mismo para 0 y para 1."
+  data-mal="No. Si responde lo mismo para 0 y para 1, es constante.">
+<p><strong>Pregunta 2:</strong> f(0) = 1 y f(1) = 1. ¿Qué tipo de función es?</p></div>
+<div class="pregunta" data-correcta="Balanceada" data-opciones="Constante|Balanceada"
+  data-bien="Correcto. Al final, q0 en 1 quiere decir balanceada."
+  data-mal="No. Mira el simulador con f(x) = x: al final q0 mide 1, y esa función es balanceada.">
+<p><strong>Pregunta 3:</strong> al final del circuito q0 mide 1. ¿Cómo es la función?</p></div>
+</div>
 
 </section>
 <section id="practica2">
 <h1>Práctica 2 · Dos qubits</h1>
-<p>Banco de pruebas del <a href="#laboratorio">Tema 2</a>: ocho retos con dos qubits, el CNOT y el entrelazamiento.
+<p>Banco de pruebas de los <a href="#cap4">capítulos 4 a 7</a>: ocho retos con dos qubits, el CNOT y el entrelazamiento.
 Las reglas son las mismas que en la <a href="#practica1">Práctica 1</a>.</p>
 <ul>
 <li>Recuerda: la primera cifra es q0 y la segunda es q1.</li>
@@ -649,7 +797,7 @@ Las reglas son las mismas que en la <a href="#practica1">Práctica 1</a>.</p>
 <div class="lab reto" id="reto2"></div>
 
 <h2>Qué sigue</h2>
-<p>Si resolviste los ocho, ya sabes usar todo lo de los Temas 1 y 2.
+<p>Si resolviste los ocho, ya sabes usar todo lo de los siete capítulos.
 Sigue con la <a href="#ruta">ruta de 8 semanas</a> y con los <a href="#ejercicios">ejercicios</a> en Python.</p>
 
 </section>
@@ -1456,7 +1604,7 @@ window.rotular = (boton, icono, texto) => {
 const secciones = [...document.querySelectorAll("section")];
 const enlaces = [...document.querySelectorAll(".enlaces a")];
 // Prácticas: una página con requisito no se abre hasta completar su práctica (o saltarla a propósito).
-const REQUISITOS = {"laboratorio": "practica1"};
+const REQUISITOS = {"cap2": "cap1", "cap3": "cap2", "practica1": "cap3", "cap4": "practica1", "cap5": "cap4", "cap6": "cap5", "cap7": "cap6", "practica2": "cap7"};
 function practica() {
   try { return JSON.parse(localStorage.getItem("cuantica-practica") || "{}") || {}; } catch (e) { return {}; }
 }
@@ -1469,10 +1617,12 @@ window.candados = () => enlaces.forEach(a => {
   const id = a.getAttribute("href").slice(1);
   a.classList.toggle("cerrado", !!window.cerrado(id));
   a.classList.toggle("hecho", !!(practica().completas || {})[id]);
-  a.title = window.cerrado(id) ? "Se abre al completar la práctica anterior" : "";
+  a.title = window.cerrado(id) ? "Se abre al aprobar la página anterior" : "";
 });
+const ALIAS = {"tema1": "cap1", "laboratorio": "cap3"};
 function mostrar() {
   const id = location.hash.slice(1);
+  if (ALIAS[id]) { location.replace("#" + ALIAS[id]); return; }
   const falta = window.cerrado(id);
   if (falta && !/[?&]guion/.test(location.search)) { location.replace("#" + falta); return; }
   const actual = secciones.find(s => s.id === id) || secciones[0];
@@ -1510,7 +1660,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   });
 }));
 </script>
-<script>window.GRABADO = {"inicio":{"h":"1t4l0sg","a":"audio/inicio.mp3","d":203.4,"b":[0.0,4.82,18.41,23.04,30.82,37.58,40.75,45.86,65.5,67.37,70.54,80.81,89.62,97.85,108.46,113.18,120.0,124.8,127.92,132.53,136.97,140.69,145.46,147.84,153.94,160.2,166.25,168.65,186.46,189.62]},"tema1":{"h":"10gne5b","a":"audio/tema1.mp3","d":404.35,"b":[0.0,2.57,21.89,24.14,41.69,50.9,52.9,55.32,64.15,72.53,77.26,79.46,86.54,95.93,105.38,123.38,136.61,[144.98,153.07,160.54,166.18,173.71,183.86,193.1,204.48],220.51,223.42,232.2,235.1,241.2,257.59,261.48,[273.91,278.18,287.42,294.12,303.89,311.23,314.9,320.93,330.17,346.2,355.9],362.16,376.87,385.18,387.05]},"practica1":{"h":"j5k1hc","a":"audio/practica1.mp3","d":61.56,"b":[0.0,2.66,14.35,17.57,19.44,24.14,30.12,36.34,40.73,47.9,51.38,53.26]},"laboratorio":{"h":"1o8mu8u","a":"audio/laboratorio.mp3","d":936.65,"b":[0.0,2.59,8.98,20.21,44.14,52.75,69.19,72.24,[85.49,93.91,103.15,110.95,119.21,127.03,143.06,148.46,158.16,168.31,173.62,179.64,188.88,198.65,207.0,216.24],224.04,225.96,234.48,243.74,252.12,257.69,264.55,267.74,280.51,283.99,299.09,305.71,309.58,315.19,320.5,342.12,354.7,356.88,360.84,364.78,373.01,376.1,380.54,385.49,391.25,396.46,402.12,407.21,415.82,424.08,430.87,443.23,450.12,452.93,466.78,484.08,487.9,500.47,504.94,509.33,515.04,518.69,527.33,530.42,532.94,538.94,549.29,558.67,561.91,564.65,576.24,583.63,588.19,597.7,605.33,615.62,618.65,635.04,[645.36,652.61,667.46,672.31,687.77,697.03,705.29,710.93,717.82,732.67,752.18],761.57,763.49,773.09,782.45,789.5,795.38,799.13,[819.43,827.18,836.23,844.8,852.98,866.74,874.85,883.73,892.3,900.48,914.21],921.74,926.35,928.22]},"practica2":{"h":"l61iho","a":"audio/practica2.mp3","d":40.78,"b":[0.0,2.98,13.08,17.81,22.99,29.28,31.15]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
+<script>window.GRABADO = {"inicio":{"h":"4hli6g","a":"audio/inicio.mp3","d":205.03,"b":[0.0,4.82,18.41,23.04,39.22,42.38,47.5,67.13,69.0,72.17,82.44,91.25,99.48,110.09,114.82,121.63,126.43,129.55,134.16,138.6,142.32,147.1,149.47,155.57,161.83,167.88,170.28,188.09,191.26]},"cap1":{"h":"1jz1n5a","a":"audio/cap1.mp3","d":253.58,"b":[0.0,3.12,12.17,31.49,33.74,51.29,60.5,62.5,64.92,73.75,82.13,86.86,89.06,96.14,105.53,114.98,132.98,146.21,[154.58,162.67,170.14,175.78,183.31,193.46,202.7,214.08],230.11,232.73,236.69,246.77]},"cap2":{"h":"1o6igah","a":"audio/cap2.mp3","d":187.9,"b":[0.0,2.98,11.62,14.52,23.3,26.21,32.3,48.7,52.58,[65.02,69.29,78.53,85.22,94.99,102.34,106.01,112.03,121.27,137.3,147.0],153.26,167.98,170.62,178.42,182.64]},"cap3":{"h":"r3lxd7","a":"audio/cap3.mp3","d":258.02,"b":[0.0,3.34,11.83,22.56,31.18,47.59,50.21,[63.46,71.88,81.12,88.92,97.18,105.0,121.03,126.43,136.13,146.28,151.58,157.61,166.85,176.62,184.97,194.21],202.01,203.93,212.45,221.71,230.09,235.66,238.34,245.54,251.54]},"practica1":{"h":"1j7qrf2","a":"audio/practica1.mp3","d":64.73,"b":[0.0,2.66,15.22,18.72,20.59,25.3,31.27,37.49,41.88,49.22,52.7,54.58]},"cap4":{"h":"1nks69k","a":"audio/cap4.mp3","d":251.81,"b":[0.0,3.1,11.9,14.3,27.07,30.55,45.65,52.27,56.14,61.75,67.06,88.68,101.26,103.44,107.4,111.34,119.57,122.66,127.1,132.05,137.81,143.02,148.68,153.77,162.38,170.64,177.43,189.79,196.68,199.49,213.34,230.64,233.28,238.1,244.03]},"cap5":{"h":"11314pp","a":"audio/cap5.mp3","d":166.2,"b":[0.0,4.18,12.98,16.8,29.38,33.84,38.23,43.94,47.59,56.23,59.33,61.85,67.85,78.19,87.58,90.82,93.55,105.14,112.54,117.1,126.6,134.23,144.53,147.22,153.65,159.07]},"cap6":{"h":"z5znnp","a":"audio/cap6.mp3","d":219.1,"b":[0.0,3.98,12.72,24.05,27.07,43.46,[53.78,61.03,75.89,80.74,96.19,105.46,113.71,119.35,126.24,141.1,160.61],169.99,171.91,181.51,190.87,197.93,200.62,206.81,213.46]},"cap7":{"h":"rfv57q","a":"audio/cap7.mp3","d":241.92,"b":[0.0,3.48,12.14,21.29,23.16,35.88,45.17,55.39,69.07,71.33,84.05,92.9,106.54,[116.98,124.73,133.78,142.34,150.53,164.28,172.39,181.27,189.84,198.02,211.75],219.29,221.93,226.9,235.42]},"practica2":{"h":"swrsxj","a":"audio/practica2.mp3","d":41.57,"b":[0.0,2.98,13.87,18.6,23.78,30.07,31.94]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
 <script>// Simulador mínimo para la sección Laboratorio. Amplitudes reales: alcanza para H, X, Z y CNOT.
 (function () {
   const R = Math.SQRT1_2;
@@ -1807,6 +1957,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
       [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
       resp.textContent = op === caja.dataset.correcta ? caja.dataset.bien : caja.dataset.mal;
       if (window.narrador) window.narrador.decir(resp.textContent, true);
+      caja.dispatchEvent(new CustomEvent("respuesta", { bubbles: true, detail: { bien: op === caja.dataset.correcta } }));
     }));
     caja.append(fila, resp);
   });
@@ -1936,7 +2087,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   const RACHA = 3;                                    // aciertos seguidos que pide el examen
 
   const MODULOS = [
-    { id: "practica1", raiz: "reto1", n: 1, abre: "laboratorio", abreTitulo: "Tema 2 · Laboratorio", retos: [
+    { id: "practica1", raiz: "reto1", n: 1, abre: "cap4", abreTitulo: "el capítulo 4", retos: [
       { id: "p1-1", titulo: "Enciende el 1", mision: "Deja el qubit en 1 seguro.",
         meta: [0, 1], puertas: ["X", "H", "Z"], max: 1, solucion: ["X"],
         pista: "Una de las tres puertas es el NOT de siempre.",
@@ -2190,6 +2341,90 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   }
 
   MODULOS.forEach(modulo);
+})();
+</script>
+<script>// Capítulos: cada uno dura unos 4 minutos de narración y termina en un examen corto.
+// El siguiente capítulo (o práctica) queda cerrado hasta acertar todas las preguntas del examen
+// (ver REQUISITOS en generar_html.py). Lo aprobado se guarda en el navegador ("cuantica-practica",
+// lo mismo que las prácticas). Arriba de cada capítulo hay botones para escucharlo y poner música.
+(function () {
+  if (typeof document === "undefined") return;
+
+  function leer() {
+    let d = {};
+    try { d = JSON.parse(localStorage.getItem("cuantica-practica") || "{}") || {}; } catch (e) {}
+    d.hechos = d.hechos || {}; d.completas = d.completas || {}; d.libre = d.libre || {};
+    return d;
+  }
+  function guardar(d) {
+    try { localStorage.setItem("cuantica-practica", JSON.stringify(d)); } catch (e) {}
+    if (window.candados) window.candados();
+  }
+  const crear = (tag, clase, texto) => {
+    const el = document.createElement(tag);
+    if (clase) el.className = clase;
+    if (texto != null) el.textContent = texto;
+    return el;
+  };
+
+  // Botones de arriba: narrar el capítulo y música de fondo (usan los mismos botones del menú).
+  document.querySelectorAll(".cap-escuchar").forEach(caja => {
+    const narrar = crear("button", "principal", "▶ Escuchar el capítulo");
+    narrar.type = "button";
+    narrar.title = "La narración lee el capítulo y maneja los simuladores sola";
+    narrar.addEventListener("click", () => {
+      const menu = document.getElementById("narrar");
+      if (menu && menu.getAttribute("aria-pressed") !== "true") menu.click();
+    });
+    const musica = crear("button", "", "♪ Música de fondo");
+    musica.type = "button";
+    musica.title = "Música tranquila mientras escuchas (elige la pista en el menú)";
+    musica.addEventListener("click", () => {
+      const menu = document.getElementById("musica");
+      if (menu) menu.click();
+    });
+    caja.append(narrar, musica);
+  });
+
+  document.querySelectorAll(".examen").forEach(examen => {
+    const cap = examen.dataset.cap, sigue = examen.dataset.sigue, titulo = examen.dataset.titulo;
+    const preguntas = [...examen.querySelectorAll(".pregunta")];
+    const estado = crear("p", "examen-estado"), fin = crear("div", "examen-fin");
+    estado.setAttribute("aria-live", "polite");
+    examen.append(estado, fin);
+    const bien = new Set();
+
+    function pintar() {
+      const aprobado = !!leer().completas[cap];
+      estado.textContent = aprobado ? "" : "Llevas " + bien.size + " de " + preguntas.length +
+        " respuestas correctas. Acierta todas para abrir " + titulo + ".";
+      estado.hidden = aprobado;
+      fin.hidden = !aprobado;
+      fin.replaceChildren();
+      if (aprobado) {
+        const a = crear("a", "", "Sigue con " + titulo + " →");
+        a.href = "#" + sigue;
+        fin.append(crear("strong", "", "Capítulo aprobado. "), a);
+      }
+    }
+
+    examen.addEventListener("respuesta", e => {
+      const caja = e.target;
+      caja.classList.toggle("ok", e.detail.bien);
+      e.detail.bien ? bien.add(caja) : bien.delete(caja);
+      if (bien.size === preguntas.length) {
+        const d = leer();
+        if (!d.completas[cap]) {
+          d.completas[cap] = true;
+          guardar(d);
+          if (window.narrador) window.narrador.decir("Capítulo aprobado. Ya puedes seguir con " + titulo + ".");
+        }
+      }
+      pintar();
+    });
+    addEventListener("hashchange", pintar);
+    pintar();
+  });
 })();
 </script>
 <script>// Música de fondo opcional. Varias fuentes, que se eligen en una lista y se recuerdan:
@@ -2675,12 +2910,14 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
     return el.textContent.replace(/\s+/g, " ").trim();
   }
 
-  // En el laboratorio "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
-  const conBits = el => !!el.closest("#laboratorio,#practica2");
+  // Con dos qubits "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
+  const conBits = el => !!el.closest("#cap4,#cap5,#cap6,#cap7,#practica2");
 
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
-      if (el.closest("details,.lab-guia")) return false;
+      // Lo que cambia al responder (respuestas, avance del examen) no se narra: si no, la página
+      // dejaría de coincidir con la grabación.
+      if (el.closest("details,.lab-guia,.resp,.examen-estado,.examen-fin")) return false;
       if (el.matches(".lab")) return !!el.guia;
       if (el.closest(".lab")) return false;
       if (el.parentElement.closest("li,p,tr")) return false;      // ya se lee con su contenedor

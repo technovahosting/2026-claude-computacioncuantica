@@ -1,0 +1,51 @@
+<h1>Capítulo 5 · El CNOT y el estado de Bell</h1>
+<p class="cap-info">Capítulo 5 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 6.</p>
+<div class="cap-escuchar"></div>
+<h2>El CNOT: mira un qubit y toca el otro</h2>
+<p>El CNOT es la única puerta de esta página que usa los dos qubits. Su regla es:
+<strong>si q0 es 1, niega q1. Si q0 es 0, no hace nada.</strong></p>
+<ul>
+<li>00 se queda en 00, porque q0 es 0.</li>
+<li>01 se queda en 01, porque q0 es 0.</li>
+<li>10 pasa a 11, porque q0 es 1 y entonces se niega q1.</li>
+<li>11 pasa a 10, por lo mismo.</li>
+</ul>
+<p>En la tabla eso se ve así: el CNOT intercambia las amplitudes de las filas 10 y 11, y deja las otras dos como están.</p>
+
+<h2>El estado de Bell, paso a paso</h2>
+<ol>
+<li>Empiezas en 00.</li>
+<li><strong>H en q0</strong>: la amplitud se reparte entre 00 y 10, mitad y mitad.</li>
+<li><strong>CNOT</strong>: la fila 00 no cambia, porque ahí q0 es 0. La fila 10 pasa a 11, porque ahí q0 es 1.</li>
+<li>Resultado: 50 % para 00 y 50 % para 11. Las filas 01 y 10 quedan vacías.</li>
+</ol>
+<p>A ese estado se le llama <strong>estado de Bell</strong>.</p>
+
+<h2>Qué quiere decir «entrelazados»</h2>
+<p>En el estado de Bell, al medir sale 00 o sale 11. Nunca sale 01 ni 10.
+Es decir: <strong>los dos qubits siempre coinciden</strong>.</p>
+<ul>
+<li>Cada qubit, mirado solo, es puro azar: la mitad de las veces sale 0 y la otra mitad sale 1.</li>
+<li>Pero si sabes cuánto salió uno, ya sabes cuánto salió el otro.</li>
+<li>Ya no se puede describir cada qubit por separado. Solo se puede describir a los dos juntos.
+Eso es estar <strong>entrelazados</strong>.</li>
+</ul>
+<p>Una comparación: dos monedas que siempre caen igual, las dos cara o las dos cruz, aunque ninguna tiene truco.</p>
+<p class="nota">Esto no sirve para mandar mensajes. Quien mira un solo qubit solo ve azar.
+La coincidencia aparece al comparar los dos resultados.</p>
+
+<h2>Examen del capítulo 5</h2>
+<div class="examen" data-cap="cap5" data-sigue="cap6" data-titulo="Capítulo 6 · Entrelazamiento en el simulador">
+<div class="pregunta" data-correcta="10" data-opciones="11|10|01"
+  data-bien="Correcto. En 11 q0 es 1, así que el CNOT niega q1: queda 10."
+  data-mal="No. En 11 q0 vale 1, así que el CNOT niega la segunda cifra.">
+<p><strong>Pregunta 1:</strong> el estado es 11 y aplicas CNOT. ¿En qué queda?</p></div>
+<div class="pregunta" data-correcta="00 y 11" data-opciones="00 y 11|01 y 10|Los cuatro"
+  data-bien="Correcto. En el estado de Bell solo salen 00 y 11, mitad y mitad."
+  data-mal="No. Repasa los pasos: H en q0 reparte entre 00 y 10, y el CNOT pasa 10 a 11.">
+<p><strong>Pregunta 2:</strong> en el estado de Bell, ¿qué resultados pueden salir al medir?</p></div>
+<div class="pregunta" data-correcta="1" data-opciones="0|1|No se sabe"
+  data-bien="Correcto. Están entrelazados: siempre coinciden."
+  data-mal="No. En el estado de Bell los dos qubits siempre coinciden.">
+<p><strong>Pregunta 3:</strong> en el estado de Bell mides q0 y sale 1. ¿Qué va a salir en q1?</p></div>
+</div>

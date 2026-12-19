@@ -1,4 +1,6 @@
-<h1>Tema 1 · Desde cero</h1>
+<h1>Capítulo 1 · Qué es un qubit</h1>
+<p class="cap-info">Capítulo 1 de 7. Unos 4 minutos. Al final hay un examen de tres preguntas que abre el capítulo 2.</p>
+<div class="cap-escuchar"></div>
 <p>Para empezar <strong>no hace falta saber física cuántica</strong>. La física explica cómo se fabrica un qubit,
 igual que la electrónica explica cómo se fabrica un transistor, y se puede programar sin saber electrónica.
 Lo único que necesitas ya lo tienes: porcentajes, números negativos y elevar al cuadrado.</p>
@@ -33,28 +35,18 @@ mitad de probabilidad para cada resultado, como una moneda girando.</p>
 <p>Míralo funcionar. En cada fila, la primera barra es el número (la amplitud) y la segunda es la probabilidad.</p>
 <div class="lab" id="t1a"></div>
 
-<h2>Por qué no es simplemente una moneda</h2>
-<p>Porque los números pueden ser negativos, y un negativo puede cancelar a un positivo.
-Mira qué pasa al aplicar H dos veces:</p>
-<ul>
-<li>Empiezas en (1, 0).</li>
-<li>Primera H: queda (0.707, 0.707).</li>
-<li>Segunda H: el primer número es 0.707 más 0.707, por 0.707, que da 1.
-El segundo es 0.707 menos 0.707, por 0.707, que da 0.</li>
-<li>Vuelves a (1, 0): otra vez 0 seguro.</li>
-</ul>
-<p>Una moneda lanzada dos veces sigue siendo azar. Aquí el azar desapareció, porque en esa resta una parte se canceló.
-Eso se llama <strong>interferencia</strong>, y es todo el truco.</p>
-<div class="lab" id="t1b"></div>
-<p><strong>Un algoritmo cuántico ordena las operaciones para que las respuestas equivocadas se cancelen y la correcta
-se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las probabilidades, pero decide qué se cancela después.</p>
-
-<div class="pregunta" data-correcta="0 %" data-opciones="0 %|50 %|100 %"
-  data-bien="Correcto. H dos veces devuelve el estado inicial: 0 seguro, así que nunca sale 1."
-  data-mal="No. Mira el simulador de arriba: después de dos H la barra del 1 queda vacía.">
-<p><strong>Comprueba que lo entendiste:</strong> empiezas en 0 y aplicas H dos veces. ¿Qué probabilidad hay de que salga 1?</p></div>
-
-<h2>Qué sigue</h2>
-<p>Antes de seguir, comprueba que lo dominas en la <a href="#practica1">Práctica 1</a>: seis retos cortos con estos mismos botones.
-Al resolverlos se abre el <a href="#laboratorio">Tema 2 · Laboratorio</a>: más qubits y tu primer algoritmo.
-Después, la <a href="#ruta">ruta de 8 semanas</a> te lleva paso a paso.</p>
+<h2>Examen del capítulo 1</h2>
+<div class="examen" data-cap="cap1" data-sigue="cap2" data-titulo="Capítulo 2 · Interferencia">
+<div class="pregunta" data-correcta="Solo 0 o 1" data-opciones="Solo 0 o 1|Un número entre 0 y 1|Los dos números a la vez"
+  data-bien="Correcto. Las amplitudes no se ven: al medir solo aparece 0 o 1."
+  data-mal="No. Medir siempre da un bit: 0 o 1. Las amplitudes solo dicen con qué probabilidad sale cada uno.">
+<p><strong>Pregunta 1:</strong> al medir un qubit, ¿qué ves?</p></div>
+<div class="pregunta" data-correcta="50 %" data-opciones="70.7 %|50 %|100 %"
+  data-bien="Correcto. 0.707 al cuadrado es 0.5, es decir, 50 %."
+  data-mal="No. La probabilidad es la amplitud al cuadrado: 0.707 por 0.707 da 0.5.">
+<p><strong>Pregunta 2:</strong> un qubit tiene amplitudes (0.707, 0.707). ¿Qué probabilidad hay de que salga 0?</p></div>
+<div class="pregunta" data-correcta="(0, 1)" data-opciones="(1, 0)|(0, 1)|(0.707, 0.707)"
+  data-bien="Correcto. X intercambia los dos números: queda 1 seguro."
+  data-mal="No. X es el NOT: intercambia los dos números.">
+<p><strong>Pregunta 3:</strong> empiezas en (1, 0) y aplicas X. ¿Cómo quedan los números?</p></div>
+</div>

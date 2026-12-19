@@ -1,0 +1,43 @@
+<h1>Capítulo 7 · El algoritmo de Deutsch</h1>
+<p class="cap-info">Capítulo 7 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 2.</p>
+<div class="cap-escuchar"></div>
+<p>Este es tu primer algoritmo cuántico. Usa todo lo de los capítulos anteriores:
+superposición, signos e interferencia.</p>
+
+<h2>El problema</h2>
+<p>Te dan una función <code>f</code> de un bit: recibe 0 o 1 y responde 0 o 1. No puedes ver cómo está hecha,
+solo preguntarle. A esa caja cerrada se le llama <strong>oráculo</strong>.</p>
+<ul>
+<li><strong>Constante:</strong> responde siempre lo mismo. Por ejemplo, f(0) = 0 y f(1) = 0.</li>
+<li><strong>Balanceada:</strong> responde distinto para 0 y para 1. Por ejemplo, f(0) = 0 y f(1) = 1.</li>
+</ul>
+<p>La pregunta es: ¿es constante o balanceada? Un programa normal tiene que consultarla <strong>dos veces</strong>,
+una con 0 y otra con 1, y comparar. Este circuito la consulta <strong>una sola vez</strong>.</p>
+
+<h2>Los tres pasos</h2>
+<ol>
+<li>Se empieza en 01: q0 en 0 y q1 en 1. Se aplica H a los dos: las cuatro combinaciones quedan a la vez,
+y algunas con signo negativo porque q1 empezó en 1.</li>
+<li>El oráculo consulta a f una sola vez. Las probabilidades no cambian: lo que cambia, o no, son los signos.</li>
+<li>H en q0. Es la interferencia: los signos deciden qué se cancela. Si f es constante, q0 sale 0.
+Si f es balanceada, q0 sale 1.</li>
+</ol>
+<p>No probó «todo a la vez para leerlo». Escribió la respuesta en los signos y los hizo interferir.
+Elige una función y avanza mirando los <strong>signos</strong>.</p>
+<div class="lab" id="lab3"></div>
+
+<h2>Examen del capítulo 7</h2>
+<div class="examen" data-cap="cap7" data-sigue="practica2" data-titulo="Práctica 2 · Dos qubits">
+<div class="pregunta" data-correcta="1" data-opciones="1|2|4"
+  data-bien="Correcto: una sola. La respuesta quedó escrita en los signos."
+  data-mal="Cuenta los pasos: el oráculo (la consulta a f) aparece una sola vez.">
+<p><strong>Pregunta 1:</strong> ¿cuántas veces consultó el circuito a la función f?</p></div>
+<div class="pregunta" data-correcta="Constante" data-opciones="Constante|Balanceada"
+  data-bien="Correcto. Responde lo mismo para 0 y para 1."
+  data-mal="No. Si responde lo mismo para 0 y para 1, es constante.">
+<p><strong>Pregunta 2:</strong> f(0) = 1 y f(1) = 1. ¿Qué tipo de función es?</p></div>
+<div class="pregunta" data-correcta="Balanceada" data-opciones="Constante|Balanceada"
+  data-bien="Correcto. Al final, q0 en 1 quiere decir balanceada."
+  data-mal="No. Mira el simulador con f(x) = x: al final q0 mide 1, y esa función es balanceada.">
+<p><strong>Pregunta 3:</strong> al final del circuito q0 mide 1. ¿Cómo es la función?</p></div>
+</div>
