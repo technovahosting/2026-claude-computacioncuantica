@@ -16,7 +16,7 @@ a mano: se cambia la fuente y se vuelve a generar.
 |---|---|
 | `README.md`, `01-…md` a `04-…md`, `progreso.md` | Páginas de texto (Markdown) |
 | `capitulos/cap1.html` … `cap7.html` | Siete capítulos de 3 a 4,5 min de narración (fragmentos HTML con simuladores). Cada uno termina en un `.examen` de tres `.pregunta`s |
-| `capitulos.js` | Exámenes de los capítulos: al acertar todas se guarda el capítulo como aprobado y se abre el siguiente (`REQUISITOS`). Botones «Escuchar el capítulo» y «Música de fondo» arriba de cada capítulo |
+| `capitulos.js` | Exámenes de los capítulos (mismo archivo en todos los cursos): al acertar todas se guarda el capítulo como aprobado y se abre el siguiente (`REQUISITOS`). Al fallar, botones de repaso: llevan al título de `data-repaso` o vuelven a narrar el capítulo. Botones «Escuchar el capítulo» y «Música de fondo» arriba de cada capítulo |
 | `estilos.html` | Estilos de los simuladores, preguntas y capítulos (va una vez al principio de `index.html`) |
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
 | `practica1.html`, `practica2.html` | Prácticas 1 y 2: páginas con el banco de retos de cada tema |
