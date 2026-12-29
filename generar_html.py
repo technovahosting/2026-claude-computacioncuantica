@@ -30,7 +30,7 @@ PAGINAS = [
     ("ejercicios", "Ejercicios", None),
     ("progreso", "Progreso", "progreso.md"),
 ]
-# Página que no se abre hasta completar otra: cada capítulo (unos 4 minutos de narración) termina
+# Página que no se abre hasta completar otra: cada capítulo (unos 5 minutos de narración) termina
 # en un examen (capitulos.js) y cada práctica en sus retos (practica.js). Lo que exige cada página:
 REQUISITOS = {"cap2": "cap1", "cap3": "cap2", "practica1": "cap3", "cap4": "practica1",
               "cap5": "cap4", "cap6": "cap5", "cap7": "cap6", "practica2": "cap7"}

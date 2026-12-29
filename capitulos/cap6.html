@@ -1,5 +1,5 @@
 <h1>Capítulo 6 · Entrelazamiento en el simulador</h1>
-<p class="cap-info">Capítulo 6 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 7.</p>
+<p class="cap-info">Capítulo 6 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 7.</p>
 <div class="cap-escuchar"></div>
 <p>Ya sabes qué hace el CNOT y qué es el estado de Bell. Ahora lo comparas con algo que se le parece
 pero no es lo mismo, y después lo pruebas tú en el simulador de dos qubits.</p>
@@ -15,6 +15,19 @@ El simulador también te lo dice, debajo de las barras.</p>
 <li><strong>H en q0</strong> y <strong>H en q1</strong>: los cuatro resultados con 25 %. Hay superposición, pero <em>no</em> entrelazamiento.</li>
 <li><strong>X en q0</strong> y luego <strong>CNOT</strong>: sin superposición, el CNOT es una puerta clásica normal.</li>
 </ul>
+
+<h2>Cómo comprobarlo con la tabla</h2>
+<p>Con <strong>H en q0</strong> y <strong>H en q1</strong>, las cuatro filas tienen amplitud 0.5.
+0.5 al cuadrado es 0.25: un 25 % para cada resultado, y los cuatro suman 100 %.</p>
+<p>Ahora haz la prueba: supón que mides q0 y sale 0. Quedan las filas que empiezan con 0, que son 00 y 01.
+Las dos tienen 25 %, así que q1 sigue siendo mitad y mitad. Saber q0 no te enseñó nada sobre q1: no hay entrelazamiento.</p>
+<p>En el estado de Bell, en cambio, si q0 sale 0 solo queda la fila 00. Entonces q1 es 0 con seguridad.
+Saber una cifra te dio la otra: hay entrelazamiento.</p>
+<p>Y con <strong>X en q0</strong> y luego <strong>CNOT</strong> queda 11 seguro. Ahí sabes la otra cifra,
+pero ya la sabías antes de medir nada. La regla completa es: hay entrelazamiento si saber una cifra
+te dice la otra, y sin saberla la otra era azar.</p>
+<p>El entrelazamiento no es una curiosidad. Es una de las herramientas que usan los algoritmos cuánticos
+y la teletransportación cuántica, que se basa en un estado de Bell.</p>
 
 <h2>Examen del capítulo 6</h2>
 <div class="examen" data-cap="cap6" data-sigue="cap7" data-titulo="Capítulo 7 · El algoritmo de Deutsch">

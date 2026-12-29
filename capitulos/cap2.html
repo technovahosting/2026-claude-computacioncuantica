@@ -1,5 +1,5 @@
 <h1>Capítulo 2 · Interferencia</h1>
-<p class="cap-info">Capítulo 2 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 3.</p>
+<p class="cap-info">Capítulo 2 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 3.</p>
 <div class="cap-escuchar"></div>
 <h2>Por qué no es simplemente una moneda</h2>
 <p>Porque los números pueden ser negativos, y un negativo puede cancelar a un positivo.
@@ -16,6 +16,31 @@ Eso se llama <strong>interferencia</strong>, y es todo el truco.</p>
 <div class="lab" id="t1b"></div>
 <p><strong>Un algoritmo cuántico ordena las operaciones para que las respuestas equivocadas se cancelen y la correcta
 se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las probabilidades, pero decide qué se cancela después.</p>
+
+<h2>El mismo truco, empezando en 1</h2>
+<p>Haz la cuenta empezando en (0, 1), que es 1 seguro.</p>
+<ul>
+<li>Primera H: el primer número es 0 más 1, por 0.707, que da 0.707. El segundo es 0 menos 1, por 0.707,
+que da menos 0.707. Queda (0.707, −0.707).</li>
+<li>Las probabilidades son 50 % y 50 %, igual que antes. A simple vista no se distingue del caso anterior.
+La única diferencia está en el signo.</li>
+<li>Segunda H: el primer número es 0.707 más menos 0.707, que da 0, y por 0.707 sigue siendo 0.
+El segundo es 0.707 menos menos 0.707, que da 1.414, y por 0.707 da 1.</li>
+<li>Vuelves a (0, 1): otra vez 1 seguro.</li>
+</ul>
+<p>Los dos estados de 50 % parecían iguales, pero la segunda H los separa: uno vuelve a 0 y el otro vuelve a 1.
+El signo guardaba la información, aunque no se veía en las probabilidades.</p>
+
+<h2>Así se usa Z</h2>
+<p>Ahora mezcla las tres puertas: empiezas en 0 y aplicas H, Z y H.</p>
+<ol>
+<li>H deja (0.707, 0.707).</li>
+<li>Z le cambia el signo al segundo número: (0.707, −0.707). Las probabilidades siguen en 50 % y 50 %.</li>
+<li>H otra vez: como en el ejemplo de arriba, el primer número se cancela y el segundo se refuerza. Queda (0, 1).</li>
+</ol>
+<p>Sin la Z, H dos veces te devolvía a 0. Con la Z en medio, terminas en 1 seguro.
+Una sola puerta que no cambia ninguna probabilidad cambió por completo el resultado final.
+Eso es lo que hace un algoritmo cuántico, pero con muchos más qubits.</p>
 
 <h2>Examen del capítulo 2</h2>
 <div class="examen" data-cap="cap2" data-sigue="cap3" data-titulo="Capítulo 3 · Signos y medición">

@@ -1,5 +1,5 @@
 <h1>Capítulo 5 · El CNOT y el estado de Bell</h1>
-<p class="cap-info">Capítulo 5 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 6.</p>
+<p class="cap-info">Capítulo 5 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 6.</p>
 <div class="cap-escuchar"></div>
 <h2>El CNOT: mira un qubit y toca el otro</h2>
 <p>El CNOT es la única puerta de esta página que usa los dos qubits. Su regla es:
@@ -21,6 +21,22 @@
 </ol>
 <p>A ese estado se le llama <strong>estado de Bell</strong>.</p>
 
+<h2>La tabla antes y después del CNOT</h2>
+<p>Miremos los mismos pasos con números. Después de la H en q0, la tabla es esta:</p>
+<div class="tabla"><table>
+<tr><th>Sale</th><th>Antes del CNOT</th><th>Después del CNOT</th></tr>
+<tr><td>00</td><td>0.707</td><td>0.707</td></tr>
+<tr><td>01</td><td>0</td><td>0</td></tr>
+<tr><td>10</td><td>0.707</td><td>0</td></tr>
+<tr><td>11</td><td>0</td><td>0.707</td></tr>
+</table></div>
+<p>El CNOT intercambia las filas 10 y 11. La fila 10 tenía 0.707 y la 11 tenía 0: al intercambiarlas,
+el 0.707 pasa a la fila 11. Las filas 00 y 01 no se tocan, porque en ellas q0 es 0.</p>
+<p>Fíjate en algo importante: el CNOT no elige una fila. Aplica su regla a todas las filas a la vez.
+En la fila donde q0 es 0 no hace nada, y en la fila donde q0 es 1 niega q1.
+Las dos cosas pasan juntas, cada una en su fila.</p>
+<p>Al qubit que se mira, q0, se le llama <strong>control</strong>. Al que se niega, q1, se le llama <strong>objetivo</strong>.</p>
+
 <h2>Qué quiere decir «entrelazados»</h2>
 <p>En el estado de Bell, al medir sale 00 o sale 11. Nunca sale 01 ni 10.
 Es decir: <strong>los dos qubits siempre coinciden</strong>.</p>
@@ -33,6 +49,17 @@ Eso es estar <strong>entrelazados</strong>.</li>
 <p>Una comparación: dos monedas que siempre caen igual, las dos cara o las dos cruz, aunque ninguna tiene truco.</p>
 <p class="nota">Esto no sirve para mandar mensajes. Quien mira un solo qubit solo ve azar.
 La coincidencia aparece al comparar los dos resultados.</p>
+
+<h2>Tres errores comunes</h2>
+<ul>
+<li><strong>Creer que el CNOT siempre entrelaza.</strong> Sin la H, empiezas en 00 y el CNOT no hace nada, porque q0 es 0.
+Y si empiezas en 10, el CNOT te deja en 11 seguro. En los dos casos no hay azar ni entrelazamiento.
+Para entrelazar, el control tiene que estar en superposición.</li>
+<li><strong>Cambiar el orden.</strong> Si aplicas primero el CNOT y después la H, el CNOT encuentra 00 y no hace nada.
+Luego la H reparte entre 00 y 10: q0 es azar y q1 es 0 seguro. No hay entrelazamiento. El orden de las puertas importa.</li>
+<li><strong>Pensar que q0 ya tenía un valor escondido.</strong> Antes de medir, q0 no es 0 ni es 1 en secreto.
+El estado es la tabla entera, con sus cuatro amplitudes.</li>
+</ul>
 
 <h2>Examen del capítulo 5</h2>
 <div class="examen" data-cap="cap5" data-sigue="cap6" data-titulo="Capítulo 6 · Entrelazamiento en el simulador">

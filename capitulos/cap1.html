@@ -1,5 +1,5 @@
 <h1>Capítulo 1 · Qué es un qubit</h1>
-<p class="cap-info">Capítulo 1 de 7. Unos 4 minutos. Al final hay un examen de tres preguntas que abre el capítulo 2.</p>
+<p class="cap-info">Capítulo 1 de 7. Unos 5 minutos. Al final hay un examen de tres preguntas que abre el capítulo 2.</p>
 <div class="cap-escuchar"></div>
 <p>Para empezar <strong>no hace falta saber física cuántica</strong>. La física explica cómo se fabrica un qubit,
 igual que la electrónica explica cómo se fabrica un transistor, y se puede programar sin saber electrónica.
@@ -34,6 +34,16 @@ y el segundo es la resta de los dos por 0.707. Así, (1, 0) pasa a (0.707, 0.707
 mitad de probabilidad para cada resultado, como una moneda girando.</p>
 <p>Míralo funcionar. En cada fila, la primera barra es el número (la amplitud) y la segunda es la probabilidad.</p>
 <div class="lab" id="t1a"></div>
+
+<h2>Las cuentas siempre cierran</h2>
+<p>Las amplitudes no tienen que ser 0.707. Por ejemplo, un qubit puede tener los números (0.6, 0.8).
+Para saber qué va a salir, eleva cada uno al cuadrado: 0.6 por 0.6 es 0.36, y 0.8 por 0.8 es 0.64.
+Entonces sale 0 el 36 % de las veces y sale 1 el 64 % de las veces.</p>
+<p>Fíjate en que 36 más 64 da 100. Eso pasa siempre: los cuadrados de las dos amplitudes suman 100 %,
+porque al medir algo tiene que salir. Las puertas X, Z y H cambian los números, pero nunca rompen esa regla.</p>
+<p class="nota">El error más común es confundir la amplitud con la probabilidad. La amplitud 0.707 no es
+un 70.7 %: la probabilidad es su cuadrado, un 50 %. Y una amplitud negativa, como menos 0.707, también da 50 %,
+porque un número negativo al cuadrado es positivo.</p>
 
 <h2>Examen del capítulo 1</h2>
 <div class="examen" data-cap="cap1" data-sigue="cap2" data-titulo="Capítulo 2 · Interferencia">

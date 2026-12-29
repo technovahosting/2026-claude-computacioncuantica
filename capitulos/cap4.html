@@ -1,5 +1,5 @@
 <h1>Capítulo 4 · Dos qubits</h1>
-<p class="cap-info">Capítulo 4 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 5.</p>
+<p class="cap-info">Capítulo 4 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 5.</p>
 <div class="cap-escuchar"></div>
 <h2>De uno a dos qubits</h2>
 <p>Hasta aquí había un solo qubit: dos resultados posibles y dos amplitudes.
@@ -49,6 +49,20 @@ Así se lee cualquier tabla: primero qué filas tienen algo, y después qué dic
 <strong>X en q1</strong> niega solo la segunda: 00 pasa a 01.</p>
 <p><strong>H en q0</strong> hace lo que ya conoces, pero solo con la primera cifra: reparte la amplitud de 00 entre 00 y 10.
 La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue siendo 0 con seguridad.</p>
+
+<h2>Un ejemplo para hacer tú</h2>
+<p>Empiezas en 00. Aplicas <strong>X en q0</strong> y después <strong>H en q1</strong>. Antes de seguir, intenta adivinar la tabla.</p>
+<ol>
+<li>X en q0 niega la primera cifra: toda la amplitud pasa de 00 a 10.</li>
+<li>H en q1 reparte la segunda cifra: la amplitud de 10 se divide entre 10 y 11, con 0.707 en cada fila.</li>
+<li>Quedan llenas las filas 10 y 11, con 50 % cada una. Las filas 00 y 01 quedan vacías.</li>
+</ol>
+<p>Ahora léela como antes. La primera cifra es 1 en las dos filas: q0 es 1 con seguridad.
+La segunda cifra cambia de una fila a otra: q1 es puro azar.</p>
+<p>Un dato para mirar más lejos: cada qubit que agregas duplica el número de amplitudes.
+Con un qubit hay dos, con dos qubits hay cuatro y con tres qubits hay ocho.
+Con 50 qubits habría más de mil billones de números. Por eso una computadora normal no puede simular
+muchos qubits, y por eso vale la pena construir computadoras cuánticas.</p>
 
 <h2>Examen del capítulo 4</h2>
 <div class="examen" data-cap="cap4" data-sigue="cap5" data-titulo="Capítulo 5 · El CNOT y el estado de Bell">

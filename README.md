@@ -6,7 +6,7 @@ cuatro ideas básicas, después volver al libro**.
 
 **Versión web, más cómoda de leer:** <https://technovahosting.github.io/2026-claude-computacioncuantica/>
 
-**Siete capítulos de unos 4 minutos** (con narración grabada, música de fondo y simuladores que se
+**Siete capítulos de unos 5 minutos** (con narración grabada, música de fondo y simuladores que se
 mueven solos): cada uno termina con un examen de tres preguntas, y el siguiente no se abre hasta
 aprobarlo. Empieza por el capítulo 1: <https://technovahosting.github.io/2026-claude-computacioncuantica/#cap1>
 

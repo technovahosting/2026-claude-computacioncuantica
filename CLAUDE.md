@@ -15,7 +15,7 @@ a mano: se cambia la fuente y se vuelve a generar.
 | Fuente | Qué es |
 |---|---|
 | `README.md`, `01-…md` a `04-…md`, `progreso.md` | Páginas de texto (Markdown) |
-| `capitulos/cap1.html` … `cap7.html` | Siete capítulos de 3 a 4,5 min de narración (fragmentos HTML con simuladores). Cada uno termina en un `.examen` de tres `.pregunta`s |
+| `capitulos/cap1.html` … `cap7.html` | Siete capítulos de unos 5 min de narración (fragmentos HTML con simuladores). Cada uno termina en un `.examen` de tres `.pregunta`s |
 | `capitulos.js` | Exámenes de los capítulos (mismo archivo en todos los cursos): al acertar todas se guarda el capítulo como aprobado y se abre el siguiente (`REQUISITOS`). Al fallar, botones de repaso: llevan al título de `data-repaso` o vuelven a narrar el capítulo. Botones «Escuchar el capítulo» y «Música de fondo» arriba de cada capítulo |
 | `estilos.html` | Estilos de los simuladores, preguntas y capítulos (va una vez al principio de `index.html`) |
 | `laboratorio.js` | Simulador (funciones puras, probables con Node) y recorridos guiados |
@@ -45,7 +45,7 @@ python generar_audio.py       # si cambió algún texto o recorrido: vuelve a gr
   Solo pide al servicio los párrafos nuevos (caché en `.cache-voz/`, que no se sube). Sin regrabar, esa página
   cae sola a la voz del navegador. En la grabación los resultados al azar no se dicen (`sinAzar` en `narracion.js`).
 - Añadir una página: agregarla a `PAGINAS` en `generar_html.py`.
-- Un capítulo debe durar unos 4 minutos narrado (lo dice `generar_audio.py`). Si pasa de 5, partirlo en dos y actualizar `REQUISITOS`, los «Capítulo N de 7» y `conBits` en `narracion.js`.
+- Un capítulo debe durar unos 5 minutos narrado (entre 4,5 y 5,5; la duración real está en `d` de `audio/indice.json`). Si pasa de 6, partirlo en dos y actualizar `REQUISITOS`, los «Capítulo N de 7» y `conBits` en `narracion.js`.
 - Añadir o cambiar un reto: editar `MODULOS` en `practica.js` y comprobar con Node que su `solucion` llega al objetivo con el mínimo de puertas (`max`).
 - Los botones del menú llevan icono (`<symbol id="i-…">` en la plantilla) y se cambian con `window.rotular(boton, icono, texto)`.
 - No nombrar una variable global igual que un `id` de la página (ya falló con `window.voz`).

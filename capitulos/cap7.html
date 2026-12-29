@@ -1,5 +1,5 @@
 <h1>Capítulo 7 · El algoritmo de Deutsch</h1>
-<p class="cap-info">Capítulo 7 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 2.</p>
+<p class="cap-info">Capítulo 7 de 7. Unos 5 minutos. Al final, tres preguntas abren la Práctica 2.</p>
 <div class="cap-escuchar"></div>
 <p>Este es tu primer algoritmo cuántico. Usa todo lo de los capítulos anteriores:
 superposición, signos e interferencia.</p>
@@ -14,6 +14,16 @@ solo preguntarle. A esa caja cerrada se le llama <strong>oráculo</strong>.</p>
 <p>La pregunta es: ¿es constante o balanceada? Un programa normal tiene que consultarla <strong>dos veces</strong>,
 una con 0 y otra con 1, y comparar. Este circuito la consulta <strong>una sola vez</strong>.</p>
 
+<h2>Las cuatro funciones posibles</h2>
+<p>Una función de un bit solo puede ser de cuatro maneras:</p>
+<ul>
+<li>Siempre 0: f(0) = 0 y f(1) = 0. Es constante.</li>
+<li>Siempre 1: f(0) = 1 y f(1) = 1. También es constante.</li>
+<li>Copia la entrada: f(0) = 0 y f(1) = 1. Es balanceada.</li>
+<li>Niega la entrada: f(0) = 1 y f(1) = 0. También es balanceada.</li>
+</ul>
+<p>Si preguntas solo f(0) y te responde 0, todavía no sabes nada: puede ser «siempre 0» o «copia la entrada».</p>
+
 <h2>Los tres pasos</h2>
 <ol>
 <li>Se empieza en 01: q0 en 0 y q1 en 1. Se aplica H a los dos: las cuatro combinaciones quedan a la vez,
@@ -22,6 +32,16 @@ y algunas con signo negativo porque q1 empezó en 1.</li>
 <li>H en q0. Es la interferencia: los signos deciden qué se cancela. Si f es constante, q0 sale 0.
 Si f es balanceada, q0 sale 1.</li>
 </ol>
+
+<h2>Por qué los signos dan la respuesta</h2>
+<p>El oráculo le pone un signo menos a la parte donde f responde 1.</p>
+<ul>
+<li>Si f es constante, las dos partes de q0 tienen el mismo signo, como (0.707, 0.707).
+La H final lo lleva a 0.</li>
+<li>Si f es balanceada, las dos partes quedan con signos distintos, como (0.707, −0.707).
+La H final lo lleva a 1, como H, Z y H.</li>
+</ul>
+<p>Si los dos signos son negativos, da igual: un signo menos en todo no cambia nada.</p>
 <p>No probó «todo a la vez para leerlo». Escribió la respuesta en los signos y los hizo interferir.
 Elige una función y avanza mirando los <strong>signos</strong>.</p>
 <div class="lab" id="lab3"></div>

@@ -320,7 +320,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
 cuántica y siempre se queda en el principio del libro. La idea: <strong>primero programar las
 cuatro ideas básicas, después volver al libro</strong>.</p>
 <p><strong>Versión web, más cómoda de leer:</strong> <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/">https://technovahosting.github.io/2026-claude-computacioncuantica/</a></p>
-<p><strong>Siete capítulos de unos 4 minutos</strong> (con narración grabada, música de fondo y simuladores que se
+<p><strong>Siete capítulos de unos 5 minutos</strong> (con narración grabada, música de fondo y simuladores que se
 mueven solos): cada uno termina con un examen de tres preguntas, y el siguiente no se abre hasta
 aprobarlo. Empieza por el capítulo 1: <a target="_blank" rel="noopener" href="https://technovahosting.github.io/2026-claude-computacioncuantica/#cap1">https://technovahosting.github.io/2026-claude-computacioncuantica/#cap1</a></p>
 <p><img alt="Las ocho semanas de la ruta" src="graficos/05-ruta.svg" /></p>
@@ -403,7 +403,7 @@ python generar_audio.py
 </section>
 <section id="cap1">
 <h1>Capítulo 1 · Qué es un qubit</h1>
-<p class="cap-info">Capítulo 1 de 7. Unos 4 minutos. Al final hay un examen de tres preguntas que abre el capítulo 2.</p>
+<p class="cap-info">Capítulo 1 de 7. Unos 5 minutos. Al final hay un examen de tres preguntas que abre el capítulo 2.</p>
 <div class="cap-escuchar"></div>
 <p>Para empezar <strong>no hace falta saber física cuántica</strong>. La física explica cómo se fabrica un qubit,
 igual que la electrónica explica cómo se fabrica un transistor, y se puede programar sin saber electrónica.
@@ -439,6 +439,16 @@ mitad de probabilidad para cada resultado, como una moneda girando.</p>
 <p>Míralo funcionar. En cada fila, la primera barra es el número (la amplitud) y la segunda es la probabilidad.</p>
 <div class="lab" id="t1a"></div>
 
+<h2>Las cuentas siempre cierran</h2>
+<p>Las amplitudes no tienen que ser 0.707. Por ejemplo, un qubit puede tener los números (0.6, 0.8).
+Para saber qué va a salir, eleva cada uno al cuadrado: 0.6 por 0.6 es 0.36, y 0.8 por 0.8 es 0.64.
+Entonces sale 0 el 36 % de las veces y sale 1 el 64 % de las veces.</p>
+<p>Fíjate en que 36 más 64 da 100. Eso pasa siempre: los cuadrados de las dos amplitudes suman 100 %,
+porque al medir algo tiene que salir. Las puertas X, Z y H cambian los números, pero nunca rompen esa regla.</p>
+<p class="nota">El error más común es confundir la amplitud con la probabilidad. La amplitud 0.707 no es
+un 70.7 %: la probabilidad es su cuadrado, un 50 %. Y una amplitud negativa, como menos 0.707, también da 50 %,
+porque un número negativo al cuadrado es positivo.</p>
+
 <h2>Examen del capítulo 1</h2>
 <div class="examen" data-cap="cap1" data-sigue="cap2" data-titulo="Capítulo 2 · Interferencia">
 <div class="pregunta" data-repaso="Qué es un qubit" data-correcta="Solo 0 o 1" data-opciones="Solo 0 o 1|Un número entre 0 y 1|Los dos números a la vez"
@@ -458,7 +468,7 @@ mitad de probabilidad para cada resultado, como una moneda girando.</p>
 </section>
 <section id="cap2">
 <h1>Capítulo 2 · Interferencia</h1>
-<p class="cap-info">Capítulo 2 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 3.</p>
+<p class="cap-info">Capítulo 2 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 3.</p>
 <div class="cap-escuchar"></div>
 <h2>Por qué no es simplemente una moneda</h2>
 <p>Porque los números pueden ser negativos, y un negativo puede cancelar a un positivo.
@@ -475,6 +485,31 @@ Eso se llama <strong>interferencia</strong>, y es todo el truco.</p>
 <div class="lab" id="t1b"></div>
 <p><strong>Un algoritmo cuántico ordena las operaciones para que las respuestas equivocadas se cancelen y la correcta
 se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las probabilidades, pero decide qué se cancela después.</p>
+
+<h2>El mismo truco, empezando en 1</h2>
+<p>Haz la cuenta empezando en (0, 1), que es 1 seguro.</p>
+<ul>
+<li>Primera H: el primer número es 0 más 1, por 0.707, que da 0.707. El segundo es 0 menos 1, por 0.707,
+que da menos 0.707. Queda (0.707, −0.707).</li>
+<li>Las probabilidades son 50 % y 50 %, igual que antes. A simple vista no se distingue del caso anterior.
+La única diferencia está en el signo.</li>
+<li>Segunda H: el primer número es 0.707 más menos 0.707, que da 0, y por 0.707 sigue siendo 0.
+El segundo es 0.707 menos menos 0.707, que da 1.414, y por 0.707 da 1.</li>
+<li>Vuelves a (0, 1): otra vez 1 seguro.</li>
+</ul>
+<p>Los dos estados de 50 % parecían iguales, pero la segunda H los separa: uno vuelve a 0 y el otro vuelve a 1.
+El signo guardaba la información, aunque no se veía en las probabilidades.</p>
+
+<h2>Así se usa Z</h2>
+<p>Ahora mezcla las tres puertas: empiezas en 0 y aplicas H, Z y H.</p>
+<ol>
+<li>H deja (0.707, 0.707).</li>
+<li>Z le cambia el signo al segundo número: (0.707, −0.707). Las probabilidades siguen en 50 % y 50 %.</li>
+<li>H otra vez: como en el ejemplo de arriba, el primer número se cancela y el segundo se refuerza. Queda (0, 1).</li>
+</ol>
+<p>Sin la Z, H dos veces te devolvía a 0. Con la Z en medio, terminas en 1 seguro.
+Una sola puerta que no cambia ninguna probabilidad cambió por completo el resultado final.
+Eso es lo que hace un algoritmo cuántico, pero con muchos más qubits.</p>
 
 <h2>Examen del capítulo 2</h2>
 <div class="examen" data-cap="cap2" data-sigue="cap3" data-titulo="Capítulo 3 · Signos y medición">
@@ -495,7 +530,7 @@ se refuerce.</strong> Z existe para eso: cambia un signo, que no se nota en las 
 </section>
 <section id="cap3">
 <h1>Capítulo 3 · Signos y medición</h1>
-<p class="cap-info">Capítulo 3 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 1.</p>
+<p class="cap-info">Capítulo 3 de 7. Unos 5 minutos. Al final, tres preguntas abren la Práctica 1.</p>
 <div class="cap-escuchar"></div>
 <p>Ahora tocas tú. La regla es la misma que en los ejercicios:
 <strong>predice qué va a pasar, pulsa y comprueba.</strong> Todo se calcula en tu navegador.</p>
@@ -516,6 +551,16 @@ la amplitud al cuadrado. Las puertas cambian las amplitudes; medir elige un resu
 <li><strong>H</strong> dos veces: vuelve a 0. Una moneda lanzada dos veces no hace eso: esto es <strong>interferencia</strong>.</li>
 <li><strong>H</strong> y luego <strong>Medir</strong>: la superposición se pierde y el qubit queda en lo que salió.</li>
 </ul>
+
+<h2>Medir no es mirar sin tocar</h2>
+<p>En una computadora normal puedes leer un bit las veces que quieras y no cambia.
+Con un qubit no es así: <strong>medir cambia el estado</strong>.
+Si después de una H mides y sale 1, las amplitudes pasan a ser (0, 1). Si vuelves a medir, sale 1 otra vez, siempre.
+El 50 % de antes ya no existe.</p>
+<p>Por eso, para ver las probabilidades hay que repetir todo desde el principio muchas veces:
+preparar el estado, medir una vez y anotar. Eso hace <em>Medir 100 veces</em>.
+Y como cada medición es al azar, pasa como con 100 lanzamientos de una moneda: puede salir 47 y 53, o 52 y 48.
+Cuantas más repeticiones, más cerca de mitad y mitad.</p>
 
 <h2>Examen del capítulo 3</h2>
 <div class="examen" data-cap="cap3" data-sigue="practica1" data-titulo="Práctica 1 · Un qubit">
@@ -581,7 +626,7 @@ los mismos botones, más qubits y, en el capítulo 7, tu primer algoritmo.</p>
 </section>
 <section id="cap4">
 <h1>Capítulo 4 · Dos qubits</h1>
-<p class="cap-info">Capítulo 4 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 5.</p>
+<p class="cap-info">Capítulo 4 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 5.</p>
 <div class="cap-escuchar"></div>
 <h2>De uno a dos qubits</h2>
 <p>Hasta aquí había un solo qubit: dos resultados posibles y dos amplitudes.
@@ -632,6 +677,20 @@ Así se lee cualquier tabla: primero qué filas tienen algo, y después qué dic
 <p><strong>H en q0</strong> hace lo que ya conoces, pero solo con la primera cifra: reparte la amplitud de 00 entre 00 y 10.
 La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue siendo 0 con seguridad.</p>
 
+<h2>Un ejemplo para hacer tú</h2>
+<p>Empiezas en 00. Aplicas <strong>X en q0</strong> y después <strong>H en q1</strong>. Antes de seguir, intenta adivinar la tabla.</p>
+<ol>
+<li>X en q0 niega la primera cifra: toda la amplitud pasa de 00 a 10.</li>
+<li>H en q1 reparte la segunda cifra: la amplitud de 10 se divide entre 10 y 11, con 0.707 en cada fila.</li>
+<li>Quedan llenas las filas 10 y 11, con 50 % cada una. Las filas 00 y 01 quedan vacías.</li>
+</ol>
+<p>Ahora léela como antes. La primera cifra es 1 en las dos filas: q0 es 1 con seguridad.
+La segunda cifra cambia de una fila a otra: q1 es puro azar.</p>
+<p>Un dato para mirar más lejos: cada qubit que agregas duplica el número de amplitudes.
+Con un qubit hay dos, con dos qubits hay cuatro y con tres qubits hay ocho.
+Con 50 qubits habría más de mil billones de números. Por eso una computadora normal no puede simular
+muchos qubits, y por eso vale la pena construir computadoras cuánticas.</p>
+
 <h2>Examen del capítulo 4</h2>
 <div class="examen" data-cap="cap4" data-sigue="cap5" data-titulo="Capítulo 5 · El CNOT y el estado de Bell">
 <div class="pregunta" data-repaso="Cuatro resultados" data-correcta="4" data-opciones="2|4|8"
@@ -651,7 +710,7 @@ La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue sie
 </section>
 <section id="cap5">
 <h1>Capítulo 5 · El CNOT y el estado de Bell</h1>
-<p class="cap-info">Capítulo 5 de 7. Unos 3 minutos. Al final, tres preguntas abren el capítulo 6.</p>
+<p class="cap-info">Capítulo 5 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 6.</p>
 <div class="cap-escuchar"></div>
 <h2>El CNOT: mira un qubit y toca el otro</h2>
 <p>El CNOT es la única puerta de esta página que usa los dos qubits. Su regla es:
@@ -673,6 +732,22 @@ La segunda cifra no se mueve. Quedan dos filas con 50 % cada una, y q1 sigue sie
 </ol>
 <p>A ese estado se le llama <strong>estado de Bell</strong>.</p>
 
+<h2>La tabla antes y después del CNOT</h2>
+<p>Miremos los mismos pasos con números. Después de la H en q0, la tabla es esta:</p>
+<div class="tabla"><table>
+<tr><th>Sale</th><th>Antes del CNOT</th><th>Después del CNOT</th></tr>
+<tr><td>00</td><td>0.707</td><td>0.707</td></tr>
+<tr><td>01</td><td>0</td><td>0</td></tr>
+<tr><td>10</td><td>0.707</td><td>0</td></tr>
+<tr><td>11</td><td>0</td><td>0.707</td></tr>
+</table></div>
+<p>El CNOT intercambia las filas 10 y 11. La fila 10 tenía 0.707 y la 11 tenía 0: al intercambiarlas,
+el 0.707 pasa a la fila 11. Las filas 00 y 01 no se tocan, porque en ellas q0 es 0.</p>
+<p>Fíjate en algo importante: el CNOT no elige una fila. Aplica su regla a todas las filas a la vez.
+En la fila donde q0 es 0 no hace nada, y en la fila donde q0 es 1 niega q1.
+Las dos cosas pasan juntas, cada una en su fila.</p>
+<p>Al qubit que se mira, q0, se le llama <strong>control</strong>. Al que se niega, q1, se le llama <strong>objetivo</strong>.</p>
+
 <h2>Qué quiere decir «entrelazados»</h2>
 <p>En el estado de Bell, al medir sale 00 o sale 11. Nunca sale 01 ni 10.
 Es decir: <strong>los dos qubits siempre coinciden</strong>.</p>
@@ -685,6 +760,17 @@ Eso es estar <strong>entrelazados</strong>.</li>
 <p>Una comparación: dos monedas que siempre caen igual, las dos cara o las dos cruz, aunque ninguna tiene truco.</p>
 <p class="nota">Esto no sirve para mandar mensajes. Quien mira un solo qubit solo ve azar.
 La coincidencia aparece al comparar los dos resultados.</p>
+
+<h2>Tres errores comunes</h2>
+<ul>
+<li><strong>Creer que el CNOT siempre entrelaza.</strong> Sin la H, empiezas en 00 y el CNOT no hace nada, porque q0 es 0.
+Y si empiezas en 10, el CNOT te deja en 11 seguro. En los dos casos no hay azar ni entrelazamiento.
+Para entrelazar, el control tiene que estar en superposición.</li>
+<li><strong>Cambiar el orden.</strong> Si aplicas primero el CNOT y después la H, el CNOT encuentra 00 y no hace nada.
+Luego la H reparte entre 00 y 10: q0 es azar y q1 es 0 seguro. No hay entrelazamiento. El orden de las puertas importa.</li>
+<li><strong>Pensar que q0 ya tenía un valor escondido.</strong> Antes de medir, q0 no es 0 ni es 1 en secreto.
+El estado es la tabla entera, con sus cuatro amplitudes.</li>
+</ul>
 
 <h2>Examen del capítulo 5</h2>
 <div class="examen" data-cap="cap5" data-sigue="cap6" data-titulo="Capítulo 6 · Entrelazamiento en el simulador">
@@ -705,7 +791,7 @@ La coincidencia aparece al comparar los dos resultados.</p>
 </section>
 <section id="cap6">
 <h1>Capítulo 6 · Entrelazamiento en el simulador</h1>
-<p class="cap-info">Capítulo 6 de 7. Unos 4 minutos. Al final, tres preguntas abren el capítulo 7.</p>
+<p class="cap-info">Capítulo 6 de 7. Unos 5 minutos. Al final, tres preguntas abren el capítulo 7.</p>
 <div class="cap-escuchar"></div>
 <p>Ya sabes qué hace el CNOT y qué es el estado de Bell. Ahora lo comparas con algo que se le parece
 pero no es lo mismo, y después lo pruebas tú en el simulador de dos qubits.</p>
@@ -721,6 +807,19 @@ El simulador también te lo dice, debajo de las barras.</p>
 <li><strong>H en q0</strong> y <strong>H en q1</strong>: los cuatro resultados con 25 %. Hay superposición, pero <em>no</em> entrelazamiento.</li>
 <li><strong>X en q0</strong> y luego <strong>CNOT</strong>: sin superposición, el CNOT es una puerta clásica normal.</li>
 </ul>
+
+<h2>Cómo comprobarlo con la tabla</h2>
+<p>Con <strong>H en q0</strong> y <strong>H en q1</strong>, las cuatro filas tienen amplitud 0.5.
+0.5 al cuadrado es 0.25: un 25 % para cada resultado, y los cuatro suman 100 %.</p>
+<p>Ahora haz la prueba: supón que mides q0 y sale 0. Quedan las filas que empiezan con 0, que son 00 y 01.
+Las dos tienen 25 %, así que q1 sigue siendo mitad y mitad. Saber q0 no te enseñó nada sobre q1: no hay entrelazamiento.</p>
+<p>En el estado de Bell, en cambio, si q0 sale 0 solo queda la fila 00. Entonces q1 es 0 con seguridad.
+Saber una cifra te dio la otra: hay entrelazamiento.</p>
+<p>Y con <strong>X en q0</strong> y luego <strong>CNOT</strong> queda 11 seguro. Ahí sabes la otra cifra,
+pero ya la sabías antes de medir nada. La regla completa es: hay entrelazamiento si saber una cifra
+te dice la otra, y sin saberla la otra era azar.</p>
+<p>El entrelazamiento no es una curiosidad. Es una de las herramientas que usan los algoritmos cuánticos
+y la teletransportación cuántica, que se basa en un estado de Bell.</p>
 
 <h2>Examen del capítulo 6</h2>
 <div class="examen" data-cap="cap6" data-sigue="cap7" data-titulo="Capítulo 7 · El algoritmo de Deutsch">
@@ -741,7 +840,7 @@ El simulador también te lo dice, debajo de las barras.</p>
 </section>
 <section id="cap7">
 <h1>Capítulo 7 · El algoritmo de Deutsch</h1>
-<p class="cap-info">Capítulo 7 de 7. Unos 4 minutos. Al final, tres preguntas abren la Práctica 2.</p>
+<p class="cap-info">Capítulo 7 de 7. Unos 5 minutos. Al final, tres preguntas abren la Práctica 2.</p>
 <div class="cap-escuchar"></div>
 <p>Este es tu primer algoritmo cuántico. Usa todo lo de los capítulos anteriores:
 superposición, signos e interferencia.</p>
@@ -756,6 +855,16 @@ solo preguntarle. A esa caja cerrada se le llama <strong>oráculo</strong>.</p>
 <p>La pregunta es: ¿es constante o balanceada? Un programa normal tiene que consultarla <strong>dos veces</strong>,
 una con 0 y otra con 1, y comparar. Este circuito la consulta <strong>una sola vez</strong>.</p>
 
+<h2>Las cuatro funciones posibles</h2>
+<p>Una función de un bit solo puede ser de cuatro maneras:</p>
+<ul>
+<li>Siempre 0: f(0) = 0 y f(1) = 0. Es constante.</li>
+<li>Siempre 1: f(0) = 1 y f(1) = 1. También es constante.</li>
+<li>Copia la entrada: f(0) = 0 y f(1) = 1. Es balanceada.</li>
+<li>Niega la entrada: f(0) = 1 y f(1) = 0. También es balanceada.</li>
+</ul>
+<p>Si preguntas solo f(0) y te responde 0, todavía no sabes nada: puede ser «siempre 0» o «copia la entrada».</p>
+
 <h2>Los tres pasos</h2>
 <ol>
 <li>Se empieza en 01: q0 en 0 y q1 en 1. Se aplica H a los dos: las cuatro combinaciones quedan a la vez,
@@ -764,6 +873,16 @@ y algunas con signo negativo porque q1 empezó en 1.</li>
 <li>H en q0. Es la interferencia: los signos deciden qué se cancela. Si f es constante, q0 sale 0.
 Si f es balanceada, q0 sale 1.</li>
 </ol>
+
+<h2>Por qué los signos dan la respuesta</h2>
+<p>El oráculo le pone un signo menos a la parte donde f responde 1.</p>
+<ul>
+<li>Si f es constante, las dos partes de q0 tienen el mismo signo, como (0.707, 0.707).
+La H final lo lleva a 0.</li>
+<li>Si f es balanceada, las dos partes quedan con signos distintos, como (0.707, −0.707).
+La H final lo lleva a 1, como H, Z y H.</li>
+</ul>
+<p>Si los dos signos son negativos, da igual: un signo menos en todo no cambia nada.</p>
 <p>No probó «todo a la vez para leerlo». Escribió la respuesta en los signos y los hizo interferir.
 Elige una función y avanza mirando los <strong>signos</strong>.</p>
 <div class="lab" id="lab3"></div>
@@ -1660,7 +1779,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   });
 }));
 </script>
-<script>window.GRABADO = {"inicio":{"h":"4hli6g","a":"audio/inicio.mp3","d":205.03,"b":[0.0,4.82,18.41,23.04,39.22,42.38,47.5,67.13,69.0,72.17,82.44,91.25,99.48,110.09,114.82,121.63,126.43,129.55,134.16,138.6,142.32,147.1,149.47,155.57,161.83,167.88,170.28,188.09,191.26]},"cap1":{"h":"1jz1n5a","a":"audio/cap1.mp3","d":253.58,"b":[0.0,3.12,12.17,31.49,33.74,51.29,60.5,62.5,64.92,73.75,82.13,86.86,89.06,96.14,105.53,114.98,132.98,146.21,[154.58,162.67,170.14,175.78,183.31,193.46,202.7,214.08],230.11,232.73,236.69,246.77]},"cap2":{"h":"1o6igah","a":"audio/cap2.mp3","d":187.9,"b":[0.0,2.98,11.62,14.52,23.3,26.21,32.3,48.7,52.58,[65.02,69.29,78.53,85.22,94.99,102.34,106.01,112.03,121.27,137.3,147.0],153.26,167.98,170.62,178.42,182.64]},"cap3":{"h":"r3lxd7","a":"audio/cap3.mp3","d":258.02,"b":[0.0,3.34,11.83,22.56,31.18,47.59,50.21,[63.46,71.88,81.12,88.92,97.18,105.0,121.03,126.43,136.13,146.28,151.58,157.61,166.85,176.62,184.97,194.21],202.01,203.93,212.45,221.71,230.09,235.66,238.34,245.54,251.54]},"practica1":{"h":"1j7qrf2","a":"audio/practica1.mp3","d":64.73,"b":[0.0,2.66,15.22,18.72,20.59,25.3,31.27,37.49,41.88,49.22,52.7,54.58]},"cap4":{"h":"1nks69k","a":"audio/cap4.mp3","d":251.81,"b":[0.0,3.1,11.9,14.3,27.07,30.55,45.65,52.27,56.14,61.75,67.06,88.68,101.26,103.44,107.4,111.34,119.57,122.66,127.1,132.05,137.81,143.02,148.68,153.77,162.38,170.64,177.43,189.79,196.68,199.49,213.34,230.64,233.28,238.1,244.03]},"cap5":{"h":"11314pp","a":"audio/cap5.mp3","d":166.2,"b":[0.0,4.18,12.98,16.8,29.38,33.84,38.23,43.94,47.59,56.23,59.33,61.85,67.85,78.19,87.58,90.82,93.55,105.14,112.54,117.1,126.6,134.23,144.53,147.22,153.65,159.07]},"cap6":{"h":"z5znnp","a":"audio/cap6.mp3","d":219.1,"b":[0.0,3.98,12.72,24.05,27.07,43.46,[53.78,61.03,75.89,80.74,96.19,105.46,113.71,119.35,126.24,141.1,160.61],169.99,171.91,181.51,190.87,197.93,200.62,206.81,213.46]},"cap7":{"h":"rfv57q","a":"audio/cap7.mp3","d":241.92,"b":[0.0,3.48,12.14,21.29,23.16,35.88,45.17,55.39,69.07,71.33,84.05,92.9,106.54,[116.98,124.73,133.78,142.34,150.53,164.28,172.39,181.27,189.84,198.02,211.75],219.29,221.93,226.9,235.42]},"practica2":{"h":"swrsxj","a":"audio/practica2.mp3","d":41.57,"b":[0.0,2.98,13.87,18.6,23.78,30.07,31.94]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
+<script>window.GRABADO = {"inicio":{"h":"6smq5l","a":"audio/inicio.mp3","d":205.08,"b":[0.0,4.82,18.41,23.04,39.26,42.43,47.54,67.18,69.05,72.22,82.49,91.3,99.53,110.14,114.86,121.68,126.48,129.6,134.21,138.65,142.37,147.14,149.52,155.62,161.88,167.93,170.33,188.14,191.3]},"cap1":{"h":"1mr0gf8","a":"audio/cap1.mp3","d":322.51,"b":[0.0,3.12,12.17,31.49,33.74,51.29,60.5,62.5,64.92,73.75,82.13,86.86,89.06,96.14,105.53,114.98,132.98,146.21,[154.58,162.67,170.14,175.78,183.31,193.46,202.7,214.08],230.11,232.58,260.81,277.46,299.04,301.66,305.62,315.7]},"cap2":{"h":"1v3m60j","a":"audio/cap2.mp3","d":317.5,"b":[0.0,2.98,11.66,14.57,23.35,26.26,32.35,48.74,52.63,[65.06,69.34,78.58,85.27,95.04,102.38,106.06,112.08,121.32,137.35,147.05],153.31,168.02,171.17,175.78,195.74,207.79,227.59,231.48,244.94,247.27,253.32,258.7,270.48,279.74,297.58,300.22,308.02,312.24]},"cap3":{"h":"1xici5c","a":"audio/cap3.mp3","d":308.74,"b":[0.0,3.34,11.83,22.56,31.18,47.59,50.21,[63.46,71.88,81.12,88.92,97.18,105.0,121.03,126.43,136.13,146.28,151.58,157.61,166.85,176.62,184.97,194.21],202.01,203.93,212.45,221.71,230.09,235.66,238.39,260.88,286.37,289.06,296.26,302.26]},"practica1":{"h":"1j7qrf2","a":"audio/practica1.mp3","d":64.73,"b":[0.0,2.66,15.22,18.72,20.59,25.3,31.27,37.49,41.88,49.22,52.7,54.58]},"cap4":{"h":"rqujel","a":"audio/cap4.mp3","d":324.53,"b":[0.0,3.1,11.9,14.3,27.07,30.55,45.65,52.27,56.14,61.75,67.06,88.68,101.26,103.44,107.4,111.34,119.57,122.66,127.1,132.05,137.81,143.02,148.68,153.77,162.38,170.64,177.43,189.79,196.68,199.49,213.34,230.64,233.02,242.78,248.9,258.36,267.84,280.63,303.36,306.0,310.82,316.75]},"cap5":{"h":"14xdwvi","a":"audio/cap5.mp3","d":307.13,"b":[0.0,4.18,13.03,16.85,29.42,33.89,38.28,43.99,47.64,56.28,59.38,61.9,67.9,78.24,87.62,90.86,94.06,100.92,106.82,112.99,117.72,122.62,128.42,148.13,166.61,174.98,177.72,189.31,196.7,201.26,210.77,218.4,228.7,231.02,253.2,273.24,285.46,288.14,294.58,300.0]},"cap6":{"h":"132ej4m","a":"audio/cap6.mp3","d":296.62,"b":[0.0,3.98,12.72,24.05,27.07,43.46,[53.78,61.03,75.89,80.74,96.19,105.46,113.71,119.35,126.24,141.1,160.61],169.99,171.91,181.51,190.87,197.93,200.47,214.75,234.77,247.94,264.74,275.45,278.14,284.33,290.98]},"cap7":{"h":"1lzhs4p","a":"audio/cap7.mp3","d":329.11,"b":[0.0,3.48,12.14,21.29,23.16,35.88,45.17,55.39,69.07,71.9,75.91,83.86,92.06,100.06,108.41,116.83,119.09,131.81,140.66,154.3,157.1,161.9,173.74,187.56,193.73,[204.17,211.92,220.97,229.54,237.72,251.47,259.58,268.46,277.03,285.22,298.94],306.48,309.12,314.09,322.61]},"practica2":{"h":"swrsxj","a":"audio/practica2.mp3","d":41.57,"b":[0.0,2.98,13.87,18.6,23.78,30.07,31.94]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
 <script>// Simulador mínimo para la sección Laboratorio. Amplitudes reales: alcanza para H, X, Z y CNOT.
 (function () {
   const R = Math.SQRT1_2;
