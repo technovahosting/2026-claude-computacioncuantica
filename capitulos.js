@@ -1,6 +1,6 @@
 // Capítulos con examen (mismo archivo en todos los cursos; viene de 2026-claude-computacioncuantica).
 //
-// Cada capítulo dura unos 4 minutos de narración y termina en un examen corto. El siguiente capítulo
+// Cada capítulo dura unos 5 minutos de narración y termina en un examen corto. El siguiente capítulo
 // queda cerrado hasta acertar todas las preguntas. Si fallas una, la respuesta explica por qué y
 // ofrece un repaso: lleva a la parte del capítulo que lo explica, o lo vuelve a narrar.
 //
