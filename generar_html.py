@@ -416,7 +416,7 @@ INDICE_AUDIO = AQUI / "audio" / "indice.json"     # lo crea generar_audio.py (na
 GRABADO = INDICE_AUDIO.read_text(encoding="utf-8") if INDICE_AUDIO.exists() else "{}"
 GUIONES = "<script>window.GRABADO = " + GRABADO.strip() + ";</script>\n"
 GUIONES += "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
-                   for nombre in ("laboratorio.js", "practica.js", "capitulos.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
+                   for nombre in ("laboratorio.js", "practica.js", "perfil.js", "capitulos.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
 PLANTILLA = PLANTILLA.replace("__REQUISITOS__", json.dumps(REQUISITOS)).replace("__ALIAS__", json.dumps(ALIAS))

@@ -17,6 +17,8 @@
   const CONF = window.CAPITULOS || {};
   const CLAVE = CONF.clave || "cuantica-practica";
   const GUION = /[?&]guion\b/.test(location.search);
+  // Perfil del estudiante (perfil.js): para hablarle por su nombre. Sin perfil, textos generales.
+  const P = window.perfil || { coma: () => "", g: (m, f, n) => n, montar() {} };
 
   function leer() {
     let d = {};
@@ -86,6 +88,7 @@
       const menu = document.getElementById("musica");
       if (menu) menu.click();
     }, "Música tranquila mientras estudias (elige la pista en el menú)");
+    if (!GUION) P.montar(caja);                          // "Hola, David · Mi progreso · Cambiar"
   });
 
   // ---------- Repaso: lleva a la parte del capítulo que explica la pregunta ----------
@@ -106,7 +109,7 @@
     caja.dataset.opciones.split("|").forEach(op => boton(fila, op, "", e => {
       [...fila.children].forEach(b => b.classList.toggle("elegido", b === e.currentTarget));
       const bien = op === caja.dataset.correcta;
-      resp.textContent = bien ? caja.dataset.bien : caja.dataset.mal;
+      resp.textContent = bien ? (P.coma() ? "¡Bien" + P.coma() + "! " : "") + caja.dataset.bien : caja.dataset.mal;
       if (window.narrador && window.narrador.decir) window.narrador.decir(resp.textContent, true);
       caja.dispatchEvent(new CustomEvent("respuesta", { bubbles: true, detail: { bien } }));
     }));
@@ -130,16 +133,17 @@
       const aprobado = !!leer().completas[cap];
       estado.hidden = aprobado;
       estado.textContent = aprobado ? "" : "Llevas " + bien.size + " de " + preguntas.length +
-        " respuestas correctas." + (sigue ? " Acierta todas para abrir " + titulo + "." : "");
+        " respuestas correctas" + P.coma() + "." + (sigue ? " Acierta todas para abrir " + titulo + "." : "");
       fin.hidden = !aprobado;
       fin.replaceChildren();
       if (aprobado) {
-        fin.append(crear("strong", "", "Capítulo aprobado. "));
+        fin.append(crear("strong", "", "¡Capítulo aprobado" + P.coma() + "! "));
         if (sigue) {
           const a = crear("a", "", "Sigue con " + titulo + " →");
           a.href = "#" + sigue;
           fin.append(a);
-        } else fin.append("Terminaste todos los capítulos.");
+        } else fin.append("Terminaste todos los capítulos. " +
+          P.g("¡Estás listo para el siguiente paso!", "¡Estás lista para el siguiente paso!", "¡Felicidades por terminar el curso!"));
       }
     }
 
@@ -164,14 +168,27 @@
           d.completas[cap] = true;
           guardar(d);
           if (window.narrador && window.narrador.decir)
-            window.narrador.decir(sigue ? "Capítulo aprobado. Ya puedes seguir con " + titulo + "." : "Capítulo aprobado.");
+            window.narrador.decir("Capítulo aprobado" + P.coma() + "." + (sigue ? " Ya puedes seguir con " + titulo + "." : ""));
         }
       }
       pintar();
     });
     addEventListener("hashchange", pintar);
+    addEventListener("perfil", pintar);
     pintar();
   });
+
+  // ---------- Progreso para el botón "Mi progreso" de perfil.js ----------
+  if (window.perfil && !GUION) window.perfil.progreso = () => {
+    const d = leer();
+    const caps = [...document.querySelectorAll(".examen")].map(e => {
+      const h = (e.closest("section") || document).querySelector("h1");
+      return { id: e.dataset.cap, titulo: h ? h.textContent.replace(/\s+/g, " ").trim() : e.dataset.cap };
+    });
+    const sig = caps.find(c => !d.completas[c.id]);
+    return { curso: document.title, total: caps.length, hechos: caps.filter(c => d.completas[c.id]).map(c => c.titulo),
+             siguiente: sig && { titulo: sig.titulo, enlace: location.href.split("#")[0] + "#" + sig.id } };
+  };
 
   const estilo = crear("style");
   estilo.textContent = `.cap-info { color: var(--suave); font-size: 15px; margin: -8px 0 6px; }

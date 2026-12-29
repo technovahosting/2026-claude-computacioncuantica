@@ -55,3 +55,12 @@ python generar_audio.py       # si cambió algún texto o recorrido: vuelve a gr
 - Límites conocidos: la voz del navegador se corta con la pantalla bloqueada (por eso existe la
   grabación; sin ella, la narración se pausa sola y continúa al volver). Cómo suena el audio no se
   puede comprobar en las pruebas automáticas; para probar saltos hace falta un servidor con `Range`.
+
+## Perfil del estudiante (`perfil.js`)
+
+`perfil.js` es el mismo archivo en todos los cursos (cuántica, Docker, Agentes, Laravel, Next.js, Rust e inglés).
+La primera vez pregunta nombre, correo y trato (masculino, femenino o neutro) y lo guarda **solo en el
+navegador** (`localStorage` "cursos-perfil", compartido por todos los cursos del sitio); no se envía a ningún lado.
+`capitulos.js` lo usa para hablar al estudiante por su nombre ("¡Capítulo aprobado, David!") y para el botón
+"Mi progreso" (resumen para copiar o enviar al correo o por WhatsApp). La narración grabada no dice el nombre:
+es la misma para todos. Si se cambia `perfil.js`, copiarlo igual a todos los cursos.
