@@ -1,0 +1,89 @@
+<style>
+#juegos .j-cab { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+#juegos .j-cab button { font-weight: 600; }
+.j-marcador { background: var(--papel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; margin: 0 0 22px; }
+.j-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14.5px; }
+.j-barra { height: 8px; background: var(--codigo); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.j-barra i { display: block; height: 100%; background: var(--acento); transition: width .4s; }
+.j-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin: 10px 0 26px; }
+.j-tarjeta { background: var(--papel); border: 1px solid var(--borde); border-left: 4px solid var(--borde); border-radius: 12px; padding: 12px 14px; }
+.j-tarjeta.hecho { border-left-color: #2f9e62; }
+.j-tit { font-weight: 700; margin-bottom: 6px; }
+.j-nota { font-size: 13.5px; color: var(--suave); margin-bottom: 6px; }
+.j-circ { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 8px 0; }
+.j-ket { font: 600 16px Consolas, monospace; padding: 3px 6px; border: 1.5px solid var(--borde); border-radius: 6px; }
+.j-ket.meta { border-color: #d9534f; color: #d9534f; }
+.j-cable { width: 14px; height: 2px; background: var(--suave); }
+.j-puerta { font: 700 16px Consolas, monospace; min-width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 7px; border: 2px solid #2a9d8f; background: #e3f5f2; color: #17665d; padding: 0; }
+.j-puerta.hueco { border-style: dashed; border-color: var(--acento); background: var(--acento-suave); color: var(--acento); cursor: pointer; }
+.j-puerta.hueco.puesta { border-style: solid; }
+.j-puerta.chica { min-width: 30px; height: 30px; font-size: 14px; }
+@media (prefers-color-scheme: dark) { .j-puerta { background: #173a36; color: #8fe3d6; } .j-ket.meta { color: #ff8a80; border-color: #ff8a80; } .j-tarjeta.hecho { border-left-color: #5fd08f; } }
+.j-msg { font-size: 14.5px; min-height: 22px; margin-top: 6px; }
+.j-msg.ok { color: #2f9e62; }
+.j-msg.mal { color: #c0392b; }
+@media (prefers-color-scheme: dark) { .j-msg.ok { color: #5fd08f; } .j-msg.mal { color: #ff8a80; } }
+.j-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.j-fila button { font-weight: 600; }
+.j-circ2 { display: grid; grid-auto-rows: 40px; align-items: center; margin: 4px 0 8px; overflow-x: auto; }
+.j-q { font: 13px Consolas, monospace; color: var(--suave); }
+.j-c { position: relative; height: 40px; display: grid; place-items: center; }
+.j-c::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--suave); z-index: 0; }
+.j-c > * { position: relative; z-index: 1; }
+.j-punto { width: 11px; height: 11px; border-radius: 50%; background: var(--texto); }
+.j-mas { font-size: 26px; line-height: 1; color: var(--texto); background: var(--papel); border-radius: 50%; }
+.j-vert { position: absolute !important; left: calc(50% - 1px); width: 2px; background: var(--texto); }
+.j-vert.abajo { top: 50%; height: 50%; }
+.j-vert.arriba { top: 0; height: 50%; }
+.j-medir { font-size: 15px; border: 1.5px solid var(--suave); border-radius: 5px; padding: 0 5px; background: var(--papel); }
+.j-histo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 280px; }
+.j-bar { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; cursor: pointer; }
+.j-col { width: 100%; height: 80px; background: var(--codigo); border-radius: 5px; display: flex; align-items: flex-end; overflow: hidden; }
+.j-col i { display: block; width: 100%; background: var(--acento); transition: height .35s; }
+.j-col i.medido { background: #f39c12; }
+.j-val { font: 600 13px Consolas, monospace; }
+.j-etq { font: 700 14px Consolas, monospace; }
+.j-suma { font-size: 13px; color: var(--suave); margin-top: 4px; }
+.j-caja { max-width: 640px; }
+.j-cajanegra { width: 120px; height: 80px; margin: 10px 0; border-radius: 10px; background: #1b1f27; color: #f6c343; display: grid; place-items: center; font: 700 22px Consolas, monospace; box-shadow: inset 0 0 0 3px #f6c343; }
+.j-respuestas { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; font: 600 14px Consolas, monospace; }
+.j-respuestas span { background: var(--codigo); padding: 3px 8px; border-radius: 6px; }
+.j-respuestas .j-cuant, button.j-cuant { border-color: #8e44ad; }
+.j-sopa { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; max-width: 520px; user-select: none; }
+.j-letra { aspect-ratio: 1; padding: 0; min-width: 0; font: 700 clamp(11px, 2.6vw, 16px) Consolas, monospace; border-radius: 5px; border: 1px solid var(--borde); background: var(--papel); cursor: pointer; }
+.j-letra.hallada { color: #1c2430; border-color: transparent; }
+.j-letra.inicio { outline: 3px solid var(--acento); outline-offset: -1px; }
+.j-palabras { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0 0; font: 13.5px Consolas, monospace; }
+.j-palabras .si { color: #2f9e62; text-decoration: line-through; }
+</style>
+<h1>Juegos cuánticos</h1>
+<div class="j-cab" id="j-cab"></div>
+<p>Para repasar jugando, sin apuro. Los juegos vienen del libro de actividades «Qubits para curiosos»:
+retos de lápiz y papel, pero aquí el navegador te dice al instante si acertaste. Lo que resuelvas se guarda en este navegador.</p>
+<div class="j-marcador" id="j-marcador"></div>
+
+<h2>La puerta perdida</h2>
+<p>Un saboteador borró algunas puertas. Sabes con qué estado empieza el qubit, a la izquierda, y en cuál
+termina, a la derecha y en rojo. Toca cada signo de pregunta para elegir X, Z o H.</p>
+<p class="nota">|0⟩ es el qubit en 0 y |1⟩ en 1. |+⟩ es lo que deja H sobre el 0: mitad y mitad, con las dos
+amplitudes positivas. |−⟩ también es mitad y mitad, pero con la amplitud del 1 negativa.
+Recuerda: H dos veces no hace nada, y una Z entre dos H funciona como una X.</p>
+<div class="j-grid" id="j-perdida"></div>
+
+<h2>Predice el histograma</h2>
+<p>Cada circuito empieza con los dos qubits en 0 y termina midiéndolos. Toca cada barra para darle su probabilidad
+y pulsa Comprobar. Como en todo el curso, la primera cifra es q0 y la segunda es q1.</p>
+<p class="nota">Si los qubits no se tocan, sin CNOT, analiza cada uno por separado. Si hay CNOT, sigue la
+superposición caso por caso, como en el estado de Bell.</p>
+<div class="j-grid" id="j-histo"></div>
+
+<h2>La caja negra</h2>
+<p>Una caja esconde una función de un bit. Puede ser constante, si da lo mismo para 0 y para 1, o balanceada, si da
+distinto. Una computadora clásica necesita preguntar dos veces para saberlo. El circuito de Deutsch lo sabe con una sola
+consulta: si q0 mide 0, es constante, y si mide 1, es balanceada.</p>
+<div id="j-caja"></div>
+
+<h2>Sopa de letras cuántica</h2>
+<p>Encuentra las quince palabras del curso. Pueden ir en horizontal, en vertical, en diagonal o al revés.
+Toca la primera letra y después la última. Al encontrar una, verás qué significa.</p>
+<div id="j-sopa"></div>

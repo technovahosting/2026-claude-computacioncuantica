@@ -23,6 +23,7 @@ PAGINAS = [
     ("cap6", "Cap. 6 · Entrelazamiento", "capitulos/cap6.html"),
     ("cap7", "Cap. 7 · Algoritmo de Deutsch", "capitulos/cap7.html"),
     ("practica2", "Práctica 2 · Dos qubits", "practica2.html"),
+    ("juegos", "Juegos cuánticos", "juegos.html"),
     ("diagnostico", "Por qué te atascas", "01-por-que-te-atascas.md"),
     ("ruta", "Ruta de 8 semanas", "02-ruta-8-semanas.md"),
     ("recursos", "Recursos", "03-recursos.md"),
@@ -416,7 +417,7 @@ INDICE_AUDIO = AQUI / "audio" / "indice.json"     # lo crea generar_audio.py (na
 GRABADO = INDICE_AUDIO.read_text(encoding="utf-8") if INDICE_AUDIO.exists() else "{}"
 GUIONES = "<script>window.GRABADO = " + GRABADO.strip() + ";</script>\n"
 GUIONES += "".join("<script>" + (AQUI / nombre).read_text(encoding="utf-8") + "</script>\n"
-                   for nombre in ("laboratorio.js", "practica.js", "perfil.js", "capitulos.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
+                   for nombre in ("laboratorio.js", "practica.js", "juegos.js", "perfil.js", "capitulos.js", "musica.js", "voz.js", "narracion.js", "estudio.js"))
 PLANTILLA = PLANTILLA.replace("</script>\n</body>", "</script>\n" + GUIONES + "</body>")
 PLANTILLA = re.sub(r"__I_(\w+?)__", r'<svg class="ico" aria-hidden="true"><use href="#i-\1"/></svg>', PLANTILLA)
 PLANTILLA = PLANTILLA.replace("__REQUISITOS__", json.dumps(REQUISITOS)).replace("__ALIAS__", json.dumps(ALIAS))

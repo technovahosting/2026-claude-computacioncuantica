@@ -245,6 +245,7 @@ textarea { width: 100%; font: inherit; padding: 12px; border-radius: 10px;
   <a href="#cap6">Cap. 6 · Entrelazamiento</a>
   <a href="#cap7">Cap. 7 · Algoritmo de Deutsch</a>
   <a href="#practica2">Práctica 2 · Dos qubits</a>
+  <a href="#juegos">Juegos cuánticos</a>
   <a href="#diagnostico">Por qué te atascas</a>
   <a href="#ruta">Ruta de 8 semanas</a>
   <a href="#recursos">Recursos</a>
@@ -918,6 +919,98 @@ Las reglas son las mismas que en la <a href="#practica1">Práctica 1</a>.</p>
 <h2>Qué sigue</h2>
 <p>Si resolviste los ocho, ya sabes usar todo lo de los siete capítulos.
 Sigue con la <a href="#ruta">ruta de 8 semanas</a> y con los <a href="#ejercicios">ejercicios</a> en Python.</p>
+
+</section>
+<section id="juegos">
+<style>
+#juegos .j-cab { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+#juegos .j-cab button { font-weight: 600; }
+.j-marcador { background: var(--papel); border: 1px solid var(--borde); border-radius: 12px; padding: 12px 14px; margin: 0 0 22px; }
+.j-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14.5px; }
+.j-barra { height: 8px; background: var(--codigo); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.j-barra i { display: block; height: 100%; background: var(--acento); transition: width .4s; }
+.j-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin: 10px 0 26px; }
+.j-tarjeta { background: var(--papel); border: 1px solid var(--borde); border-left: 4px solid var(--borde); border-radius: 12px; padding: 12px 14px; }
+.j-tarjeta.hecho { border-left-color: #2f9e62; }
+.j-tit { font-weight: 700; margin-bottom: 6px; }
+.j-nota { font-size: 13.5px; color: var(--suave); margin-bottom: 6px; }
+.j-circ { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 8px 0; }
+.j-ket { font: 600 16px Consolas, monospace; padding: 3px 6px; border: 1.5px solid var(--borde); border-radius: 6px; }
+.j-ket.meta { border-color: #d9534f; color: #d9534f; }
+.j-cable { width: 14px; height: 2px; background: var(--suave); }
+.j-puerta { font: 700 16px Consolas, monospace; min-width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 7px; border: 2px solid #2a9d8f; background: #e3f5f2; color: #17665d; padding: 0; }
+.j-puerta.hueco { border-style: dashed; border-color: var(--acento); background: var(--acento-suave); color: var(--acento); cursor: pointer; }
+.j-puerta.hueco.puesta { border-style: solid; }
+.j-puerta.chica { min-width: 30px; height: 30px; font-size: 14px; }
+@media (prefers-color-scheme: dark) { .j-puerta { background: #173a36; color: #8fe3d6; } .j-ket.meta { color: #ff8a80; border-color: #ff8a80; } .j-tarjeta.hecho { border-left-color: #5fd08f; } }
+.j-msg { font-size: 14.5px; min-height: 22px; margin-top: 6px; }
+.j-msg.ok { color: #2f9e62; }
+.j-msg.mal { color: #c0392b; }
+@media (prefers-color-scheme: dark) { .j-msg.ok { color: #5fd08f; } .j-msg.mal { color: #ff8a80; } }
+.j-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.j-fila button { font-weight: 600; }
+.j-circ2 { display: grid; grid-auto-rows: 40px; align-items: center; margin: 4px 0 8px; overflow-x: auto; }
+.j-q { font: 13px Consolas, monospace; color: var(--suave); }
+.j-c { position: relative; height: 40px; display: grid; place-items: center; }
+.j-c::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--suave); z-index: 0; }
+.j-c > * { position: relative; z-index: 1; }
+.j-punto { width: 11px; height: 11px; border-radius: 50%; background: var(--texto); }
+.j-mas { font-size: 26px; line-height: 1; color: var(--texto); background: var(--papel); border-radius: 50%; }
+.j-vert { position: absolute !important; left: calc(50% - 1px); width: 2px; background: var(--texto); }
+.j-vert.abajo { top: 50%; height: 50%; }
+.j-vert.arriba { top: 0; height: 50%; }
+.j-medir { font-size: 15px; border: 1.5px solid var(--suave); border-radius: 5px; padding: 0 5px; background: var(--papel); }
+.j-histo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 280px; }
+.j-bar { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; cursor: pointer; }
+.j-col { width: 100%; height: 80px; background: var(--codigo); border-radius: 5px; display: flex; align-items: flex-end; overflow: hidden; }
+.j-col i { display: block; width: 100%; background: var(--acento); transition: height .35s; }
+.j-col i.medido { background: #f39c12; }
+.j-val { font: 600 13px Consolas, monospace; }
+.j-etq { font: 700 14px Consolas, monospace; }
+.j-suma { font-size: 13px; color: var(--suave); margin-top: 4px; }
+.j-caja { max-width: 640px; }
+.j-cajanegra { width: 120px; height: 80px; margin: 10px 0; border-radius: 10px; background: #1b1f27; color: #f6c343; display: grid; place-items: center; font: 700 22px Consolas, monospace; box-shadow: inset 0 0 0 3px #f6c343; }
+.j-respuestas { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; font: 600 14px Consolas, monospace; }
+.j-respuestas span { background: var(--codigo); padding: 3px 8px; border-radius: 6px; }
+.j-respuestas .j-cuant, button.j-cuant { border-color: #8e44ad; }
+.j-sopa { display: grid; grid-template-columns: repeat(15, 1fr); gap: 2px; max-width: 520px; user-select: none; }
+.j-letra { aspect-ratio: 1; padding: 0; min-width: 0; font: 700 clamp(11px, 2.6vw, 16px) Consolas, monospace; border-radius: 5px; border: 1px solid var(--borde); background: var(--papel); cursor: pointer; }
+.j-letra.hallada { color: #1c2430; border-color: transparent; }
+.j-letra.inicio { outline: 3px solid var(--acento); outline-offset: -1px; }
+.j-palabras { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 12px 0 0; font: 13.5px Consolas, monospace; }
+.j-palabras .si { color: #2f9e62; text-decoration: line-through; }
+</style>
+<h1>Juegos cuánticos</h1>
+<div class="j-cab" id="j-cab"></div>
+<p>Para repasar jugando, sin apuro. Los juegos vienen del libro de actividades «Qubits para curiosos»:
+retos de lápiz y papel, pero aquí el navegador te dice al instante si acertaste. Lo que resuelvas se guarda en este navegador.</p>
+<div class="j-marcador" id="j-marcador"></div>
+
+<h2>La puerta perdida</h2>
+<p>Un saboteador borró algunas puertas. Sabes con qué estado empieza el qubit, a la izquierda, y en cuál
+termina, a la derecha y en rojo. Toca cada signo de pregunta para elegir X, Z o H.</p>
+<p class="nota">|0⟩ es el qubit en 0 y |1⟩ en 1. |+⟩ es lo que deja H sobre el 0: mitad y mitad, con las dos
+amplitudes positivas. |−⟩ también es mitad y mitad, pero con la amplitud del 1 negativa.
+Recuerda: H dos veces no hace nada, y una Z entre dos H funciona como una X.</p>
+<div class="j-grid" id="j-perdida"></div>
+
+<h2>Predice el histograma</h2>
+<p>Cada circuito empieza con los dos qubits en 0 y termina midiéndolos. Toca cada barra para darle su probabilidad
+y pulsa Comprobar. Como en todo el curso, la primera cifra es q0 y la segunda es q1.</p>
+<p class="nota">Si los qubits no se tocan, sin CNOT, analiza cada uno por separado. Si hay CNOT, sigue la
+superposición caso por caso, como en el estado de Bell.</p>
+<div class="j-grid" id="j-histo"></div>
+
+<h2>La caja negra</h2>
+<p>Una caja esconde una función de un bit. Puede ser constante, si da lo mismo para 0 y para 1, o balanceada, si da
+distinto. Una computadora clásica necesita preguntar dos veces para saberlo. El circuito de Deutsch lo sabe con una sola
+consulta: si q0 mide 0, es constante, y si mide 1, es balanceada.</p>
+<div id="j-caja"></div>
+
+<h2>Sopa de letras cuántica</h2>
+<p>Encuentra las quince palabras del curso. Pueden ir en horizontal, en vertical, en diagonal o al revés.
+Toca la primera letra y después la última. Al encontrar una, verás qué significa.</p>
+<div id="j-sopa"></div>
 
 </section>
 <section id="diagnostico">
@@ -1779,7 +1872,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   });
 }));
 </script>
-<script>window.GRABADO = {"inicio":{"h":"6smq5l","a":"audio/inicio.mp3","d":205.08,"b":[0.0,4.82,18.41,23.04,39.26,42.43,47.54,67.18,69.05,72.22,82.49,91.3,99.53,110.14,114.86,121.68,126.48,129.6,134.21,138.65,142.37,147.14,149.52,155.62,161.88,167.93,170.33,188.14,191.3]},"cap1":{"h":"1mr0gf8","a":"audio/cap1.mp3","d":322.51,"b":[0.0,3.12,12.17,31.49,33.74,51.29,60.5,62.5,64.92,73.75,82.13,86.86,89.06,96.14,105.53,114.98,132.98,146.21,[154.58,162.67,170.14,175.78,183.31,193.46,202.7,214.08],230.11,232.58,260.81,277.46,299.04,301.66,305.62,315.7]},"cap2":{"h":"1v3m60j","a":"audio/cap2.mp3","d":317.5,"b":[0.0,2.98,11.66,14.57,23.35,26.26,32.35,48.74,52.63,[65.06,69.34,78.58,85.27,95.04,102.38,106.06,112.08,121.32,137.35,147.05],153.31,168.02,171.17,175.78,195.74,207.79,227.59,231.48,244.94,247.27,253.32,258.7,270.48,279.74,297.58,300.22,308.02,312.24]},"cap3":{"h":"1xici5c","a":"audio/cap3.mp3","d":308.74,"b":[0.0,3.34,11.83,22.56,31.18,47.59,50.21,[63.46,71.88,81.12,88.92,97.18,105.0,121.03,126.43,136.13,146.28,151.58,157.61,166.85,176.62,184.97,194.21],202.01,203.93,212.45,221.71,230.09,235.66,238.39,260.88,286.37,289.06,296.26,302.26]},"practica1":{"h":"1j7qrf2","a":"audio/practica1.mp3","d":64.73,"b":[0.0,2.66,15.22,18.72,20.59,25.3,31.27,37.49,41.88,49.22,52.7,54.58]},"cap4":{"h":"rqujel","a":"audio/cap4.mp3","d":324.53,"b":[0.0,3.1,11.9,14.3,27.07,30.55,45.65,52.27,56.14,61.75,67.06,88.68,101.26,103.44,107.4,111.34,119.57,122.66,127.1,132.05,137.81,143.02,148.68,153.77,162.38,170.64,177.43,189.79,196.68,199.49,213.34,230.64,233.02,242.78,248.9,258.36,267.84,280.63,303.36,306.0,310.82,316.75]},"cap5":{"h":"14xdwvi","a":"audio/cap5.mp3","d":307.13,"b":[0.0,4.18,13.03,16.85,29.42,33.89,38.28,43.99,47.64,56.28,59.38,61.9,67.9,78.24,87.62,90.86,94.06,100.92,106.82,112.99,117.72,122.62,128.42,148.13,166.61,174.98,177.72,189.31,196.7,201.26,210.77,218.4,228.7,231.02,253.2,273.24,285.46,288.14,294.58,300.0]},"cap6":{"h":"132ej4m","a":"audio/cap6.mp3","d":296.62,"b":[0.0,3.98,12.72,24.05,27.07,43.46,[53.78,61.03,75.89,80.74,96.19,105.46,113.71,119.35,126.24,141.1,160.61],169.99,171.91,181.51,190.87,197.93,200.47,214.75,234.77,247.94,264.74,275.45,278.14,284.33,290.98]},"cap7":{"h":"1lzhs4p","a":"audio/cap7.mp3","d":329.11,"b":[0.0,3.48,12.14,21.29,23.16,35.88,45.17,55.39,69.07,71.9,75.91,83.86,92.06,100.06,108.41,116.83,119.09,131.81,140.66,154.3,157.1,161.9,173.74,187.56,193.73,[204.17,211.92,220.97,229.54,237.72,251.47,259.58,268.46,277.03,285.22,298.94],306.48,309.12,314.09,322.61]},"practica2":{"h":"swrsxj","a":"audio/practica2.mp3","d":41.57,"b":[0.0,2.98,13.87,18.6,23.78,30.07,31.94]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
+<script>window.GRABADO = {"inicio":{"h":"6smq5l","a":"audio/inicio.mp3","d":205.08,"b":[0.0,4.82,18.41,23.04,39.26,42.43,47.54,67.18,69.05,72.22,82.49,91.3,99.53,110.14,114.86,121.68,126.48,129.6,134.21,138.65,142.37,147.14,149.52,155.62,161.88,167.93,170.33,188.14,191.3]},"cap1":{"h":"1mr0gf8","a":"audio/cap1.mp3","d":322.51,"b":[0.0,3.12,12.17,31.49,33.74,51.29,60.5,62.5,64.92,73.75,82.13,86.86,89.06,96.14,105.53,114.98,132.98,146.21,[154.58,162.67,170.14,175.78,183.31,193.46,202.7,214.08],230.11,232.58,260.81,277.46,299.04,301.66,305.62,315.7]},"cap2":{"h":"1v3m60j","a":"audio/cap2.mp3","d":317.5,"b":[0.0,2.98,11.66,14.57,23.35,26.26,32.35,48.74,52.63,[65.06,69.34,78.58,85.27,95.04,102.38,106.06,112.08,121.32,137.35,147.05],153.31,168.02,171.17,175.78,195.74,207.79,227.59,231.48,244.94,247.27,253.32,258.7,270.48,279.74,297.58,300.22,308.02,312.24]},"cap3":{"h":"1xici5c","a":"audio/cap3.mp3","d":308.74,"b":[0.0,3.34,11.83,22.56,31.18,47.59,50.21,[63.46,71.88,81.12,88.92,97.18,105.0,121.03,126.43,136.13,146.28,151.58,157.61,166.85,176.62,184.97,194.21],202.01,203.93,212.45,221.71,230.09,235.66,238.39,260.88,286.37,289.06,296.26,302.26]},"practica1":{"h":"1j7qrf2","a":"audio/practica1.mp3","d":64.73,"b":[0.0,2.66,15.22,18.72,20.59,25.3,31.27,37.49,41.88,49.22,52.7,54.58]},"cap4":{"h":"rqujel","a":"audio/cap4.mp3","d":324.53,"b":[0.0,3.1,11.9,14.3,27.07,30.55,45.65,52.27,56.14,61.75,67.06,88.68,101.26,103.44,107.4,111.34,119.57,122.66,127.1,132.05,137.81,143.02,148.68,153.77,162.38,170.64,177.43,189.79,196.68,199.49,213.34,230.64,233.02,242.78,248.9,258.36,267.84,280.63,303.36,306.0,310.82,316.75]},"cap5":{"h":"14xdwvi","a":"audio/cap5.mp3","d":307.13,"b":[0.0,4.18,13.03,16.85,29.42,33.89,38.28,43.99,47.64,56.28,59.38,61.9,67.9,78.24,87.62,90.86,94.06,100.92,106.82,112.99,117.72,122.62,128.42,148.13,166.61,174.98,177.72,189.31,196.7,201.26,210.77,218.4,228.7,231.02,253.2,273.24,285.46,288.14,294.58,300.0]},"cap6":{"h":"132ej4m","a":"audio/cap6.mp3","d":296.62,"b":[0.0,3.98,12.72,24.05,27.07,43.46,[53.78,61.03,75.89,80.74,96.19,105.46,113.71,119.35,126.24,141.1,160.61],169.99,171.91,181.51,190.87,197.93,200.47,214.75,234.77,247.94,264.74,275.45,278.14,284.33,290.98]},"cap7":{"h":"1lzhs4p","a":"audio/cap7.mp3","d":329.11,"b":[0.0,3.48,12.14,21.29,23.16,35.88,45.17,55.39,69.07,71.9,75.91,83.86,92.06,100.06,108.41,116.83,119.09,131.81,140.66,154.3,157.1,161.9,173.74,187.56,193.73,[204.17,211.92,220.97,229.54,237.72,251.47,259.58,268.46,277.03,285.22,298.94],306.48,309.12,314.09,322.61]},"practica2":{"h":"swrsxj","a":"audio/practica2.mp3","d":41.57,"b":[0.0,2.98,13.87,18.6,23.78,30.07,31.94]},"juegos":{"h":"6tl1kt","a":"audio/juegos.mp3","d":124.3,"b":[0.0,2.21,17.54,19.75,33.98,54.67,57.0,71.09,82.97,85.01,107.71,110.23]},"diagnostico":{"h":"1m2th2n","a":"audio/diagnostico.mp3","d":293.52,"b":[0.0,3.46,14.59,16.92,20.86,41.47,56.71,61.63,74.4,80.64,84.72,98.78,109.44,112.73,119.11,132.17,135.91,148.13,156.46,160.18,171.6,181.63,187.9,203.06,215.42,227.78,230.11,233.35,239.57,244.1,249.29,255.82,263.47,265.85,271.49,277.63,283.87,287.93]},"ruta":{"h":"kyhkq1","a":"audio/ruta.mp3","d":276.41,"b":[0.0,2.5,7.73,25.85,30.86,34.18,42.94,50.95,56.3,65.3,68.74,77.23,85.22,92.54,99.19,102.98,112.27,117.6,123.91,129.89,132.98,141.48,150.02,155.83,163.27,167.04,174.86,180.7,185.14,191.3,194.42,203.02,208.27,212.16,214.82,219.48,227.26,232.75,236.16,242.64,245.14,251.95,255.41,262.18,264.6]},"recursos":{"h":"p2opgn","a":"audio/recursos.mp3","d":294.12,"b":[0.0,3.94,11.62,23.06,27.07,31.75,46.2,59.11,68.3,78.89,83.23,87.91,108.53,124.06,136.85,145.37,148.78,151.99,162.14,170.52,179.02,181.85,190.94,200.18,207.67,213.86,225.12,231.98,234.17,238.7,243.74,246.82,251.18,255.89,258.34,262.44,267.79,271.44,276.19,281.09,284.95,288.19]},"chuleta":{"h":"xvcoox","a":"audio/chuleta.mp3","d":274.85,"b":[0.0,4.75,10.73,15.12,19.32,26.16,30.98,37.08,47.11,60.31,64.87,68.95,80.04,86.86,99.62,105.19,113.14,119.33,130.08,136.66,141.5,147.46,166.25,171.86,175.58,179.26,186.24,195.34,200.62,207.1,210.26,214.82,219.89,225.72,238.87,246.34,253.06,258.36,261.48]},"ejercicios":{"h":"1vc3r8v","a":"audio/ejercicios.mp3","d":45.82,"b":[0.0,1.97,15.36,22.15,29.06,37.1,41.4]},"progreso":{"h":"u9402d","a":"audio/progreso.mp3","d":89.88,"b":[0.0,1.87,6.02,7.85,16.8,25.99,34.9,43.03,49.42,53.95,57.91,62.69,65.64,72.22,74.52,81.6,81.6,83.5]}};</script>
 <script>// Simulador mínimo para la sección Laboratorio. Amplitudes reales: alcanza para H, X, Z y CNOT.
 (function () {
   const R = Math.SQRT1_2;
@@ -2460,6 +2553,434 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   }
 
   MODULOS.forEach(modulo);
+})();
+</script>
+<script>// Juegos cuánticos (página #juegos), basados en el libro de actividades «Qubits para curiosos»:
+// la puerta perdida, predice el histograma, la caja negra (Deutsch) y la sopa de letras.
+// Los datos y el simulador son funciones puras: se prueban con Node (module.exports).
+// Lo que cambia al jugar va en <div>/<button>/<span> (nunca h1-h3, p, li ni tr) para que la narración
+// grabada de la página siga coincidiendo.
+(function () {
+  const R = Math.SQRT1_2;
+  const M = { H: [[R, R], [R, -R]], X: [[0, 1], [1, 0]], Z: [[1, 0], [0, -1]] };
+  const KET = { "0": [1, 0], "1": [0, 1], "+": [R, R], "-": [R, -R] };
+  const NOMBRE_KET = { "0": "|0⟩", "1": "|1⟩", "+": "|+⟩", "-": "|−⟩" };
+
+  // ---------- Simulador (1 o 2 qubits; q0 es la primera cifra, como en el curso) ----------
+  const limpiar = v => v.map(x => (Math.abs(x) < 1e-12 ? 0 : x));
+  function puerta1(v, g) { const m = M[g]; return limpiar([m[0][0] * v[0] + m[0][1] * v[1], m[1][0] * v[0] + m[1][1] * v[1]]); }
+  function puerta2(v, g, q) {                 // v = [a00, a01, a10, a11], q = 0 o 1
+    const s = [0, 0, 0, 0], m = M[g], bit = q === 0 ? 2 : 1;
+    for (let i = 0; i < 4; i++) { const b = i & bit ? 1 : 0; for (let nb = 0; nb < 2; nb++) s[nb ? i | bit : i & ~bit] += m[nb][b] * v[i]; }
+    return limpiar(s);
+  }
+  const cnot = v => [v[0], v[1], v[3], v[2]];  // control q0, objetivo q1
+  // Igual salvo un signo global (que no se puede medir).
+  const igual = (a, b) => [1, -1].some(s => a.every((x, i) => Math.abs(x - s * b[i]) < 1e-9));
+  function queKet(v) { for (const k in KET) if (igual(v, KET[k])) return k; return null; }
+
+  // ---------- 1. La puerta perdida ----------
+  // pasos: puertas fijas ("H") o huecos ("?"). solo: puertas permitidas en los huecos.
+  const PERDIDA = [
+    { ini: "0", fin: "1", pasos: ["?"] },
+    { ini: "+", fin: "-", pasos: ["?"] },
+    { ini: "0", fin: "1", pasos: ["H", "?", "H"] },
+    { ini: "0", fin: "-", pasos: ["?", "?"], nota: "Tiene dos soluciones distintas: ¡encuentra ambas!" },
+    { ini: "1", fin: "-", pasos: ["?"] },
+    { ini: "0", fin: "0", pasos: ["H", "?", "H"], nota: "Ojo: H·H no hace nada, y la puerta no puede faltar." },
+    { ini: "0", fin: "1", pasos: ["?", "?", "?"], solo: ["H", "Z"], nota: "Solo puedes usar H y Z. ¿Por qué funciona tu respuesta?" }
+  ];
+  function correr(ini, pasos) { return pasos.reduce((v, g) => puerta1(v, g), KET[ini]); }
+  function soluciones(r) {
+    const op = r.solo || ["X", "Z", "H"], huecos = r.pasos.filter(p => p === "?").length, out = [];
+    (function va(elegidas) {
+      if (elegidas.length === huecos) {
+        let k = 0; const pasos = r.pasos.map(p => (p === "?" ? elegidas[k++] : p));
+        if (queKet(correr(r.ini, pasos)) === r.fin) out.push(elegidas.join(""));
+        return;
+      }
+      op.forEach(g => va(elegidas.concat(g)));
+    })([]);
+    return out;
+  }
+
+  // ---------- 2. Predice el histograma ----------
+  // Cada paso: { q0: "H" } , { q1: "X" }, { q0: "X", q1: "H" } o "CNOT".
+  const HISTO = [
+    { nombre: "A", pasos: [{ q0: "X" }] },
+    { nombre: "B", pasos: [{ q0: "H" }] },
+    { nombre: "C", pasos: [{ q0: "H" }, "CNOT"] },
+    { nombre: "D", pasos: [{ q0: "X" }, "CNOT"] },
+    { nombre: "E", pasos: [{ q1: "X" }, "CNOT"] },
+    { nombre: "F", pasos: [{ q0: "H", q1: "H" }] },
+    { nombre: "G", pasos: [{ q0: "H" }, "CNOT", { q1: "X" }] },
+    { nombre: "H", pasos: [{ q0: "X", q1: "H" }] }
+  ];
+  function estado2(pasos) {
+    return pasos.reduce((v, p) => {
+      if (p === "CNOT") return cnot(v);
+      if (p.q0) v = puerta2(v, p.q0, 0);
+      if (p.q1) v = puerta2(v, p.q1, 1);
+      return v;
+    }, [1, 0, 0, 0]);
+  }
+  const probs = v => v.map(a => Math.round(a * a * 100));
+
+  // ---------- 3. La caja negra (Deutsch) ----------
+  const CAJAS = [
+    { f: x => 0, txt: "f(x) = 0", tipo: "constante" },
+    { f: x => 1, txt: "f(x) = 1", tipo: "constante" },
+    { f: x => x, txt: "f(x) = x", tipo: "balanceada" },
+    { f: x => 1 - x, txt: "f(x) = NOT x", tipo: "balanceada" }
+  ];
+  function deutsch(f) {                       // X en q1, H en ambos, oráculo, H en q0: medir q0
+    let v = [1, 0, 0, 0];
+    v = puerta2(v, "X", 1); v = puerta2(v, "H", 0); v = puerta2(v, "H", 1);
+    const s = [0, 0, 0, 0];
+    for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) s[2 * x + (y ^ f(x))] += v[2 * x + y];
+    v = puerta2(s, "H", 0);
+    const p1 = v[2] * v[2] + v[3] * v[3];
+    return p1 > .5 ? 1 : 0;                   // es determinista: 0 o 1 con probabilidad 100 %
+  }
+
+  // ---------- 4. Sopa de letras ----------
+  const SOPA = ["OTNEIMAZALERTNE", "OEBMPXTRORESERR", "APPUERTAFUAEFEQ", "USUPERPOSICIOND", "SBLXRQHRBSQDSBH",
+    "GMIBIDARPESAECP", "LEUSRUDRGZLISPR", "SDKQQRATONCLTHF", "ZIRUISMGPEIOADA", "TCNBPLACXHRODCS",
+    "GIXIJDREZVCXOME", "EOITEPDHDNUQFXH", "FNZORNLDUTILPMA", "OORACULOGMTLCMA", "LSPPZHCOLBOANLR"];
+  const PALABRAS = {
+    AMPLITUD: "Número (α o β) cuyo cuadrado da la probabilidad.",
+    BELL: "Estado entrelazado (|00⟩ + |11⟩)/√2.",
+    BLOCH: "Esfera para visualizar un qubit.",
+    CIRCUITO: "Secuencia de puertas que termina con una medición.",
+    CNOT: "Puerta de dos qubits: NOT condicionado.",
+    ENTRELAZAMIENTO: "Correlación cuántica entre qubits.",
+    ESTADO: "Lo que describe al qubit: sus amplitudes.",
+    FASE: "Signo o ángulo de una amplitud; se nota con interferencia.",
+    HADAMARD: "Puerta H: crea superposiciones 50/50.",
+    MEDICION: "Lectura del qubit; destruye la superposición.",
+    ORACULO: "Caja negra que codifica una función.",
+    PUERTA: "Operación sobre uno o más qubits.",
+    QISKIT: "Biblioteca de Python para circuitos cuánticos.",
+    QUBIT: "Unidad básica de información cuántica.",
+    SUPERPOSICION: "Combinación α|0⟩ + β|1⟩ de estados."
+  };
+  // Letras entre dos casillas en línea recta (horizontal, vertical o diagonal); null si no están alineadas.
+  function linea(a, b) {
+    const df = b[0] - a[0], dc = b[1] - a[1], n = Math.max(Math.abs(df), Math.abs(dc));
+    if (!(df === 0 || dc === 0 || Math.abs(df) === Math.abs(dc))) return null;
+    const sf = Math.sign(df), sc = Math.sign(dc), celdas = [];
+    for (let k = 0; k <= n; k++) celdas.push([a[0] + sf * k, a[1] + sc * k]);
+    return celdas;
+  }
+  function palabraEn(celdas) {
+    const w = celdas.map(([f, c]) => SOPA[f][c]).join(""), r = w.split("").reverse().join("");
+    return PALABRAS[w] ? w : PALABRAS[r] ? r : null;
+  }
+
+  const DATOS = { KET, PERDIDA, HISTO, CAJAS, SOPA, PALABRAS, correr, queKet, soluciones, estado2, probs, deutsch, linea, palabraEn };
+  if (typeof module !== "undefined") module.exports = DATOS;
+  if (typeof document === "undefined") return;
+
+  // =====================================================================================
+  // Pantalla
+  // =====================================================================================
+  const CLAVE = "cc-juegos";
+  const leer = () => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } };
+  const est = Object.assign({ perdida: {}, histo: {}, sopa: [], caja: { mejor: 0, partidas: 0 } }, leer());
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(est)); } catch (e) {} };
+  const P = () => window.perfil || { coma: () => "", nombre: () => "" };
+  const el = (tag, attrs, hijos) => {
+    const e = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => {
+      if (v === null || v === undefined) return;
+      if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
+    });
+    (hijos || []).forEach(h => h && e.append(h));
+    return e;
+  };
+  const bien = t => "¡Bien" + P().coma() + "! " + t;
+
+  // Pequeños sonidos (si la música está apagada, igual suenan bajito).
+  let ctx = null;
+  function tono(f, d, r) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + (r || 0);
+      o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d);
+    } catch (e) {}
+  }
+  const acierto = () => [523, 659, 784].forEach((f, i) => tono(f, .25, i * .09));
+  const fallo = () => tono(196, .3);
+
+  function marcador() {
+    const caja = document.getElementById("j-marcador");
+    if (!caja) return;
+    const p = Object.keys(est.perdida).length, h = Object.keys(est.histo).length, s = est.sopa.length;
+    const total = p + h + s + (est.caja.mejor >= 5 ? 1 : 0), max = PERDIDA.length + HISTO.length + 15 + 1;
+    caja.innerHTML = "";
+    caja.append(
+      el("div", { class: "j-chips" }, [
+        el("span", { text: "🧩 Puerta perdida " + p + "/" + PERDIDA.length }),
+        el("span", { text: "📊 Histogramas " + h + "/" + HISTO.length }),
+        el("span", { text: "📦 Caja negra: récord " + est.caja.mejor + "/5" }),
+        el("span", { text: "🔤 Sopa " + s + "/15" })
+      ]),
+      el("div", { class: "j-barra", title: total + " de " + max }, [el("i", { style: "width:" + Math.round(100 * total / max) + "%" })])
+    );
+  }
+
+  // ---------- Dibujo de un circuito de 1 qubit ----------
+  function ket(k, cls) { return el("span", { class: "j-ket " + (cls || ""), text: NOMBRE_KET[k] }); }
+
+  function montarPerdida(caja) {
+    caja.innerHTML = "";
+    PERDIDA.forEach((r, i) => {
+      const elegidas = r.pasos.map(p => (p === "?" ? null : p));
+      const op = r.solo || ["X", "Z", "H"];
+      const msg = el("div", { class: "j-msg", "aria-live": "polite" });
+      const fila = el("div", { class: "j-circ" });
+      const tarjeta = el("div", { class: "j-tarjeta" + (est.perdida[i] ? " hecho" : "") }, [
+        el("div", { class: "j-tit", text: (i === PERDIDA.length - 1 ? "★ Desafío extra" : "Reto " + (i + 1)) + (est.perdida[i] ? " ✓" : "") }),
+        r.nota ? el("div", { class: "j-nota", text: r.nota }) : null,
+        fila, msg
+      ]);
+      function pintar() {
+        fila.innerHTML = "";
+        fila.append(ket(r.ini));
+        r.pasos.forEach((p, k) => {
+          fila.append(el("span", { class: "j-cable" }));
+          if (p !== "?") fila.append(el("span", { class: "j-puerta fija", text: p }));
+          else fila.append(el("button", { type: "button", class: "j-puerta hueco" + (elegidas[k] ? " puesta" : ""), text: elegidas[k] || "?",
+            "aria-label": "Hueco " + (k + 1) + ": " + (elegidas[k] || "vacío") + ". Toca para cambiar",
+            onclick: () => { const a = op.indexOf(elegidas[k]); elegidas[k] = op[(a + 1) % op.length]; pintar(); revisar(); } }));
+        });
+        fila.append(el("span", { class: "j-cable" }), ket(r.fin, "meta"));
+      }
+      function revisar() {
+        if (elegidas.some(x => !x)) { msg.textContent = "Toca cada ? para elegir: " + op.join(", ") + "."; msg.className = "j-msg"; return; }
+        const k = queKet(correr(r.ini, elegidas));
+        if (k === r.fin) {
+          const clave = elegidas.filter((x, j) => r.pasos[j] === "?").join("");
+          const prev = est.perdida[i] || [];
+          if (prev.indexOf(clave) < 0) { est.perdida[i] = prev.concat(clave); guardar(); marcador(); }
+          const sols = soluciones(r), faltan = sols.filter(s => est.perdida[i].indexOf(s) < 0);
+          msg.textContent = bien("Llega a " + NOMBRE_KET[r.fin] + ".") + (faltan.length ? " Hay otra solución más: ¿la encuentras?" : sols.length > 1 ? " Encontraste las " + sols.length + " soluciones." : "");
+          msg.className = "j-msg ok"; tarjeta.classList.add("hecho");
+          tarjeta.querySelector(".j-tit").textContent = (i === PERDIDA.length - 1 ? "★ Desafío extra" : "Reto " + (i + 1)) + " ✓";
+          acierto();
+        } else {
+          msg.textContent = "Con esas puertas termina en " + (k ? NOMBRE_KET[k] : "otro estado") + ", no en " + NOMBRE_KET[r.fin] + ". Prueba otra.";
+          msg.className = "j-msg mal"; fallo();
+        }
+      }
+      pintar();
+      msg.textContent = "Toca cada ? para elegir: " + op.join(", ") + ".";
+      caja.append(tarjeta);
+    });
+  }
+
+  // ---------- Circuito de 2 qubits en HTML ----------
+  function circuito2(pasos) {
+    const c = el("div", { class: "j-circ2", style: "grid-template-columns: 44px repeat(" + (pasos.length + 1) + ", 46px)" });
+    ["q0", "q1"].forEach((q, fila) => {
+      c.append(el("span", { class: "j-q", text: q + " 0" }));
+      pasos.forEach(p => {
+        const celda = el("span", { class: "j-c" });
+        if (p === "CNOT") celda.append(el("span", { class: fila === 0 ? "j-punto" : "j-mas", text: fila === 0 ? "" : "⊕" }), el("span", { class: "j-vert " + (fila === 0 ? "abajo" : "arriba") }));
+        else if (p[q]) celda.append(el("span", { class: "j-puerta fija chica", text: p[q] }));
+        c.append(celda);
+      });
+      c.append(el("span", { class: "j-c" }, [el("span", { class: "j-medir", text: "◠", title: "medir" })]));
+    });
+    return c;
+  }
+
+  const OPC = [0, 25, 50, 75, 100];
+  function montarHisto(caja) {
+    caja.innerHTML = "";
+    HISTO.forEach((h, i) => {
+      const real = probs(estado2(h.pasos));
+      const tuyo = est.histo[i] ? real.slice() : [0, 0, 0, 0];
+      const msg = el("div", { class: "j-msg", "aria-live": "polite" });
+      const barras = el("div", { class: "j-histo" });
+      const suma = el("div", { class: "j-suma" });
+      const tarjeta = el("div", { class: "j-tarjeta" + (est.histo[i] ? " hecho" : "") }, [
+        el("div", { class: "j-tit", text: "Circuito " + h.nombre + (est.histo[i] ? " ✓" : "") }),
+        circuito2(h.pasos), barras, suma,
+        el("div", { class: "j-fila" }, [
+          el("button", { type: "button", text: "Comprobar", onclick: comprobar }),
+          el("button", { type: "button", text: "Medir 100 veces", onclick: medir })
+        ]),
+        msg
+      ]);
+      function pintar(conteos) {
+        barras.innerHTML = "";
+        ["00", "01", "10", "11"].forEach((r, k) => {
+          const alto = conteos ? conteos[k] : tuyo[k];
+          barras.append(el("button", { type: "button", class: "j-bar", "aria-label": r + ": " + tuyo[k] + " %. Toca para cambiar",
+            onclick: () => { tuyo[k] = OPC[(OPC.indexOf(tuyo[k]) + 1) % OPC.length]; pintar(); } }, [
+            el("span", { class: "j-val", text: conteos ? conteos[k] : tuyo[k] + " %" }),
+            el("span", { class: "j-col" }, [el("i", { class: conteos ? "medido" : "", style: "height:" + alto + "%" })]),
+            el("span", { class: "j-etq", text: r })
+          ]));
+        });
+        const s = tuyo.reduce((a, b) => a + b, 0);
+        suma.textContent = conteos ? "Así salió al medir 100 veces (cambia en cada intento)." : "Suma: " + s + " %" + (s === 100 ? " ✓" : " (debe dar 100 %)");
+      }
+      function comprobar() {
+        if (tuyo.every((x, k) => x === real[k])) {
+          if (!est.histo[i]) { est.histo[i] = 1; guardar(); marcador(); }
+          tarjeta.classList.add("hecho"); tarjeta.querySelector(".j-tit").textContent = "Circuito " + h.nombre + " ✓";
+          msg.textContent = bien(explica(real)); msg.className = "j-msg ok"; acierto();
+        } else {
+          const s = tuyo.reduce((a, b) => a + b, 0);
+          msg.textContent = s !== 100 ? "Las probabilidades deben sumar 100 %." : "Todavía no. Sigue el circuito paso a paso: ¿qué hace cada puerta con q0 y con q1?";
+          msg.className = "j-msg mal"; fallo();
+        }
+      }
+      function medir() {
+        const v = estado2(h.pasos), c = [0, 0, 0, 0];
+        for (let n = 0; n < 100; n++) { let r = Math.random(), a = 0; for (let k = 0; k < 4; k++) { a += v[k] * v[k]; if (r < a || k === 3) { c[k]++; break; } } }
+        pintar(c); tono(440, .12);
+        setTimeout(() => pintar(), 2600);
+      }
+      pintar();
+      caja.append(tarjeta);
+    });
+  }
+  function explica(p) {
+    const salen = ["00", "01", "10", "11"].filter((r, k) => p[k] > 0);
+    if (salen.length === 1) return "Siempre sale " + salen[0] + ".";
+    if (salen.length === 4) return "Los cuatro resultados salen por igual: cada qubit va por su lado.";
+    const [a, b] = salen;
+    const coinciden = (a === "00" && b === "11") || (a === "01" && b === "10");
+    return "Mitad " + a + " y mitad " + b + "." + (coinciden ? " Los dos qubits están entrelazados: " + (a === "00" ? "siempre coinciden." : "siempre son distintos.") : "");
+  }
+
+  // ---------- La caja negra ----------
+  function montarCaja(caja) {
+    let ronda = 0, aciertos = 0, consultas = 0, cajaActual = null, usadas = [], cuantica = false;
+    const zona = el("div", { class: "j-tarjeta j-caja" });
+    caja.innerHTML = "";
+    caja.append(zona);
+    function nueva() {
+      if (ronda === 5) return fin();
+      ronda++; cajaActual = CAJAS[Math.floor(Math.random() * 4)]; usadas = []; cuantica = false;
+      pintar("Ronda " + ronda + " de 5. Hay una caja nueva. ¿Es constante o balanceada?");
+    }
+    function pintar(texto, tipo) {
+      zona.innerHTML = "";
+      zona.append(
+        el("div", { class: "j-tit", text: "📦 Ronda " + ronda + "/5 · Aciertos: " + aciertos + " · Consultas usadas: " + consultas }),
+        el("div", { class: "j-cajanegra", text: "f ?" }),
+        el("div", { class: "j-fila" }, [
+          el("button", { type: "button", text: "Clásica: preguntar f(0)", disabled: usadas.indexOf(0) >= 0 || cuantica ? "" : null, onclick: () => clasica(0) }),
+          el("button", { type: "button", text: "Clásica: preguntar f(1)", disabled: usadas.indexOf(1) >= 0 || cuantica ? "" : null, onclick: () => clasica(1) }),
+          el("button", { type: "button", class: "j-cuant", text: "⚛ Circuito de Deutsch (1 consulta)", disabled: cuantica || usadas.length ? "" : null, onclick: () => cuant() })
+        ]),
+        el("div", { class: "j-respuestas" }, usadas.map(x => el("span", { text: "f(" + x + ") = " + cajaActual.f(x) }))
+          .concat(cuantica ? [el("span", { class: "j-cuant", text: "q0 midió " + deutsch(cajaActual.f) }) ] : [])),
+        el("div", { class: "j-fila" }, [
+          el("button", { type: "button", class: "j-decidir", text: "Es constante", onclick: () => decidir("constante") }),
+          el("button", { type: "button", class: "j-decidir", text: "Es balanceada", onclick: () => decidir("balanceada") })
+        ]),
+        el("div", { class: "j-msg " + (tipo || ""), "aria-live": "polite", text: texto })
+      );
+    }
+    function clasica(x) { usadas.push(x); consultas++; tono(330, .1); pintar("La caja respondió f(" + x + ") = " + cajaActual.f(x) + "." + (usadas.length === 1 ? " Con una sola respuesta clásica todavía no se puede saber." : "")); }
+    function cuant() { cuantica = true; consultas++; tono(660, .15); const m = deutsch(cajaActual.f); pintar("El circuito consultó la caja una vez y q0 midió " + m + ". Recuerda: 0 → constante, 1 → balanceada."); }
+    function decidir(t) {
+      if (!usadas.length && !cuantica) { pintar("Primero consulta la caja: adivinar al azar no vale.", "mal"); return; }
+      const ok = t === cajaActual.tipo;
+      if (ok) { aciertos++; acierto(); } else fallo();
+      const txt = (ok ? "✓ Correcto: " : "✗ No: ") + "la caja era " + cajaActual.txt + ", " + cajaActual.tipo + ".";
+      zona.querySelectorAll("button").forEach(b => (b.disabled = true));
+      zona.append(el("div", { class: "j-fila" }, [el("button", { type: "button", class: "j-sig", text: ronda < 5 ? "Siguiente caja →" : "Ver resultado", onclick: nueva })]));
+      const m = zona.querySelector(".j-msg"); m.textContent = txt; m.className = "j-msg " + (ok ? "ok" : "mal");
+    }
+    function fin() {
+      est.caja.partidas++;
+      if (aciertos > est.caja.mejor) est.caja.mejor = aciertos;
+      guardar(); marcador();
+      zona.innerHTML = "";
+      const ventaja = aciertos === 5 && consultas === 5;
+      zona.append(
+        el("div", { class: "j-tit", text: "Resultado: " + aciertos + " de 5 cajas, con " + consultas + " consultas" }),
+        el("div", { class: "j-msg " + (aciertos === 5 ? "ok" : ""), text: ventaja
+          ? bien("Resolviste las 5 cajas con 5 consultas: una por caja. Una computadora clásica necesita 10. ¡Eso es la ventaja cuántica!")
+          : aciertos === 5 ? bien("Acertaste las 5. Ahora inténtalo con una sola consulta por caja: usa el circuito de Deutsch.")
+          : "Acertaste " + aciertos + ". Pista: el circuito de Deutsch nunca se equivoca y usa una sola consulta." }),
+        el("div", { class: "j-fila" }, [el("button", { type: "button", text: "Jugar otra vez", onclick: () => { ronda = 0; aciertos = 0; consultas = 0; nueva(); } })])
+      );
+      if (aciertos === 5) acierto();
+    }
+    zona.append(
+      el("div", { class: "j-tit", text: "📦 La caja negra" }),
+      el("div", { class: "j-msg", text: "Cinco cajas al azar. Cada consulta cuenta. Meta: acertar las 5 con solo 5 consultas." }),
+      el("div", { class: "j-fila" }, [el("button", { type: "button", class: "j-sig", text: "Empezar", onclick: nueva })])
+    );
+  }
+
+  // ---------- Sopa de letras ----------
+  function montarSopa(caja) {
+    caja.innerHTML = "";
+    let inicio = null;
+    const COLORES = ["#f6c343", "#7fd1ae", "#8fb7ff", "#f59fb0", "#c5a3ff", "#ffb37a"];
+    const tablero = el("div", { class: "j-sopa" });
+    const lista = el("div", { class: "j-palabras" });
+    const msg = el("div", { class: "j-msg", "aria-live": "polite", text: "Toca la primera letra de una palabra y después la última." });
+    const celdas = [];
+    SOPA.forEach((fila, f) => fila.split("").forEach((l, c) => {
+      const b = el("button", { type: "button", class: "j-letra", text: l, "aria-label": l + ", fila " + (f + 1) + ", columna " + (c + 1), onclick: () => tocar(f, c) });
+      celdas.push(b); tablero.append(b);
+    }));
+    const celda = (f, c) => celdas[f * 15 + c];
+    function tocar(f, c) {
+      if (!inicio) { inicio = [f, c]; celda(f, c).classList.add("inicio"); return; }
+      const a = inicio; inicio = null; celda(a[0], a[1]).classList.remove("inicio");
+      if (a[0] === f && a[1] === c) return;
+      const cs = linea(a, [f, c]), w = cs && palabraEn(cs);
+      if (!w) { msg.textContent = cs ? "Ahí no hay ninguna palabra de la lista." : "Las palabras van en línea recta: horizontal, vertical o diagonal."; msg.className = "j-msg mal"; fallo(); return; }
+      if (est.sopa.indexOf(w) >= 0) { msg.textContent = w + " ya la encontraste."; msg.className = "j-msg"; return; }
+      est.sopa.push(w); guardar(); marcador(); pintar();
+      msg.textContent = (est.sopa.length === 15 ? bien("¡Encontraste las 15 palabras! ") : "✓ " + w + ": ") + PALABRAS[w];
+      msg.className = "j-msg ok"; acierto();
+    }
+    function pintar() {
+      celdas.forEach(b => { b.style.background = ""; b.classList.remove("hallada"); });
+      est.sopa.forEach((w, i) => {
+        // Busca la palabra en la cuadrícula para colorearla.
+        for (let f = 0; f < 15; f++) for (let c = 0; c < 15; c++) for (const [df, dc] of [[0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]]) {
+          const fin = [f + df * (w.length - 1), c + dc * (w.length - 1)];
+          if (fin[0] < 0 || fin[1] < 0 || fin[0] > 14 || fin[1] > 14) continue;
+          const cs = linea([f, c], fin);
+          if (cs.map(([a, b]) => SOPA[a][b]).join("") === w) cs.forEach(([a, b]) => { const x = celda(a, b); x.style.background = COLORES[i % COLORES.length]; x.classList.add("hallada"); });
+        }
+      });
+      lista.innerHTML = "";
+      Object.keys(PALABRAS).forEach(w => lista.append(el("span", { class: est.sopa.indexOf(w) >= 0 ? "si" : "", text: (est.sopa.indexOf(w) >= 0 ? "✓ " : "☐ ") + w, title: PALABRAS[w] })));
+    }
+    pintar();
+    caja.append(el("div", { class: "j-tarjeta" }, [tablero, lista, msg,
+      el("div", { class: "j-fila" }, [el("button", { type: "button", text: "Borrar lo encontrado", onclick: () => { est.sopa = []; guardar(); marcador(); pintar(); } })])]));
+  }
+
+  function montar() {
+    const sec = document.getElementById("juegos");
+    if (!sec || sec.dataset.listo) return;
+    sec.dataset.listo = "1";
+    const cab = document.getElementById("j-cab");
+    if (cab) {
+      cab.append(el("button", { type: "button", text: "♪ Música de fondo", onclick: () => { const m = document.getElementById("musica"); if (m) m.click(); } }));
+      if (window.perfil && !/[?&]guion\b/.test(location.search)) window.perfil.montar(cab);
+    }
+    marcador();
+    const m = (id, f) => { const c = document.getElementById(id); if (c) f(c); };
+    m("j-perdida", montarPerdida); m("j-histo", montarHisto); m("j-caja", montarCaja); m("j-sopa", montarSopa);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
 })();
 </script>
 <script>// Perfil del estudiante (mismo archivo en todos los cursos): nombre, correo y trato.
@@ -3379,7 +3900,7 @@ document.querySelectorAll("button[data-copiar]").forEach(b => b.addEventListener
   }
 
   // Con dos qubits "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
-  const conBits = el => !!el.closest("#cap4,#cap5,#cap6,#cap7,#practica2");
+  const conBits = el => !!el.closest("#cap4,#cap5,#cap6,#cap7,#practica2,#juegos");
 
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {

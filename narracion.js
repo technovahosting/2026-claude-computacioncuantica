@@ -27,7 +27,7 @@
   }
 
   // Con dos qubits "10" es un resultado de dos qubits: se lee "uno cero", no "diez".
-  const conBits = el => !!el.closest("#cap4,#cap5,#cap6,#cap7,#practica2");
+  const conBits = el => !!el.closest("#cap4,#cap5,#cap6,#cap7,#practica2,#juegos");
 
   function bloques(seccion) {
     return [...seccion.querySelectorAll("h1,h2,h3,p,li,tr,.lab")].filter(el => {
